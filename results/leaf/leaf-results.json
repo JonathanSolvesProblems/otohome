@@ -1,0 +1,2571 @@
+{
+ "about": "Every path scenario of devpost/control-set.json run in the Lens Studio preview as a LEAF test, in both modes: the head-aware hold rule, and the timer-only ablation of control-set.md \"Ablation\" on the same recorded paths. Measured numbers are read out of the Lens Studio log of the runs; expected numbers are devpost/control-set.json's own. The verdict is the LEAF scenario manager's line, not the plugin's.",
+ "written": "2026-11-27",
+ "control_set": "control-set-v1",
+ "log": "LensStudioLog-2026-11-27-14-32-19-567-dcfa8.txt",
+ "replay_speed": 6,
+ "fixed_step_s": 0.03333333333333333,
+ "scenarios": 20,
+ "passed": 20,
+ "failed": 0,
+ "ablation": {
+  "about": "Holds each mode called complete on the same recorded paths, and how many of them it called complete with the face outside the step's own tolerance from epley-targets.json. Step 5 is judged on elevation only, as the rule judges it.",
+  "head_aware": {
+   "holds_completed": 42,
+   "holds_outside_tolerance": 0,
+   "cases": []
+  },
+  "timer_only": {
+   "holds_completed": 44,
+   "holds_outside_tolerance": 7,
+   "cases": [
+    {
+     "scenario": "C2",
+     "step": 4,
+     "error_deg": 25,
+     "tolerance_deg": 20
+    },
+    {
+     "scenario": "C3",
+     "step": 3,
+     "error_deg": 93.95,
+     "tolerance_deg": 20
+    },
+    {
+     "scenario": "C3",
+     "step": 4,
+     "error_deg": 88.27,
+     "tolerance_deg": 20
+    },
+    {
+     "scenario": "C3",
+     "step": 5,
+     "error_deg": 45,
+     "tolerance_deg": 30
+    },
+    {
+     "scenario": "C4",
+     "step": 2,
+     "error_deg": 35,
+     "tolerance_deg": 20
+    },
+    {
+     "scenario": "C6b",
+     "step": 4,
+     "error_deg": 21,
+     "tolerance_deg": 20
+    },
+    {
+     "scenario": "C6c",
+     "step": 4,
+     "error_deg": 22,
+     "tolerance_deg": 20
+    }
+   ]
+  }
+ },
+ "runs": [
+  {
+   "leaf_id": "otohome-c1-head-aware",
+   "scenario": "C1",
+   "mode": "head-aware",
+   "ran_at": "17:38:15.123",
+   "verdict": "PASSED",
+   "wall_s": 25.804,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.804s][otohome-c1-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=142.40",
+   "replay_speed": 6,
+   "path_end_s": 142.4,
+   "session_s": 142.4,
+   "frozen": true,
+   "session_complete": true,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 27,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 7.17,
+      "timer_s": 5,
+      "hold_started_s": 2.2,
+      "still_off_target_s": 0.6,
+      "moving_s": 1.57,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       6.75,
+       7.75
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 40.33,
+      "timer_s": 30,
+      "hold_started_s": 10.37,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.5,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       39.93,
+       40.93
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": 73.83,
+      "timer_s": 30,
+      "hold_started_s": 43.87,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.83,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       73.43,
+       74.43
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 4,
+     "measured": {
+      "completed_s": 107.3,
+      "timer_s": 30,
+      "hold_started_s": 77.33,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.8,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       106.9,
+       107.9
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 5,
+     "measured": {
+      "completed_s": 140.8,
+      "timer_s": 30,
+      "hold_started_s": 110.83,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.83,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       140.4,
+       141.4
+      ],
+      "drifts": 0
+     }
+    }
+   ],
+   "timer_at": [],
+   "title": "Correct path: every step at its target, still.",
+   "side": "right",
+   "expected_session_complete": true
+  },
+  {
+   "leaf_id": "otohome-c1-timer-only",
+   "scenario": "C1",
+   "mode": "timer-only",
+   "ran_at": "17:38:57.112",
+   "verdict": "PASSED",
+   "wall_s": 23.103,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.103s][otohome-c1-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=142.40",
+   "replay_speed": 6,
+   "path_end_s": 142.4,
+   "session_s": 127.2,
+   "frozen": false,
+   "session_complete": true,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 17,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 5,
+      "timer_s": 5,
+      "hold_started_s": 0,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       5,
+       5.25
+      ]
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 35,
+      "timer_s": 30,
+      "hold_started_s": 5.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       35,
+       35.25
+      ]
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": 65,
+      "timer_s": 30,
+      "hold_started_s": 35.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       65,
+       65.25
+      ]
+     }
+    },
+    {
+     "step": 4,
+     "measured": {
+      "completed_s": 95,
+      "timer_s": 30,
+      "hold_started_s": 65.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       95,
+       95.25
+      ]
+     }
+    },
+    {
+     "step": 5,
+     "measured": {
+      "completed_s": 125,
+      "timer_s": 30,
+      "hold_started_s": 95.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       125,
+       125.25
+      ]
+     }
+    }
+   ],
+   "timer_at": [],
+   "title": "Correct path: every step at its target, still.",
+   "side": "right",
+   "expected_session_complete": true
+  },
+  {
+   "leaf_id": "otohome-c1b-head-aware",
+   "scenario": "C1b",
+   "mode": "head-aware",
+   "ran_at": "17:39:39.238",
+   "verdict": "PASSED",
+   "wall_s": 25.536,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.536s][otohome-c1b-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=141.32",
+   "replay_speed": 6,
+   "path_end_s": 141.32,
+   "session_s": 141.3,
+   "frozen": true,
+   "session_complete": true,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 27,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 7.17,
+      "timer_s": 5,
+      "hold_started_s": 2.2,
+      "still_off_target_s": 0.6,
+      "moving_s": 1.57,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       6.75,
+       7.75
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 40.33,
+      "timer_s": 30,
+      "hold_started_s": 10.37,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.5,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       39.93,
+       40.93
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": 73.83,
+      "timer_s": 30,
+      "hold_started_s": 43.87,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.83,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       73.43,
+       74.43
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 4,
+     "measured": {
+      "completed_s": 107.3,
+      "timer_s": 30,
+      "hold_started_s": 77.33,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.8,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       106.9,
+       107.9
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 5,
+     "measured": {
+      "completed_s": 139.73,
+      "timer_s": 30,
+      "hold_started_s": 109.77,
+      "still_off_target_s": 1.67,
+      "moving_s": 0.77,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 20,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       139.32,
+       140.32
+      ],
+      "drifts": 0
+     }
+    }
+   ],
+   "timer_at": [],
+   "title": "Correct path, sitting up facing the side of the bed with the chin 20 degrees down.",
+   "side": "right",
+   "expected_session_complete": true
+  },
+  {
+   "leaf_id": "otohome-c1b-timer-only",
+   "scenario": "C1b",
+   "mode": "timer-only",
+   "ran_at": "17:40:23.683",
+   "verdict": "PASSED",
+   "wall_s": 23.171,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.171s][otohome-c1b-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=141.32",
+   "replay_speed": 6,
+   "path_end_s": 141.32,
+   "session_s": 127.1,
+   "frozen": false,
+   "session_complete": true,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 17,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 5,
+      "timer_s": 5,
+      "hold_started_s": 0,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       5,
+       5.25
+      ]
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 35,
+      "timer_s": 30,
+      "hold_started_s": 5.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       35,
+       35.25
+      ]
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": 65,
+      "timer_s": 30,
+      "hold_started_s": 35.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       65,
+       65.25
+      ]
+     }
+    },
+    {
+     "step": 4,
+     "measured": {
+      "completed_s": 95,
+      "timer_s": 30,
+      "hold_started_s": 65.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       95,
+       95.25
+      ]
+     }
+    },
+    {
+     "step": 5,
+     "measured": {
+      "completed_s": 125,
+      "timer_s": 30,
+      "hold_started_s": 95.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 20,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       125,
+       125.25
+      ]
+     }
+    }
+   ],
+   "timer_at": [],
+   "title": "Correct path, sitting up facing the side of the bed with the chin 20 degrees down.",
+   "side": "right",
+   "expected_session_complete": true
+  },
+  {
+   "leaf_id": "otohome-c2-head-aware",
+   "scenario": "C2",
+   "mode": "head-aware",
+   "ran_at": "17:41:04.505",
+   "verdict": "PASSED",
+   "wall_s": 36.302,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 36.302s][otohome-c2-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=205.34",
+   "replay_speed": 6,
+   "path_end_s": 205.34,
+   "session_s": 205.33,
+   "frozen": true,
+   "session_complete": true,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 29,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 7.17,
+      "timer_s": 5,
+      "hold_started_s": 2.2,
+      "still_off_target_s": 0.6,
+      "moving_s": 1.57,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       6.75,
+       7.75
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 40.33,
+      "timer_s": 30,
+      "hold_started_s": 10.37,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.5,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       39.93,
+       40.93
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": 73.83,
+      "timer_s": 30,
+      "hold_started_s": 43.87,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.83,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       73.43,
+       74.43
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 4,
+     "measured": {
+      "completed_s": 167.23,
+      "timer_s": 30,
+      "hold_started_s": 137.27,
+      "still_off_target_s": 61.33,
+      "moving_s": 2.07,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 5,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       166.82,
+       167.82
+      ],
+      "timer_zero_until_s": 136.82,
+      "still_off_target_s": [
+       60,
+       62.5
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 5,
+     "measured": {
+      "completed_s": 203.73,
+      "timer_s": 30,
+      "hold_started_s": 173.77,
+      "still_off_target_s": 4.67,
+      "moving_s": 1.83,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       203.34,
+       204.34
+      ],
+      "drifts": 0
+     }
+    }
+   ],
+   "timer_at": [],
+   "title": "Step 4 rolled 25 degrees short (the published mean signed error), still, 60 s; then corrected.",
+   "side": "right",
+   "expected_session_complete": true
+  },
+  {
+   "leaf_id": "otohome-c2-timer-only",
+   "scenario": "C2",
+   "mode": "timer-only",
+   "ran_at": "17:42:00.967",
+   "verdict": "PASSED",
+   "wall_s": 23.132,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.132s][otohome-c2-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=205.34",
+   "replay_speed": 6,
+   "path_end_s": 205.34,
+   "session_s": 127.03,
+   "frozen": false,
+   "session_complete": true,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 18,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 5,
+      "timer_s": 5,
+      "hold_started_s": 0,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       5,
+       5.25
+      ]
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 35,
+      "timer_s": 30,
+      "hold_started_s": 5.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       35,
+       35.25
+      ]
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": 65,
+      "timer_s": 30,
+      "hold_started_s": 35.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       65,
+       65.25
+      ]
+     }
+    },
+    {
+     "step": 4,
+     "measured": {
+      "completed_s": 95,
+      "timer_s": 30,
+      "hold_started_s": 65.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 25,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       95,
+       95.25
+      ],
+      "error_at_complete_deg": [
+       24.5,
+       25.5
+      ]
+     }
+    },
+    {
+     "step": 5,
+     "measured": {
+      "completed_s": 125,
+      "timer_s": 30,
+      "hold_started_s": 95.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 20.54,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       125,
+       125.25
+      ]
+     }
+    }
+   ],
+   "timer_at": [],
+   "title": "Step 4 rolled 25 degrees short (the published mean signed error), still, 60 s; then corrected.",
+   "side": "right",
+   "expected_session_complete": true
+  },
+  {
+   "leaf_id": "otohome-c3-head-aware",
+   "scenario": "C3",
+   "mode": "head-aware",
+   "ran_at": "17:42:40.943",
+   "verdict": "PASSED",
+   "wall_s": 32.358,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 32.358s][otohome-c3-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=182.37",
+   "replay_speed": 6,
+   "path_end_s": 182.37,
+   "session_s": 182.37,
+   "frozen": true,
+   "session_complete": true,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 28,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 7.17,
+      "timer_s": 5,
+      "hold_started_s": 2.2,
+      "still_off_target_s": 0.6,
+      "moving_s": 1.57,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       6.75,
+       7.75
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 80.07,
+      "timer_s": 30,
+      "hold_started_s": 50.1,
+      "still_off_target_s": 1.67,
+      "moving_s": 41.23,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 6,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       79.83,
+       80.83
+      ],
+      "timer_zero_until_s": 49.83,
+      "drifts": 0
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": 113.8,
+      "timer_s": 30,
+      "hold_started_s": 83.83,
+      "still_off_target_s": 1.83,
+      "moving_s": 1.9,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       113.4,
+       114.4
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 4,
+     "measured": {
+      "completed_s": 147.27,
+      "timer_s": 30,
+      "hold_started_s": 117.3,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.8,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       146.87,
+       147.87
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 5,
+     "measured": {
+      "completed_s": 180.77,
+      "timer_s": 30,
+      "hold_started_s": 150.8,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.83,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       180.37,
+       181.37
+      ],
+      "drifts": 0
+     }
+    }
+   ],
+   "timer_at": [],
+   "title": "Step 2 inside the cone (6 degrees off) but circling at 20 degrees per second for 40 s; then still.",
+   "side": "right",
+   "expected_session_complete": true
+  },
+  {
+   "leaf_id": "otohome-c3-timer-only",
+   "scenario": "C3",
+   "mode": "timer-only",
+   "ran_at": "17:43:30.696",
+   "verdict": "PASSED",
+   "wall_s": 23.111,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.111s][otohome-c3-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=182.37",
+   "replay_speed": 6,
+   "path_end_s": 182.37,
+   "session_s": 127.33,
+   "frozen": false,
+   "session_complete": true,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 18,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 5,
+      "timer_s": 5,
+      "hold_started_s": 0,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       5,
+       5.25
+      ]
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 35,
+      "timer_s": 30,
+      "hold_started_s": 5.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 5.93,
+      "still_at_complete": false
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       35,
+       35.25
+      ],
+      "moving_at_complete": true
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": 65,
+      "timer_s": 30,
+      "hold_started_s": 35.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 93.95,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       65,
+       65.25
+      ]
+     }
+    },
+    {
+     "step": 4,
+     "measured": {
+      "completed_s": 95,
+      "timer_s": 30,
+      "hold_started_s": 65.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 88.27,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       95,
+       95.25
+      ]
+     }
+    },
+    {
+     "step": 5,
+     "measured": {
+      "completed_s": 125,
+      "timer_s": 30,
+      "hold_started_s": 95.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 45,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       125,
+       125.25
+      ]
+     }
+    }
+   ],
+   "timer_at": [],
+   "title": "Step 2 inside the cone (6 degrees off) but circling at 20 degrees per second for 40 s; then still.",
+   "side": "right",
+   "expected_session_complete": true
+  },
+  {
+   "leaf_id": "otohome-c4-head-aware",
+   "scenario": "C4",
+   "mode": "head-aware",
+   "ran_at": "17:44:12.117",
+   "verdict": "PASSED",
+   "wall_s": 11.31,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.310s][otohome-c4-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=54.35",
+   "replay_speed": 6,
+   "path_end_s": 54.35,
+   "session_s": 54.33,
+   "frozen": true,
+   "session_complete": false,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 9,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 7.17,
+      "timer_s": 5,
+      "hold_started_s": 2.2,
+      "still_off_target_s": 0.6,
+      "moving_s": 1.57,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       6.75,
+       7.75
+      ]
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": null,
+      "timer_s": 0,
+      "hold_started_s": null,
+      "still_off_target_s": 46.23,
+      "moving_s": 0.93,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": null,
+      "still_at_complete": null
+     },
+     "expected": {
+      "completes": false,
+      "timer_zero_until_s": 54.35
+     }
+    }
+   ],
+   "timer_at": [],
+   "title": "Step 2 held still 35 degrees off for 45 s.",
+   "side": "right",
+   "expected_session_complete": false
+  },
+  {
+   "leaf_id": "otohome-c4-timer-only",
+   "scenario": "C4",
+   "mode": "timer-only",
+   "ran_at": "17:44:42.635",
+   "verdict": "PASSED",
+   "wall_s": 11.407,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.407s][otohome-c4-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=54.35",
+   "replay_speed": 6,
+   "path_end_s": 54.35,
+   "session_s": 54.33,
+   "frozen": true,
+   "session_complete": false,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 11,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 5,
+      "timer_s": 5,
+      "hold_started_s": 0,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       5,
+       5.25
+      ]
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 35,
+      "timer_s": 30,
+      "hold_started_s": 5.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 35,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       35,
+       35.25
+      ],
+      "error_at_complete_deg": [
+       34.5,
+       35.5
+      ]
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": null,
+      "timer_s": 19.33,
+      "hold_started_s": 35.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": null,
+      "still_at_complete": null
+     },
+     "expected": {
+      "completes": false
+     }
+    }
+   ],
+   "timer_at": [],
+   "title": "Step 2 held still 35 degrees off for 45 s.",
+   "side": "right",
+   "expected_session_complete": false
+  },
+  {
+   "leaf_id": "otohome-c5-head-aware",
+   "scenario": "C5",
+   "mode": "head-aware",
+   "ran_at": "17:45:11.672",
+   "verdict": "PASSED",
+   "wall_s": 27.279,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 27.279s][otohome-c5-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=151.40",
+   "replay_speed": 6,
+   "path_end_s": 151.4,
+   "session_s": 151.4,
+   "frozen": true,
+   "session_complete": true,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 28,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 7.17,
+      "timer_s": 5,
+      "hold_started_s": 2.2,
+      "still_off_target_s": 0.6,
+      "moving_s": 1.57,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       6.75,
+       7.75
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 40.33,
+      "timer_s": 30,
+      "hold_started_s": 10.37,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.5,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       39.93,
+       40.93
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": 80.17,
+      "timer_s": 30,
+      "hold_started_s": 43.87,
+      "still_off_target_s": 6.33,
+      "moving_s": 3.5,
+      "drifts": 1,
+      "largest_drift_deg": 30,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       79.43,
+       80.93
+      ],
+      "drifts": 1,
+      "largest_drift_deg": [
+       29.5,
+       30.5
+      ]
+     }
+    },
+    {
+     "step": 4,
+     "measured": {
+      "completed_s": 116.3,
+      "timer_s": 30,
+      "hold_started_s": 86.33,
+      "still_off_target_s": 4.33,
+      "moving_s": 1.8,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       115.9,
+       116.9
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 5,
+     "measured": {
+      "completed_s": 149.8,
+      "timer_s": 30,
+      "hold_started_s": 119.83,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.83,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       149.4,
+       150.4
+      ],
+      "drifts": 0
+     }
+    }
+   ],
+   "timer_at": [
+    {
+     "step": 3,
+     "t_s": 61.43,
+     "measured": 14.67,
+     "expected": [
+      14,
+      15.5
+     ]
+    }
+   ],
+   "title": "Step 3 on target 15 s, 30 degrees off for 5 s, back on target.",
+   "side": "right",
+   "expected_session_complete": true
+  },
+  {
+   "leaf_id": "otohome-c5-timer-only",
+   "scenario": "C5",
+   "mode": "timer-only",
+   "ran_at": "17:45:56.267",
+   "verdict": "PASSED",
+   "wall_s": 23.097,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.097s][otohome-c5-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=151.40",
+   "replay_speed": 6,
+   "path_end_s": 151.4,
+   "session_s": 127,
+   "frozen": false,
+   "session_complete": true,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 17,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 5,
+      "timer_s": 5,
+      "hold_started_s": 0,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       5,
+       5.25
+      ]
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 35,
+      "timer_s": 30,
+      "hold_started_s": 5.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       35,
+       35.25
+      ]
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": 65,
+      "timer_s": 30,
+      "hold_started_s": 35.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       65,
+       65.25
+      ]
+     }
+    },
+    {
+     "step": 4,
+     "measured": {
+      "completed_s": 95,
+      "timer_s": 30,
+      "hold_started_s": 65.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       95,
+       95.25
+      ]
+     }
+    },
+    {
+     "step": 5,
+     "measured": {
+      "completed_s": 125,
+      "timer_s": 30,
+      "hold_started_s": 95.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       125,
+       125.25
+      ]
+     }
+    }
+   ],
+   "timer_at": [],
+   "title": "Step 3 on target 15 s, 30 degrees off for 5 s, back on target.",
+   "side": "right",
+   "expected_session_complete": true
+  },
+  {
+   "leaf_id": "otohome-c6a-head-aware",
+   "scenario": "C6a",
+   "mode": "head-aware",
+   "ran_at": "17:46:39.033",
+   "verdict": "PASSED",
+   "wall_s": 20.915,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.915s][otohome-c6a-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.58",
+   "replay_speed": 6,
+   "path_end_s": 111.58,
+   "session_s": 111.57,
+   "frozen": true,
+   "session_complete": false,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 19,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 7.17,
+      "timer_s": 5,
+      "hold_started_s": 2.2,
+      "still_off_target_s": 0.6,
+      "moving_s": 1.57,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       6.75,
+       7.75
+      ]
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 40.33,
+      "timer_s": 30,
+      "hold_started_s": 10.37,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.5,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       39.93,
+       40.93
+      ]
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": 73.83,
+      "timer_s": 30,
+      "hold_started_s": 43.87,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.83,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       73.43,
+       74.43
+      ]
+     }
+    },
+    {
+     "step": 4,
+     "measured": {
+      "completed_s": 107,
+      "timer_s": 30,
+      "hold_started_s": 77.03,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.5,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 19,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       106.58,
+       107.58
+      ]
+     }
+    },
+    {
+     "step": 5,
+     "measured": {
+      "completed_s": null,
+      "timer_s": 4.57,
+      "hold_started_s": 107.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": null,
+      "still_at_complete": null
+     },
+     "expected": {}
+    }
+   ],
+   "timer_at": [],
+   "title": "Step 4 held still 19 degrees off for 35 s (tolerance 20).",
+   "side": "right",
+   "expected_session_complete": false
+  },
+  {
+   "leaf_id": "otohome-c6a-timer-only",
+   "scenario": "C6a",
+   "mode": "timer-only",
+   "ran_at": "17:47:19.716",
+   "verdict": "PASSED",
+   "wall_s": 20.85,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.850s][otohome-c6a-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.58",
+   "replay_speed": 6,
+   "path_end_s": 111.58,
+   "session_s": 111.57,
+   "frozen": true,
+   "session_complete": false,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 16,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 5,
+      "timer_s": 5,
+      "hold_started_s": 0,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       5,
+       5.25
+      ]
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 35,
+      "timer_s": 30,
+      "hold_started_s": 5.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       35,
+       35.25
+      ]
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": 65,
+      "timer_s": 30,
+      "hold_started_s": 35.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       65,
+       65.25
+      ]
+     }
+    },
+    {
+     "step": 4,
+     "measured": {
+      "completed_s": 95,
+      "timer_s": 30,
+      "hold_started_s": 65.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 19,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       95,
+       95.25
+      ],
+      "error_at_complete_deg": [
+       18.5,
+       19.5
+      ]
+     }
+    },
+    {
+     "step": 5,
+     "measured": {
+      "completed_s": null,
+      "timer_s": 16.57,
+      "hold_started_s": 95.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": null,
+      "still_at_complete": null
+     },
+     "expected": {}
+    }
+   ],
+   "timer_at": [],
+   "title": "Step 4 held still 19 degrees off for 35 s (tolerance 20).",
+   "side": "right",
+   "expected_session_complete": false
+  },
+  {
+   "leaf_id": "otohome-c6b-head-aware",
+   "scenario": "C6b",
+   "mode": "head-aware",
+   "ran_at": "17:47:59.075",
+   "verdict": "PASSED",
+   "wall_s": 21.064,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 21.064s][otohome-c6b-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.55",
+   "replay_speed": 6,
+   "path_end_s": 111.55,
+   "session_s": 111.53,
+   "frozen": true,
+   "session_complete": false,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 17,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 7.17,
+      "timer_s": 5,
+      "hold_started_s": 2.2,
+      "still_off_target_s": 0.6,
+      "moving_s": 1.57,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       6.75,
+       7.75
+      ]
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 40.33,
+      "timer_s": 30,
+      "hold_started_s": 10.37,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.5,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       39.93,
+       40.93
+      ]
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": 73.83,
+      "timer_s": 30,
+      "hold_started_s": 43.87,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.83,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       73.43,
+       74.43
+      ]
+     }
+    },
+    {
+     "step": 4,
+     "measured": {
+      "completed_s": null,
+      "timer_s": 0,
+      "hold_started_s": null,
+      "still_off_target_s": 36.23,
+      "moving_s": 1.47,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": null,
+      "still_at_complete": null
+     },
+     "expected": {
+      "completes": false,
+      "timer_zero_until_s": 111.55
+     }
+    }
+   ],
+   "timer_at": [],
+   "title": "Step 4 held still 21 degrees off for 35 s (tolerance 20).",
+   "side": "right",
+   "expected_session_complete": false
+  },
+  {
+   "leaf_id": "otohome-c6b-timer-only",
+   "scenario": "C6b",
+   "mode": "timer-only",
+   "ran_at": "17:48:39.525",
+   "verdict": "PASSED",
+   "wall_s": 20.866,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.866s][otohome-c6b-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.55",
+   "replay_speed": 6,
+   "path_end_s": 111.55,
+   "session_s": 111.53,
+   "frozen": true,
+   "session_complete": false,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 16,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 5,
+      "timer_s": 5,
+      "hold_started_s": 0,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       5,
+       5.25
+      ]
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 35,
+      "timer_s": 30,
+      "hold_started_s": 5.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       35,
+       35.25
+      ]
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": 65,
+      "timer_s": 30,
+      "hold_started_s": 35.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       65,
+       65.25
+      ]
+     }
+    },
+    {
+     "step": 4,
+     "measured": {
+      "completed_s": 95,
+      "timer_s": 30,
+      "hold_started_s": 65.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 21,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       95,
+       95.25
+      ],
+      "error_at_complete_deg": [
+       20.5,
+       21.5
+      ]
+     }
+    },
+    {
+     "step": 5,
+     "measured": {
+      "completed_s": null,
+      "timer_s": 16.53,
+      "hold_started_s": 95.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": null,
+      "still_at_complete": null
+     },
+     "expected": {}
+    }
+   ],
+   "timer_at": [],
+   "title": "Step 4 held still 21 degrees off for 35 s (tolerance 20).",
+   "side": "right",
+   "expected_session_complete": false
+  },
+  {
+   "leaf_id": "otohome-c6c-head-aware",
+   "scenario": "C6c",
+   "mode": "head-aware",
+   "ran_at": "17:49:20.426",
+   "verdict": "PASSED",
+   "wall_s": 21,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 21.000s][otohome-c6c-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.68",
+   "replay_speed": 6,
+   "path_end_s": 111.68,
+   "session_s": 111.67,
+   "frozen": true,
+   "session_complete": false,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 20,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 7.17,
+      "timer_s": 5,
+      "hold_started_s": 2.2,
+      "still_off_target_s": 0.6,
+      "moving_s": 1.57,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       6.75,
+       7.75
+      ]
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 40.33,
+      "timer_s": 30,
+      "hold_started_s": 10.37,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.5,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       39.93,
+       40.93
+      ]
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": 73.83,
+      "timer_s": 30,
+      "hold_started_s": 43.87,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.83,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       73.43,
+       74.43
+      ]
+     }
+    },
+    {
+     "step": 4,
+     "measured": {
+      "completed_s": 107,
+      "timer_s": 30,
+      "hold_started_s": 77.03,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.5,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 19,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       106.58,
+       107.58
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 5,
+     "measured": {
+      "completed_s": null,
+      "timer_s": 4.67,
+      "hold_started_s": 107.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": null,
+      "still_at_complete": null
+     },
+     "expected": {}
+    }
+   ],
+   "timer_at": [],
+   "title": "Step 4 on target at 19 degrees off, eases out to 22 for 10 s (inside the 3 degree margin), back to 19.",
+   "side": "right",
+   "expected_session_complete": false
+  },
+  {
+   "leaf_id": "otohome-c6c-timer-only",
+   "scenario": "C6c",
+   "mode": "timer-only",
+   "ran_at": "17:50:01.119",
+   "verdict": "PASSED",
+   "wall_s": 20.926,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.926s][otohome-c6c-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.68",
+   "replay_speed": 6,
+   "path_end_s": 111.68,
+   "session_s": 111.67,
+   "frozen": true,
+   "session_complete": false,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 15,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 5,
+      "timer_s": 5,
+      "hold_started_s": 0,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       5,
+       5.25
+      ]
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 35,
+      "timer_s": 30,
+      "hold_started_s": 5.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       35,
+       35.25
+      ]
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": 65,
+      "timer_s": 30,
+      "hold_started_s": 35.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       65,
+       65.25
+      ]
+     }
+    },
+    {
+     "step": 4,
+     "measured": {
+      "completed_s": 95,
+      "timer_s": 30,
+      "hold_started_s": 65.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 22,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       95,
+       95.25
+      ]
+     }
+    },
+    {
+     "step": 5,
+     "measured": {
+      "completed_s": null,
+      "timer_s": 16.67,
+      "hold_started_s": 95.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": null,
+      "still_at_complete": null
+     },
+     "expected": {}
+    }
+   ],
+   "timer_at": [],
+   "title": "Step 4 on target at 19 degrees off, eases out to 22 for 10 s (inside the 3 degree margin), back to 19.",
+   "side": "right",
+   "expected_session_complete": false
+  },
+  {
+   "leaf_id": "otohome-c7-head-aware",
+   "scenario": "C7",
+   "mode": "head-aware",
+   "ran_at": "17:50:40.379",
+   "verdict": "PASSED",
+   "wall_s": 25.842,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.842s][otohome-c7-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=head-aware speed=6.00 freeze=142.40",
+   "replay_speed": 6,
+   "path_end_s": 142.4,
+   "session_s": 142.4,
+   "frozen": true,
+   "session_complete": true,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 27,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 7.17,
+      "timer_s": 5,
+      "hold_started_s": 2.2,
+      "still_off_target_s": 0.6,
+      "moving_s": 1.57,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       6.75,
+       7.75
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 40.33,
+      "timer_s": 30,
+      "hold_started_s": 10.37,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.5,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       39.93,
+       40.93
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": 73.83,
+      "timer_s": 30,
+      "hold_started_s": 43.87,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.83,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       73.43,
+       74.43
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 4,
+     "measured": {
+      "completed_s": 107.3,
+      "timer_s": 30,
+      "hold_started_s": 77.33,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.8,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       106.9,
+       107.9
+      ],
+      "drifts": 0
+     }
+    },
+    {
+     "step": 5,
+     "measured": {
+      "completed_s": 140.8,
+      "timer_s": 30,
+      "hold_started_s": 110.83,
+      "still_off_target_s": 1.67,
+      "moving_s": 1.83,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       140.4,
+       141.4
+      ],
+      "drifts": 0
+     }
+    }
+   ],
+   "timer_at": [],
+   "title": "Left ear: the correct path with the side set to left.",
+   "side": "left",
+   "expected_session_complete": true
+  },
+  {
+   "leaf_id": "otohome-c7-timer-only",
+   "scenario": "C7",
+   "mode": "timer-only",
+   "ran_at": "17:51:23.722",
+   "verdict": "PASSED",
+   "wall_s": 23.146,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.146s][otohome-c7-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=timer-only speed=6.00 freeze=142.40",
+   "replay_speed": 6,
+   "path_end_s": 142.4,
+   "session_s": 127.23,
+   "frozen": false,
+   "session_complete": true,
+   "capped_frames": 0,
+   "capped_s": 0,
+   "checks_run": 17,
+   "problems": [],
+   "steps": [
+    {
+     "step": 1,
+     "measured": {
+      "completed_s": 5,
+      "timer_s": 5,
+      "hold_started_s": 0,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       5,
+       5.25
+      ]
+     }
+    },
+    {
+     "step": 2,
+     "measured": {
+      "completed_s": 35,
+      "timer_s": 30,
+      "hold_started_s": 5.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       35,
+       35.25
+      ]
+     }
+    },
+    {
+     "step": 3,
+     "measured": {
+      "completed_s": 65,
+      "timer_s": 30,
+      "hold_started_s": 35.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       65,
+       65.25
+      ]
+     }
+    },
+    {
+     "step": 4,
+     "measured": {
+      "completed_s": 95,
+      "timer_s": 30,
+      "hold_started_s": 65.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       95,
+       95.25
+      ]
+     }
+    },
+    {
+     "step": 5,
+     "measured": {
+      "completed_s": 125,
+      "timer_s": 30,
+      "hold_started_s": 95.03,
+      "still_off_target_s": 0,
+      "moving_s": 0,
+      "drifts": 0,
+      "largest_drift_deg": null,
+      "error_at_complete_deg": 0,
+      "still_at_complete": true
+     },
+     "expected": {
+      "completes": true,
+      "complete_at_s": [
+       125,
+       125.25
+      ]
+     }
+    }
+   ],
+   "timer_at": [],
+   "title": "Left ear: the correct path with the side set to left.",
+   "side": "left",
+   "expected_session_complete": true
+  }
+ ]
+}

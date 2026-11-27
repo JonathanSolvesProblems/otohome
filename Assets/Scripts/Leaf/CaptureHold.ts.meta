@@ -1,20 +1,20 @@
-- !<AssetImportMetadata/4d129cce-7525-47d9-a1fe-2f372f2a329e>
+- !<AssetImportMetadata/847d3cd2-f201-4a6b-adf5-38ab2dfa3732>
   ImportedAssetIds:
-    TypeScriptAsset: !<reference> 304260cd-dec3-4167-b28f-1c78ad79a1dc
+    TypeScriptAsset: !<reference> 5a3ce50a-3c89-4dec-ab17-f541e43656a1
   ImporterName: TypeScriptAssetImporter
-  PrimaryAsset: !<reference> 304260cd-dec3-4167-b28f-1c78ad79a1dc
+  PrimaryAsset: !<reference> 5a3ce50a-3c89-4dec-ab17-f541e43656a1
   PackageType: NotAPackage
   LegacyPackagePolicy: ~
   ExtraData:
     {}
   AssetDataMap:
-    TypeScriptAsset: !<own> 9d6426d3-4d91-4012-95dd-466a916184c6
+    TypeScriptAsset: !<own> 55c54931-0d61-4567-ac0c-82f0d5b42d7e
   DependentFiles:
     []
   ImporterSettings: !<AssetImporterSettings>
     {}
   CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
-- !<TypeScriptAssetData/9d6426d3-4d91-4012-95dd-466a916184c6>
+- !<TypeScriptAssetData/55c54931-0d61-4567-ac0c-82f0d5b42d7e>
   SvgIcon: ""
   SetupScript:
     code: ""
@@ -24,7 +24,7 @@
   VersionPatch: 0
   VersionPrerelease: ""
   UpdateOrder: 0
-  ComponentUid: 716898d8-2913-4f0f-9e19-e9be3fc28548
+  ComponentUid: 09938094-a246-4174-a2f9-233fdcdeec94
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:

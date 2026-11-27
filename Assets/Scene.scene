@@ -1003,6 +1003,8 @@
     startStep: true
     autoStart: true
     headAware: true
+    replaySpeed: true
+    freezeAtS: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -1017,6 +1019,8 @@
       startStep: !<float> 1.000000
       autoStart: true
       headAware: true
+      replaySpeed: !<float> 1.000000
+      freezeAtS: !<float> -1.000000
   ScriptTypes:
     "":
       {}

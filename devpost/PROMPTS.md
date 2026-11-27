@@ -1,0 +1,240 @@
+# Prompts
+
+Every prompt a CLAD session was given, in order, word for word (local folder paths replaced with `<project>`). The planning interview that produced the brief is not here: its result is [design-brief.md](design-brief.md).
+
+## 27 November: Plan: the design brief (the event's plan-lens skill)
+
+```text
+/plan-lens
+
+Context for this run: Jonathan Andrei is the learner. He cannot do the interview live today, and on 27 November 2026 he asked in writing for the next steps on the app to go ahead automatically. His answers are below. They come from the decisions he made when he chose the idea (the person, the clinician setting the ear, the record card, the scope) and from recommendations he accepted. Treat them as his answers: skip every question they already answer, and do not wait for a live reply. Where an answer goes against the AR design rules or what the preview can show, push back the way the skill says, by recording the concern under Risks in the brief. Use his words. Mark any value he did not decide as (default).
+
+The project already holds the documents his answers point to: devpost/epley-targets.json, devpost/clinical-spec.md, devpost/visual-spec.md, devpost/control-set.md and control-set.json, devpost/sources.md, tools/holdrule/. Read what you need to check his answers against them; do not change them.
+
+Write devpost/design-brief.md from the template with status: draft, show it, and stop.
+
+His answers:
+
+**1. The idea.** Otohome. Someone already diagnosed with posterior-canal BPPV does the Epley at home. The glasses show where the face has to point at each position, and each hold only counts while the face is there and the head is still. The clinician sets which ear.
+
+**2. The moment it's at its best.** Lying back with the head over the pillow, turned toward the bad ear. A ring sits on the ceiling where the nose has to point. A grain settles in the ring for each second held, 30 in all, only while the face is on it and still; drift off and the grains wait. At step 4 you're rolled onto your side and the ring is on the floor beside the bed, where you could never see a phone screen. If it asks why glasses: you can't see a screen at step 4, both hands are needed to roll over, and a phone held to the cheek can slip.
+
+**3. Product or overlay.** Product. On the glasses it senses where the head points. In the preview, the preview camera stands in for the head (mouse-look, or turned to exact angles), in Lens Studio's dim "Evening Room" scene. Lying down itself can't be shown in the preview, only where the face points.
+
+**4. Where things live.** Each ring 1.5 m from the head along that step's direction, 32 cm across: up and to the side on the ceiling for steps 2 and 3, on the floor beside the bed for step 4. The ring keeps its direction rather than a spot in the room, so lying back doesn't move it off where the face must point. One line of text low in the view, always in the same place ("12 seconds left."). Safety screens, setup and the record about 1 m in front while sitting on the bed, a little below eye level.
+
+**5. Hands.** Pinch only, and only while sitting: the answer on each safety screen, the clinician setup (ear, sessions a day), Start, and in the preview "Skip ahead to 2:00 p.m.", which stands in for the clock. Nothing to press during the manoeuvre; steps advance on their own. A large Stop near each ring.
+
+**6. When things show.** The two safety screens first, every session (the emergency signs, then the signs to call the clinician about; one answer each). During a step only the ring, its grains and one line. When the face is off the ring, a short trail of three grains points the way, and the step's instruction is spoken from the ring's direction. While counting, a soft tick per grain. At the end, "Sit up slowly", 30 seconds seated, then the record card.
+
+**7. Done criteria** (each checkable in the preview):
+1. "Yes, one of these" on the emergency screen stops the session with the urgent-care message, and on the second screen with the contact-your-clinician message; "None of these" on both goes on.
+2. With the right ear set, the step 2 ring appears up and to the right; grains settle only while the view is on it and still, and wait when the view moves off.
+3. Finishing all four holds shows "Sit up slowly", then the record card with positions held, the largest drift and the next session time.
+4. "Skip ahead to 2:00 p.m." runs session 2 with an extra guide on the step that drifted most.
+5. A replayed head path that is still but 25 degrees off at step 4 never starts that step's count (scenario C2 in the control set).
+
+**Worth saying so it lands in the brief:** "Use the targets, tolerances, hold times and hold-rule settings in devpost/epley-targets.json, the safety questions in devpost/clinical-spec.md Part 2, and the look in devpost/visual-spec.md. Build every scenario in devpost/control-set.json as a LEAF test; the head pose has a replay mode that plays those keyframes, and the Lens can be started at any step. tools/holdrule/hold_rule.py is the reference for the hold rule, and tools/holdrule/golden.json its results to test against."
+
+**Out of scope:** diagnosing BPPV or the ear; manoeuvres for other canals; Snap Cloud; testing on a device.
+
+**Risks to name if it asks:** the preview can't show lying down; face direction alone can't tell lying from sitting (the glasses can, using where the top of the head points, and the preview can't); on the glasses, text has to stay upright to the head while the head is rolled 90 degrees or more, which the preview can't show either; near the edge of the tolerance the ring sits at the edge of the glasses' narrow view while the count runs; remembering across days only shows on a device.
+
+**The look, if it asks what it should feel like:** calm and still. A thick open ring in yellow-green, grains that appear and stay, stone-white text in Lexend, nothing that spins, pulses or slides, because the person's room has just been spinning. The brand sheet is `.design/brand/index.html` and the frame mock-ups are `.design/lens/index.html`; open both before the interview and change what you don't like.
+```
+
+## 27 November: Plan: the brief approved
+
+```text
+Jonathan asked in writing on 27 November 2026 for the next steps on the app to go ahead automatically, which covers approving this brief. Keep both defaults as you set them: the once-a-day lying-flat question (clinical-spec.md 2.3) and the Stop control. Treat this as his "looks good": set status: approved, and add one line under the brief's opening note saying it was approved on that written instruction.
+```
+
+## 27 November: Build: the hold loop (stopped by a dialog)
+
+```text
+You are building Otohome in this Lens Studio project, with CLAD and the Lens Studio MCP. Otohome guides the Epley manoeuvre at home for posterior-canal BPPV: a ring marks where the face must point at each position, and the hold counts only while the face is on the ring and the head is still.
+
+The approved design brief is devpost/design-brief.md. It is the authority. Where this prompt and the brief differ on a detail, follow the brief and list the difference in your report.
+
+## Read first
+
+- devpost/design-brief.md (approved)
+- devpost/visual-spec.md: sizes, colours, states, every string
+- devpost/control-set.md and devpost/control-set.json: the hold rule, the planted head paths and the decision expected from each
+- devpost/epley-targets.json: the guideline targets, tolerances, hold times and the hold rule's settings
+- tools/holdrule/hold_rule.py: the reference implementation of the hold rule (standard Python, short)
+- tools/holdrule/golden.json: the reference rule's per-step results on every planted path, for testing your port
+- .design/brand/lens/: ring-open.png, ring-closed.png, grain.png (white on transparent, tint them), grain-layout.json
+- .design/brand/tokens.json and .design/brand/fonts/Lexend[wght].ttf
+
+## This session's goal
+
+The first complete run in the preview: all five positions for the right ear, each ring at its guideline direction, grains settling only while the face is on the ring and the head is still, the line of text, and each step advancing on its own when its hold completes. The head's direction comes from the camera, so turning the preview camera to each target must complete each hold.
+
+Not in this session: the safety and setup screens, the record, audio, memory between sessions, the left ear's walk-through. If the goal is met with time left, report and stop.
+
+## How to build it
+
+1. Packages. Use the Spectacles Interaction Kit and UI Kit versions already in the project; check them with ListInstalledPackagesTool and do not upgrade them. Install LEAF with the specs-leaf-install-packages skill, matching the installed Interaction Kit.
+2. Camera: perspective, with device tracking in world mode, per the specs-project-init skill. Preview: Interactive input, the "Evening Room" scene, device SPECS 27.
+3. `Assets/Scripts/Logic/HoldRule.ts`: a port of tools/holdrule/hold_rule.py, the same numbers and the same decisions: the vector helpers (unit, angle by atan2, azimuth and elevation, direction from azimuth and elevation, great-circle interpolation), the step data, the rule's update per frame, the per-step log, and the keyframe path. Use only TypeScript that can be erased to JavaScript (no enums, no namespaces, no parameter properties, no decorators) and no Lens Studio globals, so Node can run the file directly.
+4. `Assets/Scripts/Logic/Targets.ts`: the right and left steps from devpost/epley-targets.json as constants, exactly.
+5. `tests/unit/holdrule.test.mjs`, run with `node tests/unit/holdrule.test.mjs` (Node 22.18 or later runs .ts imports directly). It must:
+   - check that Targets.ts equals devpost/epley-targets.json;
+   - check the vector helpers against the `vectors` in tools/holdrule/golden.json;
+   - run every path scenario of devpost/control-set.json at 30 frames per second through HoldRule.ts, in both modes, and compare the per-step logs with golden.json: times and seconds within one frame (1/30 s), angles within 0.1 degree, drift counts exactly;
+   - exit non-zero on any mismatch.
+   Then plant one break (make the rule ignore stillness), confirm the test fails, and restore it. Report both runs.
+6. `Assets/Scripts/HeadPose.ts`: the only source of the head's direction, with two modes.
+   - Device mode: each frame, the camera's forward direction expressed in the bed frame. Calibrate when the session starts: up is world up, and the bed's forward is the camera's forward flattened to horizontal. The bed frame is +x the person's right, +y up, +z toward the foot of the bed, a left-handed set; the camera looks along its local -Z, so mind the sign of z.
+   - Replay mode: plays keyframes `[seconds, azimuth, elevation]` in the bed frame with great-circle interpolation (the same as KeyframePath), and can start the session at any step. In replay mode, turn off the camera's device tracking and set the camera's rotation from the replayed direction each frame (yaw and pitch, no roll), so the preview shows what the head saw. If that is not possible, say why and keep the replay decisions working without it.
+7. `Assets/Scripts/Session.ts`: the steps in order. For each step, per devpost/visual-spec.md sections 4 to 8:
+   - the ring sits 1.5 m from the head along the step's target direction, every frame (fixed in direction, not to a point in the room), facing the head, 32 cm across, its gap turned 45 degrees toward the treated ear, tinted #93E866;
+   - grain i appears when the count passes i seconds, at its place in grain-layout.json, and stays; the pile keeps level with the room's up;
+   - the states Find, Hold still, Counting, Moved and Done, as the table in section 4 says, including the 50% dimming only in Moved;
+   - one line of text fixed to the view, low in the centre, Lexend, light text only, with the strings of section 8;
+   - three trail grains toward the ring only when the face is off target (Find and Moved), never while counting;
+   - when a hold completes, the ring closes, stays 1.5 s, fades, and the next step's ring appears.
+   Print one log line per state change and per completed step, starting with `[otohome]`, with the time, the step, the error in degrees and the count, so RunAndCollectLogsTool shows what happened.
+8. Nothing dark: the display adds light. No black or dark fills, no dark text.
+
+## Check it in the preview
+
+1. Reset the preview camera (it faces the foot of the bed) and start a right-ear session.
+2. For each step, turn the camera to the step's azimuth and elevation from devpost/epley-targets.json with MovePreviewCamera, hold it there for the hold time plus 2 s, and confirm from the logs that the step completed. Check the sign of yaw with getPose first: in the bed frame, positive azimuth is to the person's right.
+3. Negative check at step 4: turn the camera 25 degrees short of the step 4 target, toward step 3's direction, and hold 35 s. The count must stay at 0. Then turn onto the target: it must complete about 30 s later.
+4. Take preview screenshots (CapturePanelScreenshotTool, the Preview panel) during the step 2 count and the step 4 count, and when step 4 completes, into devpost/shots/ with plain names.
+5. LEAF: write scenarios C1 and C2 from devpost/control-set.json, using replay mode with their keyframes and asserting the expectations the JSON gives for head tracking. Register them and run them in the preview. Report each as pass or fail with the reason.
+
+## Rules for this session
+
+- Never call QueryRuntimeSceneTool or PreviewInteractTool. Each installed an incompatible package in an earlier project and broke the TypeScript build.
+- Save the scene through the Editor API after every milestone. An unsaved scene was lost once before.
+- If a dialog appears in Lens Studio (a plugin trust prompt such as "Loading Icon Atlas"), it blocks the MCP. Do not trust the plugin. Report it and stop.
+- Do not initialise git, commit or push. Do not edit devpost/design-brief.md, devpost/control-set.md, devpost/control-set.json, devpost/epley-targets.json or anything under tools/.
+- Write no comments or text that name the coding tools' vendor.
+
+## Report
+
+1. What you built: every scene object and script, with paths.
+2. The Node test: both runs (clean and with the planted break), with the numbers.
+3. The preview walk-through: for each step, the log lines that show it completing, and the negative check.
+4. The LEAF results for C1 and C2.
+5. Screenshot paths.
+6. Every difference from the brief or the spec, and why.
+7. Anything you found that should change the plan, stated plainly, even if it means the plan was wrong.
+```
+
+## 27 November: Build: the hold loop, resumed
+
+```text
+You are resuming the first build session of Otohome in this Lens Studio project, with CLAD and the Lens Studio MCP. The previous session stopped correctly when a plugin dialog, "Loading LEAF Plugin", blocked every write. That dialog has now been answered with Trust and Load: LEAF is Snap's own test framework, and the control set runs on it. No dialog is open now.
+
+Read first: prep from the previous session is in place. devpost/design-brief.md (approved, the authority), devpost/visual-spec.md, devpost/control-set.md and control-set.json, devpost/epley-targets.json, and the files the previous session wrote: Assets/Scripts/Logic/HoldRule.ts, Targets.ts, GrainLayout.ts and tests/unit/holdrule.test.mjs. Run `node tests/unit/holdrule.test.mjs` first; it passed (1,297 comparisons, 0 failures) and must still pass.
+
+## First: clean up what the blocked writes left behind
+
+The imports the previous session queued behind the dialog all ran once it was answered, so the project now holds several copies of each art file. Using Lens Studio's own asset tools (asset-graphql or the Editor API), not by deleting files on disk:
+- Keep exactly one registered copy each of the ring-open texture, the ring-closed texture, the grain texture and the Lexend font, named `ring-open`, `ring-closed`, `grain` and `Lexend`. Remove every other copy (" 2", " 3" and any unregistered file without a .meta). The source files are .design/brand/lens/ring-open.png, ring-closed.png, grain.png and .design/brand/fonts/Lexend[wght].ttf, if you need to compare.
+- Remove Assets/Materials/unlit.graphShader if nothing uses it, or finish it into a working material if you need it.
+- Delete the folder tmp/import/ at the project root (staging files, not assets).
+- Lens Studio imports a file by itself when it is copied into Assets/. If you need another asset from outside the project, copy it in once, wait for its .meta, then find it by name. Do not import the same file twice.
+Report what you kept and what you removed.
+
+## Then: this session's goal, unchanged
+
+The first complete run in the preview: all five positions for the right ear, each ring at its guideline direction, grains settling only while the face is on the ring and the head is still, the line of text, and each step advancing on its own when its hold completes. The head's direction comes from the camera, so turning the preview camera to each target must complete each hold.
+
+Pick up at `Assets/Scripts/HeadPose.ts`, then `Session.ts`, as the previous prompt described:
+- HeadPose.ts: one source, two modes. Device mode: each frame, the camera's forward in the bed frame, calibrated when the session starts (up is world up; the bed's forward is the camera's forward flattened to horizontal; the bed frame is +x right, +y up, +z toward the foot of the bed, left-handed, and the camera looks along its local -Z). Replay mode: plays keyframes [seconds, azimuth, elevation] with great-circle interpolation, can start at any step, and sets the camera's rotation from the replayed direction (yaw and pitch, no roll) with device tracking off, so the preview shows what the head saw. If that is not possible, keep the replay decisions working and say why.
+- Session.ts: the steps in order, per devpost/visual-spec.md sections 4 to 8. The ring 1.5 m from the head along the target direction every frame (fixed in direction), facing the head, 32 cm across, gap turned 45 degrees toward the treated ear, tinted #93E866; grain i appears when the count passes i seconds, at its place in GrainLayout.ts, level with the room's up; the states Find, Hold still, Counting, Moved (50% dimming only here) and Done; one line of text fixed to the view, low in the centre, 24 dmm at 1.5 m, Lexend, light; three trail grains only when the face is off target; when a hold completes the ring closes, stays 1.5 s, fades, and the next ring appears. One log line per state change and completed step, starting with `[otohome]`, with time, step, error in degrees and count.
+
+Settle these three in the preview before relying on them, and report what you found: which way quat.lookAt's forward points (the object's +Z, or its -Z look direction); which face of the plane mesh is visible; how Text size maps to height at 1.5 m (so 24 dmm comes out at about 3.6 cm).
+
+## Check it in the preview
+
+1. Reset the preview camera and start a right-ear session.
+2. For each step, turn the camera to the step's azimuth and elevation with MovePreviewCamera, hold for the hold time plus 2 s, and confirm from the logs that the step completed. Check the sign of yaw with getPose first: in the bed frame, positive azimuth is to the person's right.
+3. Negative check at step 4: 25 degrees short of the target, toward step 3's direction, for 35 s: the count stays at 0. Then onto the target: it completes about 30 s later.
+4. Screenshots with CapturePanelScreenshotTool (the Preview panel) into devpost/shots/: during the step 2 count, during the step 4 count, and when step 4 completes.
+5. LEAF: scenarios C1 and C2 from devpost/control-set.json, using replay mode with their keyframes and asserting the head-tracking expectations in the JSON. Register them, run them in the preview, and report each as pass or fail with the reason.
+
+## Rules for this session
+
+- Never call QueryRuntimeSceneTool or PreviewInteractTool.
+- Use the Interaction Kit and UI Kit versions already in the project; do not upgrade packages.
+- Save the scene through the Editor API after every milestone.
+- If any other dialog appears in Lens Studio, it blocks the MCP. Do not answer it. Report it and stop.
+- Nothing dark: the display adds light.
+- Do not initialise git, commit or push. Do not edit devpost/design-brief.md, devpost/control-set.md, devpost/control-set.json, devpost/epley-targets.json or anything under tools/.
+- Write no comments or text that name the coding tools' vendor.
+
+## Report
+
+1. The cleanup: what you kept and removed.
+2. What you built: scene objects and scripts, with paths.
+3. The Node test.
+4. The preview walk-through: the log lines that show each step completing, and the negative check.
+5. LEAF C1 and C2: pass or fail with the reason.
+6. Screenshot paths.
+7. The three things you settled in the preview.
+8. Every difference from the brief or the spec, and why.
+9. Anything you found that should change the plan, stated plainly.
+```
+
+## 27 November: Build: the test backbone and the ablation
+
+```text
+You are continuing the build of Otohome in this Lens Studio project, with CLAD and the Lens Studio MCP. The previous session made the hold loop work in the preview: Assets/Scripts/HeadPose.ts (device and replay modes), Assets/Scripts/Session.ts (the five steps, ring, grains, line, trail, states, log), the hold rule in Assets/Scripts/Logic/HoldRule.ts with its Node test, and LEAF scenarios C1 and C2 under Assets/Scripts/Leaf/, generated from devpost/control-set.json by tests/tools/gen-controlset.mjs. Both LEAF scenarios passed, but each ran in real time (143 s and 206 s), so `run_leaf_scenario` timed out at the transport and the verdicts had to be read from the log.
+
+Start by reading what is there, then run `node tests/unit/holdrule.test.mjs` and LEAF C1. Stop and report if either fails before you change anything.
+
+The approved design brief, devpost/design-brief.md, is the authority. devpost/control-set.md and control-set.json give the rules and every expected number.
+
+## This session's goal: the test backbone and the ablation, in the Lens
+
+1. **A replay clock that can run faster than real time.** In replay mode only, drive the session from a supplied clock instead of `getTime()`: session time advances in fixed steps of exactly 1/30 s, and a setting `replaySpeed` (default 1) says how many seconds of session time pass per second of real time. Each rendered frame runs as many fixed steps as are due, calling HeadPose and the hold rule once per step, then updates the visuals once. At 1/30 s steps the Lens then makes the same decisions as the Node test's 30 fps reference, so the LEAF numbers can be held to the same tolerances. Device mode stays on real frame time, unchanged.
+2. **A freeze for captures.** In replay mode, a setting `freezeAtS` (off by default) stops the clock at that session time and holds the frame, so a screenshot can be taken without racing the timer.
+3. **Timer-only mode in the Lens**, switched by one setting, for the ablation (control-set.md, "Ablation"): the on-target, margin and stillness checks off, so each step's timer runs from the moment the step appears. The rule already has this mode (the Node test covers it); expose it in Session.ts and make sure everything else stays the same, including the replay source and the log line, which must say `rule=timer-only`.
+4. **Every path scenario as a LEAF test, in both modes.** C1, C1b, C2, C3, C4, C5, C6a, C6b, C6c and C7 from devpost/control-set.json, each in head-tracking mode and in timer-only mode, asserting the expectations the JSON gives for that mode. Extend the generator rather than typing numbers. Run them at a `replaySpeed` that keeps each scenario inside the MCP call's time limit (measure the limit first), and confirm the verdict from the scenario manager's own log line every time. If a scenario fails because the Lens is wrong, fix the Lens. If you believe an expectation is wrong, do not change it; report it.
+5. **The results file.** Write `results/leaf/leaf-results.json` and `results/leaf/README.md`: one row per scenario and mode, with the verdict, the scenario manager's line, and the measured numbers next to the JSON's expected ones (completion times, timer-zero times, drift counts). Write them from the logs of this session's runs, nothing typed by hand. This is the in-Lens half of the ablation: the head-tracking rule against the plain timer on the same recorded paths.
+6. **A CI check that the generated file is current**: `node tests/tools/gen-controlset.mjs --check` exits non-zero when Assets/Scripts/Leaf/OtohomeControlSet.ts differs from what the JSON would generate. Add that line to the lens-logic job in .github/workflows/checks.yml.
+
+## Fixes from an independent review of the last session's code
+
+Fix these first, before the LEAF work, and keep each fix small:
+
+7. **A long frame gap is counted as held time** (Session.ts around lines 341 and 349). `t = getTime() - startedAtS` reaches the rule with no limit on the time between frames, so a 3 s stall with the head arriving on target adds 3 s to the timer, and the stillness check interpolates across the gap and reads it as still. A stall of 5 s at step 1 completes the step with no hold. Fix: in device mode, when a frame's delta is above 0.2 s, move `startedAtS` forward by the excess so the session clock pauses through the stall; the replay clock of item 1 gets the same cap on how much session time one frame may run. Add a LEAF scenario or a Node check that shows a stall no longer adds to the count.
+8. **The LEAF tests never touch the device-mode conversion or anything drawn.** Replay mode hands the path's direction straight to the rule, so a flipped `bedRight`, a wrong camera turn or a broken state mapping would all pass. Fix: in replay mode, after turning the camera to the replayed direction, read the face direction back from the camera through the same conversion device mode uses, and give the rule that. Also assert the state sequence in the scenarios: Hold still before Counting where the path arrives fast, no Moved in C1, the trail hidden while Counting.
+9. **Replay turns device tracking off and nothing turns it back on** (HeadPose.ts around lines 53 to 56). Turn it back on when a replay ends or a device-mode session starts.
+10. **The next step's rule runs while the previous ring is still closing** (Session.ts around lines 360 to 397). For 1.75 s the next step's Hold still or Counting is hidden behind Done, and its grains can pile up before its ring appears; after a stall `closedAtS` can be overwritten. The rule must keep running as it does (the control-set timings depend on it). Fix the visuals: if the next step leaves Find while the previous ring is still closing, cut the close short and show the next ring at once.
+11. **Work every frame**: set `line.text` and the text colour only when they change (a text layout every frame is costly on the glasses), and avoid allocating a `vec4`, `vec3` or quaternion per grain per frame where a cached one will do.
+12. Small ones: "1 seconds left." must read "1 second left."; in Moved only the ring and grains dim, not the trail; the generator must keep every expectation key the JSON gives (fail loudly on a key it does not know rather than drop it), must not write `sessionComplete: false` when the key is absent, and must resolve its paths from its own location so it runs from any directory; an out-of-range `startStep` is clamped with a log line rather than throwing.
+
+## How to drive the preview (learned last session)
+
+- Before the Lens refreshes, reset the preview camera: calibration happens at session start from wherever the camera points.
+- Every camera move is one batched call: `reset`, then one absolute `rotate`. Relative rotates do not compose once the camera is pitched (last session a large yaw at 41.6° pitch left the camera at 90° and stalled step 3 for 57 s).
+- Positive MovePreviewCamera yaw is positive bed azimuth.
+- `run_leaf_scenario` may still time out at the transport; the scenario manager's log line is the verdict, never the plugin's UI line.
+- LEAF 2.1.0 is installed and matches Interaction Kit 2.0.0. Do not install, upgrade or remove any package.
+
+## Rules for this session
+
+- Never call QueryRuntimeSceneTool or PreviewInteractTool.
+- Save the scene through the Editor API after every milestone.
+- If a dialog appears in Lens Studio, it blocks the MCP. Do not answer it and do not trust a plugin. Report it and stop.
+- Nothing dark: the display adds light.
+- Do not initialise git, commit or push. Do not edit devpost/design-brief.md, devpost/control-set.md, devpost/control-set.json, devpost/epley-targets.json, devpost/clinical-spec.md or anything under tools/.
+- Write no comments or text that name the coding tools' vendor.
+- Keep `node tests/unit/holdrule.test.mjs` passing.
+
+## Report
+
+1. What you changed and built, with paths.
+2. The Node test result.
+3. Every LEAF scenario in both modes: pass or fail, the scenario manager's line, and the reason for any failure. The replay speed used and the MCP time limit you measured.
+4. The results file paths, and the head-tracking against timer-only comparison in one short table.
+5. Every difference from the brief or the spec, and why.
+6. Anything you found that should change the plan, stated plainly.
+```

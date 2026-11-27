@@ -31,8 +31,10 @@
     autoStart: false
     cameraObject: false
     font: false
+    freezeAtS: false
     grainMat: false
     headAware: false
+    replaySpeed: false
     ringClosedMat: false
     ringOpenMat: false
     side: false
@@ -57,6 +59,8 @@
       startStep: !<float> 1.000000
       autoStart: true
       headAware: true
+      replaySpeed: !<float> 1.000000
+      freezeAtS: !<float> -1.000000
   ScriptTypes:
     -
       {}
@@ -71,3 +75,5 @@
     - '// @input float startStep = 1 {"hint":"The step the session begins at, 1 to 5"}'
     - '// @input bool autoStart = true {"hint":"Start as soon as the Lens does"}'
     - '// @input bool headAware = true {"hint":"Off runs the timer-only ablation: every rule but the clock switched off"}'
+    - '// @input float replaySpeed = 1 {"hint":"Replay only: seconds of session time per second of real time"}'
+    - '// @input float freezeAtS = -1 {"hint":"Replay only: stop the clock at this session time for a capture. Negative is off"}'

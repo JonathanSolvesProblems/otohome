@@ -43,3 +43,8 @@ jobs:
       - name: The Lens's hold rule against the reference results
         run: |
           if [ -f tests/unit/holdrule.test.mjs ]; then node tests/unit/holdrule.test.mjs; else echo "not built yet"; fi
+      - name: The session clock (a stall is not held time)
+        run: |
+          if [ -f tests/unit/sessionclock.test.mjs ]; then node tests/unit/sessionclock.test.mjs; else echo "not built yet"; fi
+      - name: The generated LEAF tests are current with the control set
+        run: node tests/tools/gen-controlset.mjs --check

@@ -1,0 +1,44 @@
+# Build log
+
+Every CLAD session that built, designed or tested Otohome, counted from the sessions' own transcripts. The prompt each session was given is in [PROMPTS.md](PROMPTS.md), word for word.
+
+| When | Session | What it did | Minutes | Tool calls | Lens Studio MCP calls |
+|---|---|---|---|---|---|
+| 27 Nov, 15:13 | Plan: the design brief (the event's plan-lens skill) | Ran the event's plan-lens interview on the prepared answers, checked the idea against its AR design rules and what the preview can show, and wrote devpost/design-brief.md as a draft with two open questions. | 3 | 12 | 0 |
+| 27 Nov, 15:16 | Plan: the brief approved | Recorded the two answers (keep the once-a-day lying-flat question; keep the Stop control's default size and place) and set the brief to approved, which the build sessions require before they start. | 1 | 2 | 0 |
+| 27 Nov, 15:17 | Build: the hold loop (stopped by a dialog) | Ported the hold rule to TypeScript and passed the Node test against the reference results (1,297 comparisons, 0 failures; a planted break gave 269). Installing LEAF raised its plugin trust dialog, which blocked every write; the session stopped as its rules said and reported it. | 15 | 88 | 27 |
+| 27 Nov, 15:34 | Build: the hold loop, resumed | After the LEAF dialog was answered: cleaned the duplicate imports, built the head pose source and the session, walked all five holds in the preview by turning the camera to each target, ran LEAF C1 and C2. | 54 | 244 | 123 |
+| 27 Nov, 16:37 | Build: the test backbone and the ablation | A replay clock that runs faster than real time in fixed 1/30 s steps, a freeze for captures, the timer-only mode in the Lens, every path scenario of the control set as a LEAF test in both modes with a results file, and the fixes from an independent code review. | 76 | 199 | 92 |
+| | **Counted total** | 5 sessions | 149 | **545** | **242** |
+
+## What the Lens Studio MCP was used for
+
+| MCP tool | Calls |
+|---|---|
+| `run_leaf_scenario` | 70 |
+| `MovePreviewCamera` | 33 |
+| `asset-graphql` | 23 |
+| `RunAndCollectLogsTool` | 22 |
+| `RecompileTypeScriptTool` | 18 |
+| `PreviewPanelTool` | 17 |
+| `ExecuteEditorCode` | 17 |
+| `VirtualScene` | 13 |
+| `CapturePanelScreenshotTool` | 10 |
+| `scene-graphql` | 6 |
+| `list_leaf_scenarios` | 4 |
+| `ListInstalledPackagesTool` | 3 |
+| `SearchLensStudioAssetLibrary` | 2 |
+| `InstallLensStudioPackage` | 2 |
+| `open_leaf_panel` | 2 |
+
+## CLAD skills and agents the sessions used
+
+| Skill or agent | Uses |
+|---|---|
+| `ls-clad:lens-studio-router` | 1 |
+| `ls-clad:specs-leaf-install-packages` | 1 |
+| `ls-clad:specs-project-init` | 1 |
+| `ls-clad:lens-api` | 1 |
+| `ls-clad:editor-api` | 1 |
+| `ls-clad:specs-leaf-write-scenarios` | 1 |
+| `ls-clad:specs-leaf-run-in-preview` | 1 |

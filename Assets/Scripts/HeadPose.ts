@@ -6,6 +6,13 @@
 // so the preview shows what the head saw. Both return the same thing, so the
 // hold rule is fed by the same code in a session and in a test.
 //
+// Replay then reads the direction back off the camera through the same
+// conversion device mode uses, rather than handing the rule the keyframe it
+// started from. Handing over the keyframe left the camera turn, the bed basis
+// and the conversion untested: a flipped bedRight or a wrong turn would have
+// passed every scenario. Read back, the round trip is part of what the control
+// set checks.
+//
 // Bed frame (left-handed): +x the person's right at the start, +y up, +z toward
 // the foot of the bed. A Lens Studio world is right-handed with the camera
 // looking along its own -Z, so the bed basis (right, up, forward) is built from
@@ -40,6 +47,10 @@ export class HeadPose {
     this.cameraObject = cameraObject;
     this.cameraTransform = cameraObject.getTransform();
     this.mode = mode;
+    if (mode === MODE_DEVICE) {
+      // A replay before this one may have left tracking off.
+      this.setTracking(true);
+    }
   }
 
   /**
@@ -50,10 +61,24 @@ export class HeadPose {
   setReplay(keyframes: readonly (readonly number[])[], startS: number): void {
     this.path = new KeyframePath(keyframes);
     this.replayStartS = startS;
+    this.setTracking(false);
+  }
+
+  /**
+   * The replay is over: the camera goes back to following the head. Returns
+   * whether there was a tracking component to turn back on.
+   */
+  endReplay(): boolean {
+    return this.setTracking(true);
+  }
+
+  private setTracking(on: boolean): boolean {
     const tracking = this.cameraObject.getComponent("Component.DeviceTracking");
-    if (tracking) {
-      tracking.enabled = false;
+    if (!tracking) {
+      return false;
     }
+    tracking.enabled = on;
+    return true;
   }
 
   /** Fix the bed frame to where the head points now. Called when the session starts. */
@@ -74,13 +99,14 @@ export class HeadPose {
     this.bedRight = this.bedForward.cross(this.bedUp);
   }
 
-  /** Once a frame. In replay mode this also turns the camera to the replayed direction. */
+  /**
+   * Once per step. In replay mode this turns the camera to the replayed
+   * direction first, then reads the face direction back off the camera the way
+   * device mode does, so both modes go through the same conversion.
+   */
   update(sessionTimeS: number): Vec3 {
     if (this.mode === MODE_REPLAY && this.path !== null) {
-      const d = this.path.at(this.replayStartS + sessionTimeS);
-      this.faceBed = d;
-      this.turnCameraTo(d);
-      return this.faceBed;
+      this.turnCameraTo(this.path.at(this.replayStartS + sessionTimeS));
     }
     const look = this.lookDirection();
     this.faceBed = [
@@ -89,6 +115,11 @@ export class HeadPose {
       look.dot(this.bedForward),
     ];
     return this.faceBed;
+  }
+
+  /** What the replayed path says the face direction is, before the camera. */
+  plantedAt(sessionTimeS: number): Vec3 | null {
+    return this.path === null ? null : this.path.at(this.replayStartS + sessionTimeS);
   }
 
   getFaceBed(): Vec3 {
