@@ -6,7 +6,7 @@ The laws every surface obeys: the Lens, the cards, the gallery slides, the video
 
 1. **One ring.** The mark is the eye chart's ring: the stroke is one fifth of the outer diameter and the gap is as wide as the stroke. Because a semicircular canal is a ring with one way out (detail 9), and a thick ring is what eyesight is tested with.
 2. **The gap points up and toward the ear being treated.** It sits 45 degrees from upright: upper right for a right ear, upper left for a left ear. The ring is a vessel, and its grains come to rest level with the room. On the glasses both follow gravity, whatever the head does. Because the whole manoeuvre is gravity and time (detail 8), and on the eye chart the direction of the gap is the thing you read (detail 9).
-3. **The ring never moves by itself.** It stays where it was put. No spin, pulse, bounce, scale or drift. Because the person's room has just been spinning (detail 15), and they need one fixed thing to look at (detail 11).
+3. **The ring never moves by itself.** It stays in the direction it was put, like a star: turning the head moves it across the view, lying down does not move it off its direction. No spin, pulse, bounce, scale or drift. Because the person's room has just been spinning (detail 15), and they need one fixed thing to look at (detail 11).
 4. **One ring on screen at a time.** During a hold: the ring, its grains and one line. Nothing else.
 5. **The ring closes when the hold is done.** Open is a C, closed is an O. No tick, no badge, no burst.
 

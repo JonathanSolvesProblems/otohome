@@ -1,6 +1,7 @@
 """Repository checks, run in CI and before every push.
 
-  python tools/check_repo.py
+  python tools/check_repo.py            in CI
+  python tools/check_repo.py --final    before submitting: placeholders fail too
 
 Looks only at files git tracks. Fails on:
   - Git LFS pointer files (a ZIP download or a clone without git-lfs would get a project that does not open)
@@ -82,6 +83,13 @@ def main():
         run = subprocess.run([sys.executable, str(builder)], cwd=ROOT, capture_output=True, text=True)
         if "differs from this builder" in run.stdout:
             problems.append("devpost/control-set.json differs from tools/holdrule/control_paths.py")
+
+    final = "--final" in sys.argv
+    for rel in files:
+        path = ROOT / rel
+        if path.suffix == ".md" and path.is_file() and "AFTER_THE_BUILD" in path.read_text(encoding="utf-8", errors="replace"):
+            msg = f"{rel}: a placeholder for after the build is still there"
+            (problems.append if final else print)(msg if final else "note: " + msg)
 
     brief = ROOT / "devpost" / "design-brief.md"
     if not brief.exists():

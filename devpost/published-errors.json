@@ -1,0 +1,17 @@
+{
+  "source": "Callejas Pastor CA, Kwon C, Joo JS, Kim HC, Shim DB, Ku Y, Suh MW. Feasibility of an inertial measurement unit sensor-based guiding system for benign paroxysmal positional vertigo treatment: a pilot study. Sci Rep. 2023;13:3169. doi:10.1038/s41598-023-29685-8",
+  "where": "Results text (full text at PMC9950366), re-checked 24 November 2026; see sources.md entry 6",
+  "measure": "absolute error of the head's rotation from the previous position against the AAO-HNS target angle, degrees, mean and SD, healthy adults aged 60 or over, Epley, right ear",
+  "groups": {
+    "alone": "after education, no feedback (EDU-CRP)",
+    "guided": "real-time spoken guidance from a head-worn motion sensor (IMU-CRP)"
+  },
+  "steps": [
+    {"step": 1, "target_deg": 45, "alone_mean": 14.24, "alone_sd": 15.28, "guided_mean": 8.23, "guided_sd": 4.52, "target_range_deg": null},
+    {"step": 2, "target_deg": 120, "alone_mean": 18.04, "alone_sd": 15.71, "guided_mean": 6.52, "guided_sd": 5.18, "target_range_deg": 26.1},
+    {"step": 3, "target_deg": 90, "alone_mean": 24.85, "alone_sd": 18.12, "guided_mean": 7.10, "guided_sd": 2.96, "target_range_deg": 31.0},
+    {"step": 4, "target_deg": 90, "alone_mean": 33.98, "alone_sd": 20.25, "guided_mean": 8.67, "guided_sd": 3.26, "target_range_deg": 18.9}
+  ],
+  "within_target_range_pct": {"alone": {"2": 73.3, "3": 66.7, "4": 40.0}, "guided": {"2": 96.7, "3": 100.0, "4": 100.0}},
+  "step4_signed_alone_mean": -24.80
+}
