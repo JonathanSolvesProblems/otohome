@@ -65,7 +65,7 @@ def main():
             problems.append(f"{rel}: contains a local path")
         if name not in VENDOR_EXEMPT and rel != "tools/check_repo.py" and VENDOR.search(text):
             problems.append(f"{rel}: names a tool vendor or an employer")
-        if path.suffix in DOCS and name not in VENDOR_EXEMPT and ("—" in text or " – " in text):
+        if path.suffix in DOCS and name not in VENDOR_EXEMPT and ("\u2014" in text or " \u2013 " in text):
             problems.append(f"{rel}: long dash in a document")
 
     attrs = ROOT / ".gitattributes"
