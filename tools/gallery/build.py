@@ -319,6 +319,55 @@ def slide_ring():
             "second the hold counts, only while the face is on it and the head is still. Grains never move and never leave.", js)
 
 
+def slide_timer():
+    f = ROOT / "results" / "leaf" / "leaf-results.json"
+    if not f.exists():
+        return None
+    r = json.loads(f.read_text(encoding="utf-8"))
+    ab = r["ablation"]
+    ha, to = ab["head_aware"], ab["timer_only"]
+    wrong = to["cases"]
+    body = []
+    body.append(f'<text x="0" y="190" class="big" font-size="150">{to["holds_outside_tolerance"]}</text>')
+    body.append('<text x="6" y="240" class="lab">holds a plain timer called done</text>')
+    body.append('<text x="6" y="272" class="lab">with the face out of position</text>')
+    body.append(f'<text x="6" y="330" class="lab dim">Otohome: {ha["holds_outside_tolerance"]} of {ha["holds_completed"]}</text>')
+
+    def dots(y, n, bad, per_row=22):
+        out = []
+        for i in range(n):
+            cx = 452 + (i % per_row) * 40
+            cy = y + (i // per_row) * 40
+            colour = C["alizarin"] if i < bad else C["calcein"]
+            out.append(f'<circle cx="{cx}" cy="{cy}" r="13" fill="{colour}"/>')
+        return out
+
+    body.append(f'<text x="436" y="30" class="lab" font-weight="600">A plain timer</text>'
+                f'<text x="620" y="30" class="lab dim">{to["holds_completed"]} holds called done</text>')
+    body += dots(72, to["holds_completed"], to["holds_outside_tolerance"])
+    body.append(f'<text x="436" y="196" class="lab" font-weight="600">Otohome</text>'
+                f'<text x="560" y="196" class="lab dim">{ha["holds_completed"]} holds called done</text>')
+    body += dots(238, ha["holds_completed"], ha["holds_outside_tolerance"])
+    body.append('<text x="436" y="370" class="lab" font-weight="600">Where the timer passed a hold out of position</text>')
+    for i, c in enumerate(wrong):
+        col, row = divmod(i, 4)
+        x, y = 436 + col * 464, 414 + row * 38
+        body.append(f'<circle cx="{x + 8}" cy="{y - 8}" r="8" fill="{C["alizarin"]}"/>'
+                    f'<text x="{x + 28}" y="{y}" class="lab">{esc(c["scenario"])} · position {c["step"]} · '
+                    f'{c["error_deg"]:.0f}° off <tspan class="dim">(limit {c["tolerance_deg"]:.0f}°)</tspan></text>')
+    n_paths = len({run.get("scenario", run.get("id")) for run in r["runs"]})
+    return (f"A plain timer passed {to['holds_outside_tolerance']} holds out of position. "
+            f"Otohome passed {'none' if ha['holds_outside_tolerance'] == 0 else ha['holds_outside_tolerance']}",
+            f"results/leaf · {r['passed']} of {r['scenarios']} LEAF tests passing in the Lens Studio preview",
+            svg("".join(body)),
+            f"The {n_paths} planted head paths of the control set (committed before any Lens code), each replayed through the Lens "
+            "twice in the Lens Studio preview with LEAF: once with Otohome's hold rule, once as a plain timer that counts from the "
+            "moment a step appears. A hold is out of position when the face is outside the step's tolerance from the guideline "
+            "target at the moment the hold is called done. The timer's largest misses (path C3) are steps it ran through while "
+            "the head was still at the step before, which is what a printed sheet does. The Python reference gives the same "
+            "counts, case for case.")
+
+
 def find_session():
     """The analyzer's output folder for my recording: results/session/*-headpath, newest first."""
     if SESSION_DIR:
@@ -389,6 +438,7 @@ SLIDES = [
     ("06-short-never-starts", slide_short),
     ("07-broken-rules-caught", slide_breaks),
     ("08-my-session", slide_session),
+    ("09-timer-passes-wrong-holds", slide_timer),
 ]
 SESSION_DIR = None
 

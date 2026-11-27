@@ -25,3 +25,7 @@ A planted head path at position 4, rolled 25 degrees short of the target (the pu
 ## 07-broken-rules-caught.png
 
 Each row is a deliberately broken version of the hold rule; a filled dot is a planted head path whose expected decision it gets wrong. The rule as written passes every one. The expected decisions were committed before any Lens code.
+
+## 09-timer-passes-wrong-holds.png
+
+The 10 planted head paths of the control set (committed before any Lens code), each replayed through the Lens twice in the Lens Studio preview with LEAF: once with Otohome's hold rule, once as a plain timer that counts from the moment a step appears. A hold is out of position when the face is outside the step's tolerance from the guideline target at the moment the hold is called done. The timer's largest misses (path C3) are steps it ran through while the head was still at the step before, which is what a printed sheet does. The Python reference gives the same counts, case for case.
