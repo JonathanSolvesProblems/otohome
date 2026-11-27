@@ -2,6 +2,7 @@
 
   python tools/gallery/build.py          all slides into devpost/gallery/
   python tools/gallery/build.py 03       one slide
+  python tools/gallery/build.py 08 --session results/session/epley-right-1-headpath --out /tmp/x
 
 Every figure on a slide is read from a file at build time (devpost/published-errors.json,
 devpost/epley-targets.json, devpost/control-set.json, the reference hold rule), so a changed number
@@ -14,6 +15,7 @@ import json
 import math
 import sys
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -317,6 +319,68 @@ def slide_ring():
             "second the hold counts, only while the face is on it and the head is still. Grains never move and never leave.", js)
 
 
+def find_session():
+    """The analyzer's output folder for my recording: results/session/*-headpath, newest first."""
+    if SESSION_DIR:
+        return Path(SESSION_DIR)
+    found = sorted((ROOT / "results" / "session").glob("*-headpath"), key=lambda p: p.stat().st_mtime, reverse=True)
+    return found[0] if found else None
+
+
+def slide_session():
+    folder = find_session()
+    if not folder or not (folder / "summary.json").exists():
+        return None
+    summ = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
+    rep = json.loads((folder / "replay.json").read_text(encoding="utf-8")) if (folder / "replay.json").exists() else None
+    pm = {r["step"]: r for r in summ["published_measure"]["steps"]}
+    pub = {r["step"]: r for r in json.loads((DEVPOST / "published-errors.json").read_text(encoding="utf-8"))["steps"]}
+    x0, base, scale, group = 330, 470, 9.0, 250
+    body = []
+    four = pm.get(4, {})
+    mine4 = four.get("paper_abs_error_deg")
+    for i, step in enumerate((1, 2, 3, 4)):
+        gx = x0 + i * group
+        bars = [("me", pm.get(step, {}).get("paper_abs_error_deg"), C["stone"]),
+                ("alone", pub[step]["alone_mean"], C["smoke"]),
+                ("guided", pub[step]["guided_mean"], C["felt_deep"])]
+        for j, (key, v, colour) in enumerate(bars):
+            if v is None:
+                continue
+            h = min(v, 45) * scale
+            x = gx + j * 62
+            stroke = f' stroke="{C["stone_dim"]}" stroke-width="2"' if key == "guided" else ""
+            body.append(f'<rect x="{x}" y="{base - h:.1f}" width="52" height="{h:.1f}" rx="4" fill="{colour}"{stroke}/>')
+            body.append(f'<text x="{x + 26}" y="{base - h - 12:.1f}" text-anchor="middle" class="lab" '
+                        f'font-weight="{600 if key == "me" else 400}">{v:.0f}</text>')
+        body.append(f'<text x="{gx + 84}" y="{base + 44}" text-anchor="middle" class="lab">Position {step}</text>')
+    body.append(f'<line x1="{x0 - 30}" x2="{x0 + 4 * group - 60}" y1="{base}" y2="{base}" stroke="{C["stone_dim"]}" stroke-width="2"/>')
+    ky = base + 92
+    body.append(f'<rect x="{x0}" y="{ky - 18}" width="26" height="22" rx="3" fill="{C["stone"]}"/><text x="{x0 + 38}" y="{ky}" class="lab">me, one session</text>'
+                f'<rect x="{x0 + 260}" y="{ky - 18}" width="26" height="22" rx="3" fill="{C["smoke"]}"/><text x="{x0 + 298}" y="{ky}" class="lab">published, alone</text>'
+                f'<rect x="{x0 + 540}" y="{ky - 18}" width="26" height="22" rx="3" fill="{C["felt_deep"]}" stroke="{C["stone_dim"]}" stroke-width="2"/><text x="{x0 + 578}" y="{ky}" class="lab">published, guided</text>')
+    if mine4 is not None:
+        body.append(f'<text x="0" y="200" class="big" font-size="150">{mine4:.0f}°</text>')
+        body.append('<text x="6" y="250" class="lab">my error at position 4</text>')
+    if rep:
+        r4 = next((r for r in rep["steps"] if r["step"] == 4 and r.get("found")), None)
+        if r4:
+            body.append(f'<text x="6" y="300" class="lab dim">Otohome would have counted</text>'
+                        f'<text x="6" y="332" class="lab dim">{r4["head_aware"]["counted_s"]:.0f} of my {r4["my_hold_s"]:.0f} seconds there</text>')
+    rng = pub[4]["target_range_deg"]
+    if mine4 is None:
+        head = "My own Epley, measured"
+    elif mine4 > rng:
+        head = f"I followed the most-viewed video and missed position 4 by {mine4:.0f} degrees"
+    else:
+        head = f"I got position 4 within {mine4:.0f} degrees. Six in ten people alone do not"
+    when = datetime.fromtimestamp((folder / "summary.json").stat().st_mtime).strftime("%d %B %Y").lstrip("0")
+    return (head, f"My phone on my forehead (phyphox) · one session · {when}", svg("".join(body)),
+            "My own head, recorded with a phone strapped to my forehead (phyphox) while I followed the most-viewed Epley video on "
+            "YouTube, measured the way Callejas Pastor et al. 2023 measured theirs: the size of the head's rotation into each "
+            "position against the guideline angle. One session of mine, beside the published means; it is not a study.")
+
+
 SLIDES = [
     ("02-the-miss", slide_errors),
     ("03-where-to-look", slide_targets),
@@ -324,12 +388,19 @@ SLIDES = [
     ("05-the-count-waits", slide_drift),
     ("06-short-never-starts", slide_short),
     ("07-broken-rules-caught", slide_breaks),
+    ("08-my-session", slide_session),
 ]
+SESSION_DIR = None
 
 
 def main(argv=None):
     from playwright.sync_api import sync_playwright
-    argv = sys.argv[1:] if argv is None else argv
+    global SESSION_DIR, OUT
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--session" in argv:
+        i = argv.index("--session"); SESSION_DIR = argv[i + 1]; del argv[i:i + 2]
+    if "--out" in argv:
+        i = argv.index("--out"); OUT = Path(argv[i + 1]); del argv[i:i + 2]
     wanted = [s for s in SLIDES if not argv or any(s[0].startswith(a) for a in argv)]
     OUT.mkdir(parents=True, exist_ok=True)
     captions = {}
@@ -342,6 +413,9 @@ def main(argv=None):
         pg = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
         for sid, fn in wanted:
             res = fn()
+            if res is None:
+                print("skipped", sid, "(no data yet)")
+                continue
             headline, badge, hero, caption = res[:4]
             script = res[4] if len(res) > 4 else ""
             html = Path(tmp) / f"{sid}.html"
