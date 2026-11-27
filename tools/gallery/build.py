@@ -368,6 +368,51 @@ def slide_timer():
             "counts, case for case.")
 
 
+SHOTS = DEVPOST / "shots"
+PREVIEW = "Lens Studio preview · SPECS 27 · Evening Room"
+
+
+def capture(file, headline, badge, caption, focus="50% 50%"):
+    """A slide around one preview capture from devpost/shots/, or None until the capture exists."""
+    def build():
+        shot = SHOTS / file
+        if not shot.exists():
+            return None
+        hero = (f'<img src="{shot.as_uri()}" alt="" style="width:100%;height:100%;object-fit:cover;'
+                f'object-position:{focus};border-radius:18px;display:block">')
+        return headline, f"{PREVIEW} · {badge}", hero, caption
+    return build
+
+
+slide_cover = capture(
+    "cover-ceiling.png", "The count waits until your face is where a physio would put it", "position 2",
+    "Otohome in the Lens Studio preview: position 2 of the Epley for the right ear. The ring sits on the ceiling where the "
+    "face must point, its gap toward the ear being treated; 18 grains have settled, one for each second the face was on "
+    "the ring and the head was still, and 12 seconds are left.", "50% 56%")
+slide_floor = capture(
+    "floor-step-4.png", "Position 4, the turn people miss alone, drawn where the face must point", "position 4",
+    "Position 4 of the Epley, the roll to face the floor, which healthy adults doing it alone missed by 34 degrees on "
+    "average (Callejas Pastor et al. 2023). The ring is placed along the guideline direction from wherever the head is, so "
+    "it stays on target after the person lies down.", "50% 56%")
+slide_replay = capture(
+    "replay-step-4.png", "Twenty-five degrees short, replayed in the Lens: the ring stays empty", "planted path C2, replayed",
+    "The planted path C2 replayed through the Lens at position 4: the head held still 25 degrees short of the target, the "
+    "published average miss done alone. Thirty seconds in, no grain has settled; a plain timer would have finished.",
+    "50% 56%")
+slide_safety = capture(
+    "safety-screen.png", "Before every session, the questions that stop it", "the first safety screen",
+    "Before every session Otohome asks the questions the guideline and the clinical sources give for stopping a home "
+    "Epley (devpost/clinical-spec.md, Part 2). A yes ends the session with the reason; no ring appears.")
+slide_record = capture(
+    "record-card.png", "After the session, a record a physio can read", "the record card",
+    "The record after a session: each position held, drawn as a ring, the drift that happened at position 4, and when the "
+    "next session is due. The record is kept on the glasses between sessions.")
+slide_next = capture(
+    "next-session-guide.png", "Next time, a guide where you drifted last time", "session 2",
+    "In the next session the position with the largest drift last time shows its trail of grains from the start, with "
+    "the line \"Last time you drifted here.\" until the face is on the ring. The tolerances never change.", "50% 56%")
+
+
 def find_session():
     """The analyzer's output folder for my recording: results/session/*-headpath, newest first."""
     if SESSION_DIR:
@@ -431,6 +476,7 @@ def slide_session():
 
 
 SLIDES = [
+    ("01-cover", slide_cover),
     ("02-the-miss", slide_errors),
     ("03-where-to-look", slide_targets),
     ("04-the-ring", slide_ring),
@@ -439,6 +485,11 @@ SLIDES = [
     ("07-broken-rules-caught", slide_breaks),
     ("08-my-session", slide_session),
     ("09-timer-passes-wrong-holds", slide_timer),
+    ("10-position-4", slide_floor),
+    ("11-short-replayed", slide_replay),
+    ("12-safety", slide_safety),
+    ("13-record", slide_record),
+    ("14-next-session", slide_next),
 ]
 SESSION_DIR = None
 
