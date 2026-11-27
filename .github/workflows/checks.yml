@@ -1,0 +1,32 @@
+name: checks
+
+# Runs on every push. The LEAF scenarios need Lens Studio's preview and run there. These are the
+# checks that need only Python: the guideline geometry, the control set against the reference hold
+# rule (including ten deliberately broken rules that must each be caught), the replay tool, and the
+# phone head-path analyzer.
+on:
+  push:
+  pull_request:
+
+jobs:
+  tools:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install numpy
+        run: pip install -r tools/requirements.txt
+      - name: Guideline geometry (targets file matches the computed poses)
+        run: python tools/epley_geometry.py
+      - name: Control set (every planted path decides as written)
+        run: python tools/holdrule/control_paths.py
+      - name: Hold rule tests and planted breaks
+        run: python tools/holdrule/test_hold_rule.py
+      - name: Replay tool tests
+        run: python tools/holdrule/test_replay.py
+      - name: Phone head-path analyzer tests
+        run: python -m unittest discover -s tools/headpath -p "test_*.py"
+      - name: Repository checks (no LFS pointers, no local paths, no secrets, no duplicated files)
+        run: python tools/check_repo.py

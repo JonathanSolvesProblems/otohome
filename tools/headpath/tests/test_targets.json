@@ -1,0 +1,18 @@
+{
+  "frame": "Bed frame: +x is the person's right while sitting at the start, +y is up, and +z points toward the foot of the bed. Test file for test_headpath.py: directions copied from the pose model in tools/epley_geometry.py, hold times shortened so the tests run fast. Not for clinical use.",
+  "angles": "azimuth_deg is the rotation of the face direction in the horizontal plane from +z toward +x (right positive); elevation_deg is the angle of the face direction above the horizontal (negative below). crown_dir (top of the head) is an extra field used only by make_synthetic.py.",
+  "right": [
+    {"step": 1, "name": "Sit, head turned 45 deg right", "face_dir": [0.7071, 0.0, 0.7071], "crown_dir": [0.0, 1.0, 0.0], "azimuth_deg": 45.0, "elevation_deg": 0.0, "tolerance_deg": 15.0, "hold_s": 5, "sources": ["test value"]},
+    {"step": 2, "name": "Lie back, right ear down, neck extended 20 deg", "face_dir": [0.7071, 0.6645, -0.2418], "crown_dir": [0.0, -0.342, -0.9397], "azimuth_deg": 108.9, "elevation_deg": 41.6, "tolerance_deg": 20.0, "hold_s": 20, "sources": ["test value"]},
+    {"step": 3, "name": "Head turned 90 deg to the left", "face_dir": [-0.7071, 0.6645, -0.2418], "crown_dir": [0.0, -0.342, -0.9397], "azimuth_deg": -108.9, "elevation_deg": 41.6, "tolerance_deg": 20.0, "hold_s": 20, "sources": ["test value"]},
+    {"step": 4, "name": "Roll onto left side, nose 45 deg down", "face_dir": [-0.7071, -0.7071, 0.0], "crown_dir": [0.0, 0.0, -1.0], "azimuth_deg": -90.0, "elevation_deg": -45.0, "tolerance_deg": 20.0, "hold_s": 20, "sources": ["test value"]},
+    {"step": 5, "name": "Sit up", "face_dir": [0.0, 0.0, 1.0], "crown_dir": [0.0, 1.0, 0.0], "azimuth_deg": 0.0, "elevation_deg": 0.0, "tolerance_deg": 30.0, "hold_s": 10, "sources": ["test value"]}
+  ],
+  "left": [
+    {"step": 1, "name": "Sit, head turned 45 deg left", "face_dir": [-0.7071, 0.0, 0.7071], "crown_dir": [0.0, 1.0, 0.0], "azimuth_deg": -45.0, "elevation_deg": 0.0, "tolerance_deg": 15.0, "hold_s": 5, "sources": ["test value"]},
+    {"step": 2, "name": "Lie back, left ear down, neck extended 20 deg", "face_dir": [-0.7071, 0.6645, -0.2418], "crown_dir": [0.0, -0.342, -0.9397], "azimuth_deg": -108.9, "elevation_deg": 41.6, "tolerance_deg": 20.0, "hold_s": 20, "sources": ["test value"]},
+    {"step": 3, "name": "Head turned 90 deg to the right", "face_dir": [0.7071, 0.6645, -0.2418], "crown_dir": [0.0, -0.342, -0.9397], "azimuth_deg": 108.9, "elevation_deg": 41.6, "tolerance_deg": 20.0, "hold_s": 20, "sources": ["test value"]},
+    {"step": 4, "name": "Roll onto right side, nose 45 deg down", "face_dir": [0.7071, -0.7071, 0.0], "crown_dir": [0.0, 0.0, -1.0], "azimuth_deg": 90.0, "elevation_deg": -45.0, "tolerance_deg": 20.0, "hold_s": 20, "sources": ["test value"]},
+    {"step": 5, "name": "Sit up", "face_dir": [0.0, 0.0, 1.0], "crown_dir": [0.0, 1.0, 0.0], "azimuth_deg": 0.0, "elevation_deg": 0.0, "tolerance_deg": 30.0, "hold_s": 10, "sources": ["test value"]}
+  ]
+}

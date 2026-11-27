@@ -1,0 +1,80 @@
+[
+ [
+  {
+   "held": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "drift": 4
+  },
+  {
+   "held": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "drift": 4
+  },
+  {
+   "held": [
+    true,
+    true,
+    true,
+    false
+   ],
+   "drift": null
+  }
+ ],
+ [
+  {
+   "held": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "drift": 3
+  },
+  {
+   "held": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "drift": null
+  },
+  {
+   "held": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "drift": 4
+  }
+ ],
+ [
+  {
+   "held": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "drift": null
+  },
+  {
+   "held": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "drift": null
+  }
+ ]
+]

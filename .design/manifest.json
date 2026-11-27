@@ -1,0 +1,86 @@
+{
+  "project": "otohome",
+  "date": "2026-11-24",
+  "platform": "ar-lens (Snap SPECS additive display, Lens Studio preview 1280x720) + web siblings (brand sheet, gallery slides, video cards, README)",
+  "family": "organic-soft",
+  "metaphor": "ear dust settling: the mark is the eye chart's open ring, a grain settles in it for each second held, and the record grows rings like an ear stone",
+  "register": "warm-plain",
+  "expressive_axis": "material (the grains) and the data itself (the ring record)",
+  "home_polarity": "the world (Lens); dark felt on the web",
+  "category_convention_avoided": "vestibular and medical apps: clinical teal on white, a spinning-head icon, a level bubble, body silhouettes; and the AR default of thin neon reticles and HUD brackets",
+  "design_code": [
+    "The count is grains that appear and stay, because a hold exists to let a crystal sink and nothing may sweep or spin in front of someone whose room has been spinning",
+    "The ring has the eye chart's proportions and never moves by itself, because a dizzy person needs one fixed thing to look at, and a thick ring is what eyesight is tested with",
+    "Calcein is the count and alizarin is stop and drift, because both are the dyes that mark time in an ear stone",
+    "The record is rings, three a day, because that is how an ear stone keeps time and how the clinic's sheet counts"
+  ],
+  "axes": {
+    "canvas": "the world (Lens); web dark olive felt, light stone as the second theme",
+    "chroma_budget": "mono + 1 count colour + 1 stop colour",
+    "type_voice": "one humanist-geometric sans drawn for reading ease",
+    "structure": "canvas-spatial (one object in the room); web: one object per view",
+    "density": "gallery",
+    "edge": "round ring, hexagonal grains, platform radii on cards",
+    "depth": "light only in the Lens; flat with felt grain on the web",
+    "ornament": "material (grains, specimen drawings) and data (ring record)",
+    "motion": "appear and fade only, nothing loops",
+    "numerals": "digits with their unit, tabular for the seconds left"
+  },
+  "tokens": {
+    "felt": "#3A3B2E",
+    "felt_deep": "#26271E",
+    "stone": "#E6E8DC",
+    "stone_dim": "#A9AD9B",
+    "smoke": "#83817B",
+    "calcein": "#93E866",
+    "calcein_role": "the count: the ring, its grains, a finished hold",
+    "calcein_hue_deg": 100,
+    "alizarin": "#FF6B5C",
+    "alizarin_role": "stop, and a drift in the record",
+    "type_display": "Lexend",
+    "type_body": "Lexend",
+    "type_mono": null,
+    "scale_ratio": 1.25,
+    "base_size_px": 18,
+    "lens_min_dmm": 32,
+    "space_unit_px": 8,
+    "ring_stroke_over_diameter": 0.2,
+    "motion_duration_ms": [
+      150,
+      250
+    ],
+    "motion_easing": "linear fade"
+  },
+  "notes": "Canvas and structure are forced by the platform (an additive display, content in the room), the same as floorcount and eyes-up; this one differs on family (organic, still, countable grains against floorcount's decaying light and eyes-up's stencil markings), hue (yellow-green 100 against blue 203 and orange 19), type and ornament. Runner-ups not built: the physio's taped card (paper cannot exist on an additive display), a liquid level in the ring that stays level with gravity (its trick needs head roll, which the preview cannot show). Killed by the ledger: an egg timer (mechanical-industrial: relais, watermark), leading marks at real scale (eyes-up).",
+  "critique": {
+    "rounds": 4,
+    "blind_scores": [
+      {
+        "round": 2,
+        "frames": 7,
+        "sheet": 9
+      },
+      {
+        "round": 3,
+        "frames": 6,
+        "sheet": 7
+      },
+      {
+        "round": 4,
+        "frames": 6,
+        "sheet": 7
+      }
+    ],
+    "bar": 3,
+    "met": false,
+    "note": "Browser mock-ups of a Lens that is not built yet. Round 4 fixes applied without a further blind round. The loop restarts on real preview captures."
+  },
+  "assets": {
+    "logo": 2,
+    "device": "open ring holding grains",
+    "icons": 6,
+    "illustrations": 1,
+    "texture": "felt grain",
+    "favicon": true
+  }
+}

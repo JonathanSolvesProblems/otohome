@@ -1,0 +1,37 @@
+# BEGIN Lens Studio managed Agents-Docs block
+.mcp.json
+.cursor/mcp.json
+.vscode/mcp.json
+.codex/config.toml
+# END Lens Studio managed Agents-Docs block
+
+# Otohome additions (Round 1 lessons)
+# Lens Studio local state
+Cache/
+Workspaces/
+Support/
+BackUp/
+PluginsUserPreferences/
+*.esproj.*.lock
+*.lock
+/jsconfig.json
+/tsconfig.json
+.vscode/
+.codex/
+.cursor/
+.virtual-scene.json
+leaf_plugin_settings.json
+tmp/
+broll/
+.design/shots/
+.design/lens/plates/
+*.pem
+.mcp.json
+# My raw phone recording stays local; its analysis and replay files are committed.
+results/session/*.zip
+# Other people's phone recordings, used by one test, not ours to publish.
+tools/headpath/samples/
+# The skill pack installs copies of plan-lens for other agents; skills-lock.json records it.
+.agents/
+/agent/
+__pycache__/

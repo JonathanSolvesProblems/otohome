@@ -1,0 +1,5 @@
+# The phone head-path analyzer and the geometry check need numpy.
+# The hold rule (tools/holdrule) uses the standard library only.
+numpy>=1.26
+# .design/build_assets.py (the brand assets) also needs Pillow:
+# pip install Pillow

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otohome brand sheet</title>
+<link rel="icon" href="icon-32.png">
+<!--
+  Design code
+  Avoided: the vestibular and medical app look (clinical teal on white, a spinning-head icon, a level bubble,
+  body silhouettes) and the AR default (thin neon reticles and HUD brackets).
+  Metaphor: ear dust settling. The mark is the eye chart's ring; a grain settles in it for each second held.
+  - The count is grains that appear and stay, because the hold exists to let a crystal sink, and because
+    nothing may sweep or spin in front of someone whose room has been spinning.
+  - The ring has the eye chart's proportions and never moves by itself, because a dizzy person needs one
+    fixed thing to look at, and a thick ring is what eyesight is tested with.
+  - One colour does one job: calcein is the count, alizarin is stop and drift, because both are the dyes
+    that mark time in an ear stone.
+  - The record is rings, three a day, because that is how an ear stone keeps time and how the clinic's
+    sheet counts.
+  Laws: CHARTER.md
+-->
+<style>
+  @font-face { font-family: "Lexend"; src: url("fonts/Lexend%5Bwght%5D.ttf"); font-weight: 100 900; }
+  :root {
+    --felt: #3A3B2E; --felt-deep: #26271E; --stone: #E6E8DC; --stone-dim: #B4B8A6; --smoke: #83817B;
+    --calcein: #93E866; --calcein-deep: #3F6B1E; --alizarin: #FF6B5C; --alizarin-soft: #FF8A7A;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--felt); }
+  body { margin: 0; font-family: "Lexend", sans-serif; font-weight: 300; font-size: 19px; line-height: 1.5;
+         color: var(--stone); background: var(--felt); position: relative; overflow-x: hidden; }
+  /* the grain of felt (found detail 5) */
+  body::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.5; mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.9 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>"); }
+  main { width: min(1180px, 100% - 48px); margin: 0 auto; padding: 64px 0 96px; position: relative; }
+  h1, h2 { font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+  h2 { font-size: 30px; margin-bottom: 24px; }
+  p { margin: 0 0 12px; max-width: 56ch; text-wrap: pretty; }
+  .cap { font-size: 17px; color: var(--stone-dim); }
+  section { margin-top: 104px; }
+
+  .top { position: relative; min-height: 468px; }
+  .top .word { width: 520px; display: block; margin: 24px 0 36px; }
+  .top h1 { font-size: 50px; line-height: 1.1; max-width: 13ch; }
+  .top p { margin-top: 22px; font-size: 21px; max-width: 30ch; }
+  .top .stone { position: absolute; right: 0; top: -50px; width: 600px; }
+  .top .made { position: absolute; right: 0; top: 372px; width: 600px; margin: 0; text-align: right; }
+
+  .states { display: grid; grid-template-columns: repeat(3, 270px) 1fr; gap: 34px; align-items: start; }
+  .states svg { width: 270px; height: 270px; display: block; }
+  .states b { display: block; font-weight: 600; margin-top: 12px; font-size: 21px; }
+  .states .geo { align-self: center; max-width: 26ch; }
+
+  .inks { display: grid; grid-template-columns: 2fr 1.2fr 1.2fr 1.2fr 1.2fr; }
+  .ink { padding: 22px 20px 26px; min-height: 210px; }
+  .ink b { display: block; font-weight: 600; font-size: 22px; }
+  .ink code { display: block; font-family: inherit; font-size: 16px; opacity: 0.85; margin: 2px 0 14px; }
+  .ink span { display: block; font-size: 16px; line-height: 1.38; font-weight: 400; }
+
+  .type { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+  .type .big { font-size: 104px; font-weight: 600; line-height: 0.95; letter-spacing: -0.025em; }
+  .type .lines p { font-size: 28px; font-weight: 400; line-height: 1.28; margin-bottom: 18px; max-width: 22ch; }
+  .type .lines p.s { font-size: 18px; font-weight: 300; color: var(--stone-dim); max-width: 42ch; }
+
+  .rec { display: grid; grid-template-columns: 440px 1fr; gap: 64px; align-items: center; }
+  .rec svg { width: 440px; height: 440px; display: block; }
+  .rec ul { padding: 0; margin: 18px 0 0; list-style: none; }
+  .rec li { padding: 7px 0; display: flex; gap: 16px; align-items: center; }
+  .rec li i { flex: none; width: 52px; height: 0; border-top: 5px solid var(--stone); border-radius: 3px; }
+  .rec li i.d { border-color: var(--alizarin); }
+  .rec li i.m { border-top: 5px dotted var(--stone-dim); }
+
+  .icons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 24px; }
+  .icons div { font-size: 17px; color: var(--stone-dim); }
+  .icons svg { width: 64px; height: 64px; display: block; margin-bottom: 10px; color: var(--stone); }
+
+  .from { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .from div.ph { height: 260px; overflow: hidden; border-radius: 4px; }
+  .from img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.08); }
+  .from p { font-size: 16px; color: var(--stone-dim); margin-top: 12px; }
+
+  .laws { columns: 2; column-gap: 72px; padding: 0; margin: 0; list-style: none; counter-reset: law; }
+  .laws li { break-inside: avoid; padding: 0 0 20px 48px; position: relative; counter-increment: law; }
+  .laws li::before { content: counter(law); position: absolute; left: 0; top: -3px; font-weight: 600; font-size: 26px; color: var(--stone-dim); }
+  .laws b { font-weight: 600; }
+  footer { margin-top: 88px; font-size: 16px; color: var(--stone-dim); }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <img class="word" src="wordmark.svg" alt="otohome">
+    <h1>A grain settles for every second you hold</h1>
+    <p>The look of Otohome, a Lens for doing the Epley at home. It is drawn from an ear stone, an eye chart and the clinic's own sheet.</p>
+    <img class="stone" src="art/stone.png" alt="A pale, lobed ear stone with fine growth rings, one tinted yellow-green. Drawing made with AI.">
+    <p class="made cap">An ear stone. Drawing made with AI.</p>
+  </div>
+
+  <section>
+    <h2>The ring and its grains</h2>
+    <div class="states">
+      <div><svg id="s0" viewBox="0 0 270 270"></svg><b>Open</b><span class="cap">Bring your face to it and stop.</span></div>
+      <div><svg id="s1" viewBox="0 0 270 270"></svg><b>Counting</b><span class="cap">18 grains, 18 seconds held. Move and they wait.</span></div>
+      <div><svg id="s2" viewBox="0 0 270 270"></svg><b>Closed</b><span class="cap">30 grains. The hold is done.</span></div>
+      <p class="geo cap">The ring is the one eyesight is tested with: its stroke is a fifth of its width, and so is its gap. Here the gap points toward the ear being treated. A grain is the outline of an ear crystal.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Five inks</h2>
+    <div class="inks">
+      <div class="ink" style="background:#3A3B2E; outline:1px solid #55574a"><b>Felt</b><code>#3A3B2E</code><span>The cloth a museum photographs an ear stone on. The ground of every page.</span></div>
+      <div class="ink" style="background:#E6E8DC; color:#26271E"><b>Stone</b><code>#E6E8DC</code><span>The stone's own highlight. All text.</span></div>
+      <div class="ink" style="background:#93E866; color:#26271E"><b>Calcein</b><code>#93E866</code><span>The dye that marks a day in an ear stone. The count, only.</span></div>
+      <div class="ink" style="background:#FF6B5C; color:#26271E"><b>Alizarin</b><code>#FF6B5C</code><span>The other dye. Stop, and a drift in the record.</span></div>
+      <div class="ink" style="background:#83817B; color:#26271E"><b>Smoke</b><code>#83817B</code><span>The stone's rings, lit from below. Quiet lines.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>One typeface</h2>
+    <div class="type">
+      <div>
+        <div class="big">Lexend</div>
+        <p class="cap" style="margin-top:22px; max-width:40ch">Drawn to cut the crowding that slows reading, with round letters that share the ring's shape. Three weights: 300 for reading, 400 for instructions, 600 for titles and numbers. In the Lens no type is smaller than 2.2 cm for every metre away, and the one line during a hold is 2.4.</p>
+      </div>
+      <div class="lines">
+        <p>Lie back. Find the ring.</p>
+        <p>12 seconds left.</p>
+        <p>You moved. The count has waited.</p>
+        <p class="s">A physiotherapist standing beside the bed, talking to someone whose room has just been spinning. No praise and no exclamation marks. The Lens reports the head and never says what the crystals did.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The record grows rings</h2>
+    <div class="rec">
+      <div id="rec"></div>
+      <div>
+        <p>An ear stone lays down a ring a day, and scientists count them to tell a fish's age. Otohome's record does the same: one ring for each session, three a day, growing outward. Each quarter of a ring is one position, placed where its ring sat in the room.</p>
+        <ul>
+          <li><i></i>A position held for its full time</li>
+          <li><i class="d"></i>A position where the head drifted mid-hold</li>
+          <li><i class="m"></i>A position not reached</li>
+        </ul>
+        <p class="cap" style="margin-top:16px">Here, eight sessions over three days. The lower left quarter is position 4, the one on the floor. It broke three times and was missed once: that is the one to show the clinician.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Six signs cut from the ring and the grain</h2>
+    <div class="icons" id="icons"></div>
+  </section>
+
+  <section>
+    <h2>Where it comes from</h2>
+    <div class="from">
+      <div><div class="ph"><img src="../refs/otolith-thin-section-2.jpg" alt="A thin section of a fish ear stone under a microscope, with growth rings."></div><p>A roundnose grenadier's ear stone, cut thin. The rings are counted to tell its age, and they follow the stone's lopsided outline. Photo: Romain Elleboode, Ifremer, CC BY 4.0, via Wikimedia Commons (cropped).</p></div>
+      <div><div class="ph"><img src="../refs/fish-otolith-sagitta-0.jpg" alt="A white, lobed ear stone on dark felt."></div><p>A white stone on olive-black felt. From California Fish and Game, Internet Archive Book Images, no known restrictions, via Wikimedia Commons (cropped).</p></div>
+      <div><div class="ph"><img src="../refs/otolith-thin-section-3.jpg" alt="A second thin section, with a scale bar."></div><p>The second section of the same fish. Smoke brown on slide grey. Photo: Romain Elleboode, Ifremer, CC BY 4.0 (cropped).</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Laws the Lens and its pages keep</h2>
+    <ol class="laws">
+      <li><b>The ring never moves by itself.</b> The person's room has just been spinning.</li>
+      <li><b>A green grain is a second.</b> It appears in the ring only when the count runs, and never as decoration.</li>
+      <li><b>Grains stay.</b> The count pauses. It never resets within a hold.</li>
+      <li><b>Calcein is the count.</b> Never a button, a link or a heading.</li>
+      <li><b>Alizarin is stop and drift.</b> Someone who moves mid-hold is never shown red.</li>
+      <li><b>One line of words, six at most, always in the same place.</b> It is read lying down.</li>
+      <li><b>Everything shown is also spoken.</b> Eyes may be shut.</li>
+      <li><b>No praise and no claim about the crystals.</b> The Lens reports the head.</li>
+    </ol>
+  </section>
+
+  <footer>Photographs are credited beside each. The ear stone at the top is a drawing made with AI.</footer>
+</main>
+
+<script src="device-data.js"></script>
+<script src="device.js"></script>
+<script>
+  const D = window.OtoDraw;
+  document.getElementById("s0").innerHTML = D.device(135, 135, 122, { count: 0 });
+  document.getElementById("s1").innerHTML = D.device(135, 135, 122, { count: 18 });
+  document.getElementById("s2").innerHTML = D.device(135, 135, 122, { count: 30, open: false });
+  document.getElementById("rec").innerHTML = D.record(window.OTOHOME.sampleLog, 440);
+  const s = 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
+  const hex = "M4,12 L8,5.5 L16,5.5 L20,12 L16,18.5 L8,18.5 Z";
+  const icons = [
+    ["The record", `<circle cx="12" cy="12" r="9" ${s}/><circle cx="12" cy="12" r="5.4" ${s}/><circle cx="12" cy="12" r="1.8" ${s}/>`],
+    ["The count", `<path d="${hex}" ${s}/>`],
+    ["Stop", `<path d="${hex}" ${s}/><path d="M9.5,12 L14.5,12" ${s}/>`],
+    ["This way", `<path d="M1.5,12 L2.8,9.8 L5.2,9.8 L6.5,12 L5.2,14.2 L2.8,14.2 Z" ${s}/><path d="M8.5,12 L10.2,9 L13.3,9 L15,12 L13.3,15 L10.2,15 Z" ${s}/><path d="M16.5,12 L18.4,8.2 L20.6,8.2 L22.5,12 L20.6,15.8 L18.4,15.8 Z" ${s}/>`],
+    ["Left ear", `<path d="M5.80,8.35 A7.2,7.2 0 1 0 8.35,5.80" fill="none" stroke="currentColor" stroke-width="3.6"/>`],
+    ["Right ear", `<path d="M18.20,8.35 A7.2,7.2 0 1 1 15.65,5.80" fill="none" stroke="currentColor" stroke-width="3.6"/>`],
+  ];
+  document.getElementById("icons").innerHTML = icons.map(([name, body]) =>
+    `<div><svg viewBox="0 0 24 24">${body}</svg>${name}</div>`).join("");
+</script>
+</body>
+</html>

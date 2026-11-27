@@ -1,0 +1,25 @@
+{
+  "ai_generated": true,
+  "provider": "local",
+  "model": "z_image_turbo_nvfp4.safetensors",
+  "subject": "a single fish ear stone, a small milky white lobed stone shaped like a flattened bean with a scalloped edge, fine concentric growth rings drawn across its surface, one ring tinted yellow-green",
+  "references": [],
+  "transparent": true,
+  "lock_palette": null,
+  "direction_file": ".design/brand/art-direction.md",
+  "prompt": "a single fish ear stone, a small milky white lobed stone shaped like a flattened bean with a scalloped edge, fine concentric growth rings drawn across its surface, one ring tinted yellow-green. a natural history specimen drawing in soft graphite pencil with a pale gouache wash, drawn by a museum illustrator. Fine stippling and short hatching build the form. Edges are slightly uneven, as drawn by hand. Subject treatment: one small natural object, drawn larger than life and centred, with nothing else in the picture. chalk white and pale stone grey for the object, smoky brown for the shading, one thin band of yellow-green, on a flat olive-black ground like dark felt. Nothing else. one soft light from the upper left. A faint contact shadow under the object. No glow. the object fills about half the frame, with wide empty margins. Seen from directly above or slightly to the side. Isolated on a plain flat solid pure green #00FF00 background, nothing else behind it.",
+  "date": "2026-11-24T10:12:20",
+  "runner": "ComfyUI",
+  "mode": "zimage",
+  "text_encoder": "qwen_3_4b_fp8_mixed.safetensors",
+  "vae": "ae.safetensors",
+  "seed": 23,
+  "steps": 8,
+  "cfg": 1.0,
+  "negative": "",
+  "size": [
+    1024,
+    1024
+  ],
+  "seconds": 41.2
+}

@@ -1,0 +1,6 @@
+
+
+# Otohome: keep every file in plain git, not Git LFS, so a ZIP download or a clone without
+# git-lfs still gets a project that opens.
+Assets/**/* !filter !diff !merge
+Packages/**/* !filter !diff !merge

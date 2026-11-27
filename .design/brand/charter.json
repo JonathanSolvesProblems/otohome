@@ -1,0 +1,15 @@
+{
+  "allow_fonts": ["Lexend"],
+  "banned_fonts": [],
+  "banned_words": ["Great job", "Oops", "Let's get started", "journey", "wellness", "Don't worry", "Almost there", "treatment complete", "cured"],
+  "banned_hex": ["#000000", "#ffffff"],
+  "allow_hex": [],
+  "title_punctuation": "forbid",
+  "max_tracked_caps_rules": 0,
+  "allow_long_dashes": false,
+  "forbid_regex": [
+    {"pattern": "class=\"[^\"]*eyebrow", "why": "no eyebrow labels above titles"},
+    {"pattern": "(?i)progress[- ]bar", "why": "the count is grains, never a bar (law 6)"},
+    {"pattern": "(?i)animation:[^;]*infinite", "why": "nothing loops (law 26)"}
+  ]
+}

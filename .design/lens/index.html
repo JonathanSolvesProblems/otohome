@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otohome Lens frames</title>
+<!--
+  Design mock-up of the Lens view, one 1280 x 720 frame per state. Not the Lens.
+  Everything the Lens draws is light: nothing here is a dark panel or a filled button with dark
+  text, because the glasses' display adds light and cannot darken. The marks are drawn opaque,
+  as the Lens Studio preview shows them. The plates are stand-in pictures of a dim bedroom, to be
+  replaced by my own photographs. They are not published, so in the repo the frames show a plain ground.
+  Charter: ../brand/CHARTER.md. Open with ?s=count (or find, still, moved, done, floor, safety,
+  stop, setup, record) for one frame, or with nothing for all of them.
+-->
+<link rel="icon" href="../brand/icon-32.png">
+<style>
+  @font-face { font-family: "Lexend"; src: url("../brand/fonts/Lexend%5Bwght%5D.ttf"); font-weight: 100 900; }
+  :root { --felt-deep: #26271E; --stone: #E6E8DC; --stone-dim: #A9AD9B; --calcein: #93E866; --alizarin: #FF6B5C; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--felt-deep); }
+  body { font-family: "Lexend", sans-serif; color: var(--stone); }
+  .frame { position: relative; width: 1280px; height: 720px; overflow: hidden; background: #2b3036 center / cover no-repeat; }
+  body.all .frame { margin: 0 auto 24px; }
+  .veil { position: absolute; inset: 0; background: rgba(10, 12, 16, 0.52); }
+  .light { position: absolute; inset: 0; }
+  .light > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* The one line. Fixed low in the view on every frame, one size, always a full stop. */
+  .line { position: absolute; left: 0; right: 0; top: 584px; text-align: center; font-size: 46px; font-weight: 400;
+          letter-spacing: 0.005em; color: var(--stone); }
+  .line .count { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .note { position: absolute; left: 22px; top: 18px; font-size: 16px; font-weight: 400; color: var(--stone-dim); }
+
+  /* Screens of text before and after the exercise: light text and outlined buttons, one left edge, one top edge. */
+  .card { position: absolute; left: 190px; top: 120px; width: 900px; }
+  .card h1 { margin: 0 0 10px; font-size: 40px; font-weight: 600; letter-spacing: -0.005em; }
+  .card p { margin: 0 0 16px; font-size: 27px; font-weight: 400; line-height: 1.36; max-width: 30em; }
+  .card ul { list-style: none; margin: 6px 0 28px; padding: 0; font-size: 27px; line-height: 1.3; font-weight: 400; }
+  .card li { display: flex; gap: 18px; align-items: center; padding: 5px 0; }
+  .card li svg { flex: none; width: 32px; height: 16px; }
+  .buttons { display: flex; gap: 18px; }
+  .btn { flex: 1; height: 72px; border-radius: 36px; display: grid; place-items: center; font-size: 27px; font-weight: 600;
+         border: 3px solid var(--stone); color: var(--stone); }
+  .card.stop { left: 142px; width: 996px; border: 4px solid var(--alizarin); border-radius: 34px; padding: 40px 48px; }
+  .card.stop h1 { color: var(--alizarin); font-size: 58px; margin-bottom: 14px; }
+  .card.stop p.act { font-size: 36px; font-weight: 600; line-height: 1.25; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 0 22px; font-size: 28px; }
+  .seg { display: flex; gap: 12px; }
+  .seg span { min-width: 136px; height: 64px; border-radius: 32px; display: grid; place-items: center; font-weight: 600;
+              border: 3px solid var(--stone); }
+  .seg .on { background: rgba(230, 232, 220, 0.30); border-width: 5px; }
+  .record { display: grid; grid-template-columns: 372px 1fr; gap: 56px; align-items: center; margin-bottom: 24px; }
+  .record .chart { margin-left: -18px; }
+  .record .chart > svg { width: 390px; height: 390px; display: block; }
+  .record h1 { font-size: 30px; font-weight: 400; line-height: 1.2; margin: 0; }
+  .record h1 b { display: block; font-size: 76px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; margin-bottom: 4px; }
+  .record dl { margin: 16px 0 0; }
+  .record dt { font-weight: 400; font-size: 26px; margin-top: 12px; }
+  .record dd { margin: 0; font-weight: 600; font-size: 30px; line-height: 1.25; white-space: nowrap; }
+  .record dd i { font-style: normal; color: var(--alizarin); }
+  .key { display: flex; gap: 26px; margin: 2px 0 0 18px; font-size: 26px; font-weight: 400; }
+  .key span { display: inline-flex; align-items: center; gap: 10px; }
+  .key svg { width: 44px; height: 8px; }
+</style>
+</head>
+<body>
+<script src="../brand/device-data.js"></script>
+<script src="../brand/device.js"></script>
+<script>
+const D = window.OtoDraw, C = D.colour;
+const W = 1280, H = 720, R = 160;   // the ring: 32 cm at 150 cm, about a quarter of the frame's width
+
+const svg = body => `<svg viewBox="0 0 ${W} ${H}">${body}</svg>`;
+const grainBullet = `<svg viewBox="-55 -28 110 56"><path d="${D.grainPath(0, 0, 100, 0, 0)}" fill="${C.stone}"/></svg>`;
+const li = items => "<ul>" + items.map(t => `<li>${grainBullet}<span>${t}</span></li>`).join("") + "</ul>";
+const swatch = kind => kind === "missed"
+  ? `<svg viewBox="0 0 44 8"><g fill="${C.stone_dim}"><circle cx="5" cy="4" r="3"/><circle cx="22" cy="4" r="3"/><circle cx="39" cy="4" r="3"/></g></svg>`
+  : kind === "drifted"
+  ? `<svg viewBox="0 0 44 8"><g stroke="${C.alizarin}" stroke-width="6" stroke-linecap="round"><path d="M3,4 H16"/><path d="M28,4 H41"/></g></svg>`
+  : `<svg viewBox="0 0 44 8"><path d="M3,4 H41" stroke="${C.stone}" stroke-width="6" stroke-linecap="round"/></svg>`;
+
+const CARD_LOG = [
+  [{held:[true,true,true,true],drift:4},{held:[true,true,true,true],drift:4},{held:[true,true,true,false],drift:null}],
+  [{held:[true,true,true,true],drift:3},{held:[true,true,true,true],drift:null},{held:[true,true,true,true],drift:null}],
+  [{held:[true,true,true,true],drift:null},{held:[true,true,true,true],drift:4}],
+];
+
+const FRAMES = {
+  find: { plate: "ceiling", light: svg(D.device(1130, 70, R) + D.trail(640, 360, 960, 172, 3, 44)),
+          line: "Lie back. Find the ring." },
+  still: { plate: "ceiling", light: svg(D.device(640, 290, R)), line: "Hold still." },
+  count: { plate: "ceiling", light: svg(D.device(640, 290, R, { count: 18 })),
+           line: '<span class="count">12</span> seconds left.' },
+  moved: { plate: "ceiling", light: svg(D.device(1040, 250, R, { count: 15, opacity: 0.5, grainOpacity: 0.5 }) +
+                                        D.trail(640, 360, 850, 302, 3, 44)),
+           line: "You moved. The count has waited." },
+  done: { plate: "ceiling", light: svg(D.device(640, 290, R, { count: 30, open: false })), line: "Done." },
+  floor: { plate: "floor", light: svg(D.device(640, 290, R, { count: 9 })),
+           line: '<span class="count">21</span> seconds left.' },
+  safety: { plate: "sitting", card: `<div class="card"><h1>Before every session</h1><p>Is any of this new today?</p>${li([
+              "A severe headache", "Double vision, or a change in your sight", "Slurred speech, or trouble swallowing",
+              "Weakness or numbness in your face, an arm or a leg", "Unable to stand or walk without help", "A drooping eyelid"])}
+              <div class="buttons"><div class="btn">None of these</div><div class="btn">Yes, one of these</div></div></div>` },
+  stop: { plate: "sitting", card: `<div class="card stop"><h1>Stop here</h1>
+              <p class="act">Call 911 or your local emergency number now.</p>
+              <p>These signs do not fit positional vertigo. Do not do the exercise today.</p>
+              <div class="buttons"><div class="btn">Close</div></div></div>` },
+  setup: { plate: "sitting", card: `<div class="card"><h1>Set with your clinician</h1>
+              <p>These come from the person who diagnosed you. Otohome does not choose them.</p>
+              <div class="row"><span>Ear being treated</span><span class="seg"><span>Left</span><span class="on">Right</span></span></div>
+              <div class="row"><span>Sessions a day</span><span class="seg"><span>2</span><span class="on">3</span><span>4</span></span></div>
+              <div class="buttons"><div class="btn">Start</div></div></div>` },
+  record: { plate: "sitting", card: `<div class="card"><div class="record">
+              <div class="chart">${D.record(CARD_LOG, 390, { labelInk: C.stone })}
+                <div class="key"><span>${swatch("held")}held</span><span>${swatch("drifted")}drifted</span><span>${swatch("missed")}missed</span></div></div>
+              <div><h1><b>4 of 4</b>positions held this session</h1><dl>
+              <dt>The outer ring is this session</dt><dd>Session 2 of 3 today</dd>
+              <dt>Drifted once, then held</dt><dd><i>Position 4</i>, 12 degrees</dd>
+              <dt>Next session</dt><dd>2:00 p.m.</dd></dl></div></div>
+              <div class="buttons"><div class="btn">Done for now</div><div class="btn">Skip ahead to 2:00 p.m.</div></div></div>` },
+};
+
+function frame(name) {
+  const f = FRAMES[name];
+  const el = document.createElement("div");
+  el.className = "frame";
+  el.style.backgroundImage = `url(plates/${f.plate}.jpg)`;
+  el.innerHTML = `<div class="veil"></div><div class="light">` + (f.light || "") +
+    (f.line ? `<div class="line">${f.line}</div>` : "") + (f.card || "") +
+    `<div class="note">Design mock-up</div></div>`;
+  return el;
+}
+
+const one = new URLSearchParams(location.search).get("s");
+if (one && FRAMES[one]) document.body.appendChild(frame(one));
+else { document.body.classList.add("all"); Object.keys(FRAMES).forEach(n => document.body.appendChild(frame(n))); }
+</script>
+</body>
+</html>
