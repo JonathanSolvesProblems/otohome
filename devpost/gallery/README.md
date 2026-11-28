@@ -48,7 +48,7 @@ Before every session Otohome asks the questions the guideline and the clinical s
 
 ## 13-record.png
 
-The record after a session: each position held, drawn as a ring, the drift that happened at position 4, and when the next session is due. The record is kept on the glasses between sessions.
+The record after a session in which every position was held: one quarter of the ring per position, placed where that position's ring was in the room, joined into one line; the drift row, which names the position and the degrees when the head drifted mid-hold; and when the next session is due. The record is kept between sessions.
 
 ## 14-next-session.png
 
