@@ -16,6 +16,17 @@ It is a guide for a manoeuvre a clinician has already prescribed. It does not di
 
 ### The checks (no Lens Studio needed)
 
+Node 24 runs the Lens's own logic, the same TypeScript files the Lens uses (Node strips the types itself):
+
+```
+node tests/unit/holdrule.test.mjs
+node tests/unit/sessionclock.test.mjs
+node tests/unit/words.test.mjs
+node tests/tools/gen-controlset.mjs --check
+```
+
+The first compares the Lens's hold rule with the Python reference below on every planted path, frame by frame, in both modes. The last checks that the LEAF scenarios in `Assets/Scripts/Leaf/` are the ones `devpost/control-set.json` describes.
+
 Python 3.10 or later:
 
 ```
@@ -41,15 +52,22 @@ The same commands run in CI on every push (`.github/workflows/checks.yml`). Twel
 | `devpost/control-set.md`, `control-set.json` | Planted head paths and the decision expected from each, committed before any Lens code |
 | `devpost/visual-spec.md` | How the Lens looks, sounds and speaks, with every string |
 | `devpost/sources.md` | Every number, traced to its source |
+| `Assets/Scripts/` | The Lens: `Flow.ts` (setup, safety, calibration, the five holds, the record), `Session.ts` (the ring, the grains, the line), `HeadPose.ts` (the head's direction from the glasses, or a replayed path), `Logic/` (the hold rule, the clock, memory, words; no Lens Studio calls, so Node runs them) |
+| `Assets/Scripts/Leaf/` | The LEAF tests: every planted path in both modes, the safety stop, the next-session guide and the Stop control |
+| `results/leaf/` | The last run of every LEAF test, each verdict copied from LEAF's own log line, and the head-tracking rule against the plain timer |
+| `tests/` | The Node tests and the generators for the LEAF scenarios and their results |
 | `tools/holdrule/` | A reference implementation of the hold rule, the control set's builder and its tests |
 | `tools/headpath/` | Turns a phone recording of a head (phyphox) into the head's path, for replay through the Lens |
 | `.design/` | The brand kit, its rules and the frame mock-ups |
+| `tools/gallery/` | Builds the project page's gallery from the results files and the preview captures in `devpost/shots/` |
+| `devpost/BUILD_LOG.md`, `PROMPTS.md` | Every CLAD session that built the Lens, counted from its transcript, and the prompt each was given |
 
 ## Limits
 
 - The Lens Studio preview turns the view by yaw and pitch only. Lying down, and the head's roll, can only be shown on the glasses.
 - Where the face points cannot tell lying from sitting. On the glasses a check on where the top of the head points separates them; the preview cannot run it.
-- Memory between sessions is built with persistent storage and only shows on a device.
+- Memory between sessions uses persistent storage. It survives a restart of the preview; whether it carries across days, by the real clock, only shows on a device.
+- Lens Studio's text-to-speech is deprecated, so the lines are shown, not spoken.
 
 ## Credits
 
