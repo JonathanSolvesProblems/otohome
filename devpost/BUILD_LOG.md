@@ -11,37 +11,43 @@ Every CLAD session that built, designed or tested Otohome, counted from the sess
 | 27 Nov, 16:37 | Build: the test backbone and the ablation | A replay clock that runs faster than real time in fixed 1/30 s steps, a freeze for captures, the timer-only mode in the Lens, every path scenario of the control set as a LEAF test in both modes with a results file, and the fixes from an independent code review. | 76 | 199 | 92 |
 | 27 Nov, 17:54 | Build: the screens around the hold (stopped by a usage limit) | Read the project and the scene, then stopped after 4 minutes when the account reached its usage limit. It changed nothing; the same prompt ran again once the limit reset. | 4 | 40 | 8 |
 | 27 Nov, 20:34 | Build: the screens around the hold | The safety screens and the once-a-day question, calibration looking along the bed, the clinician setup, the record card, the next-session guide for the step that drifted most, memory between sessions, the Stop control, sound, LEAF C8 and C9, and the captures for the project page. | 92 | 401 | 157 |
-| | **Counted total** | 7 sessions | 245 | **986** | **407** |
+| 27 Nov, 22:17 | Build: safety fixes from a second code review | A safety Yes and the lying-flat Yes now hold for the day or until the clinician's setup, the local day, double pinches, calibration that needs a level head, the next-session guide using the hold rule's own choice, button styling, a store that cannot stop the Lens, the record over several days, new LEAF tests for every stop card, and the README's preview steps. It reached the account's weekly usage limit while retaking the record card's capture with a drift, after the full suite had passed. | 104 | 512 | 208 |
+| | **Counted total** | 8 sessions | 349 | **1498** | **615** |
 
 ## What the Lens Studio MCP was used for
 
 | MCP tool | Calls |
 |---|---|
-| `run_leaf_scenario` | 121 |
-| `MovePreviewCamera` | 48 |
-| `RecompileTypeScriptTool` | 38 |
+| `run_leaf_scenario` | 176 |
+| `list_leaf_scenarios` | 82 |
+| `MovePreviewCamera` | 61 |
+| `PreviewPanelTool` | 59 |
+| `RecompileTypeScriptTool` | 48 |
 | `asset-graphql` | 34 |
-| `PreviewPanelTool` | 31 |
+| `ExecuteEditorCode` | 34 |
 | `RunAndCollectLogsTool` | 29 |
-| `list_leaf_scenarios` | 28 |
-| `ExecuteEditorCode` | 26 |
-| `CapturePanelScreenshotTool` | 15 |
-| `scene-graphql` | 14 |
+| `CapturePanelScreenshotTool` | 24 |
+| `scene-graphql` | 19 |
+| `InjectPreviewGesture` | 19 |
 | `VirtualScene` | 13 |
+| `open_leaf_panel` | 4 |
 | `ListInstalledPackagesTool` | 3 |
-| `open_leaf_panel` | 3 |
 | `SearchLensStudioAssetLibrary` | 2 |
 | `InstallLensStudioPackage` | 2 |
+| `SetLensStudioSelection` | 2 |
+| `QueryLensStudioKnowledgeBase` | 2 |
+| `push_leaf_lens` | 1 |
+| `ListAllPanels` | 1 |
 
 ## CLAD skills and agents the sessions used
 
 | Skill or agent | Uses |
 |---|---|
+| `ls-clad:editor-api` | 2 |
 | `ls-clad:lens-studio-router` | 1 |
 | `ls-clad:specs-leaf-install-packages` | 1 |
 | `ls-clad:specs-project-init` | 1 |
 | `ls-clad:lens-api` | 1 |
-| `ls-clad:editor-api` | 1 |
 | `ls-clad:specs-leaf-write-scenarios` | 1 |
 | `ls-clad:specs-leaf-run-in-preview` | 1 |
 | `ls-clad:build-sfx` | 1 |

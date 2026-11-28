@@ -374,3 +374,77 @@ Look at each one before you keep it, and say in the report what each shows.
 6. What only a device could show (memory between sessions, roll, comfort, the pinch).
 7. Anything you found that should change the plan, stated plainly.
 ```
+
+## 27 November: Build: safety fixes from a second code review
+
+```text
+You are continuing the build of Otohome in this Lens Studio project, with CLAD and the Lens Studio MCP. The Lens is built and tested: Assets/Scripts/Flow.ts (setup, safety screens, the lying-flat question, calibration, the five holds, the record, "Skip ahead"), Cards.ts, Draw.ts, Sound.ts, Session.ts, HeadPose.ts, Logic/ (HoldRule, SessionClock, Memory, RecordRing, Words, Targets, GrainLayout), the LEAF scenarios under Assets/Scripts/Leaf/ with their results in results/leaf/, and three Node tests under tests/unit/. Start by reading what is there, then run the three Node tests, `node tests/tools/gen-controlset.mjs --check`, and LEAF C1 head-aware and C8. Stop and report if any fails before you change anything.
+
+The approved design brief, devpost/design-brief.md, is the authority. devpost/clinical-spec.md Part 2 gives the safety rules and their sources; devpost/visual-spec.md gives every size, colour and string.
+
+An independent review of the finished code found the problems below. This session fixes them, adds the tests that would have caught them, and finishes the README's Lens steps. Fix the safety items first.
+
+## Safety (fix first, each with a LEAF test that fails before the fix and passes after)
+
+1. **A "Yes" to the lying-flat question is forgotten** (Flow.ts around lines 267 to 280, Memory.ts around 223). `markFlatAsked` runs before the answer is checked and the "Yes" is never stored, so Yes, then Close, then "None of these" twice reaches a ring the same day. clinical-spec.md 2.3: "If yes: stop the Epley program and contact the clinician." Store the answer. After a lying-flat "Yes", no session starts again until the clinician setup is done again; every later start shows the stop card instead of the safety screens.
+2. **An emergency or clinician "Yes" is forgotten after Close** (Flow.ts around 276 to 281). Close goes straight back to the safety screens, so two "None of these" start a ring minutes later, while the cards say "Do not do the exercise today" and "Contact your clinician today before you do this again". Store the stop with its date. For the rest of that local day, starting a session shows the stop card again, not the safety screens. The next day the safety screens come back as usual.
+3. **"Today" is the UTC day, read once** (Flow.ts around 173 and 520 to 522). Use the local calendar day, and read it at the start of every session, not once at awake. The lying-flat question is asked before the first session of each local day.
+4. **A quick double pinch can answer the next screen** (Flow.ts around 227 to 235). A press acts 4 frames later and `act()` never checks which card it came from, while the next card's buttons sit where the last ones were. Give every shown card an id, carry it on the press, and ignore a press from a card that is no longer up; also ignore presses in the first 0.4 s after a card appears.
+5. **Calibration only checks stillness** (Flow.ts around 320 to 345, HeadPose.ts around 182). Start the one-second window only after the line has been up for 1.5 s, and accept it only when the face is within 15 degrees of level (pitch) as well as still; otherwise keep waiting with the same line.
+6. **The next-session guide leaves out step 5** (Session.ts around 638 to 655). Use HoldRule's `nextSessionGuide` (hold rule 8) directly, so the step chosen and the log line always agree with the reference.
+
+## Correctness
+
+7. **None of the button styling is applied** (Cards.ts around 744 to 755). `button.visual` is read right after `createComponent`, but the UI Kit creates its visual in `initialize()` on OnStartEvent, so the whole block is skipped silently: no Stone outlines, no clear fill, and no "chosen" mark on the setup rows, so the clinician cannot see which ear or session count is selected. Apply the styling once the button is initialised, and check in a capture that the outlines are Stone and the chosen setup row is marked.
+8. **A damaged store stops the Lens** (Memory.ts around 96 to 104): a `null` in `days` or `sessions` throws inside `new Store()` in `Flow.onAwake`, before anything is shown. Make loading tolerant: drop bad entries, keep the good ones, and never throw. An unknown older version keeps the setup if it can be read.
+9. **The record card overflows after a few days** (RecordRing.ts around 136 to 166 against Cards.ts around 58): about 49 cm of rings after three days. Show at most the last three days of rings and keep the ring drawing within its column.
+10. **Sessions beyond the day's count**: after the last session of the day, the record says the day is done and offers "Skip ahead to 9:00 a.m. tomorrow", which moves to the next day (so the lying-flat question comes back); no "Session 4 of 3". The "Skip ahead" buttons exist only in the Lens Studio editor: detect the editor at runtime instead of the scene's `previewBuild` flag, so a build for the glasses never shows them.
+
+## Look (visual-spec.md)
+
+11. Stop-card titles in Alizarin, as the spec gives. Labels and row text in Stone (Light weight where the spec says light), Stone dim only for rings and dots. The record card's key on one line under the ring with its marks drawn (a short Stone line for held, a broken Alizarin mark for drifted, dim dots for missed), and only the position's name in Alizarin in the drift row. "Drifted once, then held" only when there was one drift; otherwise say how many.
+12. Retake `devpost/shots/record-card.png` and `devpost/shots/safety-screen.png` after these changes, the same way as before, and look at both before keeping them.
+
+## Tests
+
+13. New LEAF scenarios, hand-written like StopControlScenario.ts and registered the same way:
+- the second safety screen's "Yes": the contact-your-clinician card with its wording from clinical-spec.md, no ring; then Close, then a new start the same day shows the stop card again, never a ring;
+- the lying-flat "Yes": its stop card, no ring; a new start shows the stop card until setup is done again;
+- C8 extended: check the emergency card's wording, and that after Close a new start the same day shows the stop card;
+- a double pinch on "None of these" answers only one screen;
+- the clinician setup: choose left ear and 2 a day, press Start, and check the targets used are the left ones and "Session 1 of 2 today";
+- Stop: after the pinch, the session clock stops, no grain is added, and the Stop control is gone;
+- calibration: a head pitched 30 degrees down and still is not accepted; level and still is.
+Keep every existing scenario passing. Re-run the whole suite at the end (call `list_leaf_scenarios` before each `run_leaf_scenario`, replay speed 6) and rewrite results/leaf/ with tests/tools/leaf-results.mjs. Add Node tests in tests/unit/words.test.mjs (or a new file) for the store's tolerance, the local day and the stop-until rules.
+14. control-set.md's C9 expects a spoken cue naming the drift. The Lens has no speech (text-to-speech is deprecated). Do not edit the control set; say in results/leaf/README.md, next to C9, that the spoken cue is not built and why.
+15. The comment at the top of Assets/Scripts/Leaf/CaptureCommon.ts says every capture goes through the safety screens; some call `startReplaySession` directly. Make the comment true.
+
+## README
+
+16. Replace the line `LENS_STEPS_AFTER_THE_BUILD` in README.md with the exact steps to try the Lens in the preview, each one done by you in this session before you write it down: what appears first with an empty store, how to press a button in the Interactive preview, how to turn the view to find each ring, how to start a session at a given step or in replay mode from the Inspector, how to run the LEAF tests from the LEAF panel, and how to clear persistent storage to see the setup card again. Keep it short, numbered, plain.
+
+## How to drive the preview
+
+- Before the Lens refreshes, reset the preview camera: calibration happens at session start from wherever the camera points.
+- Every camera move is one batched call: `reset`, then one absolute `rotate`.
+- The LEAF bridge sometimes drops a dispatch: call `list_leaf_scenarios` before every `run_leaf_scenario`. The scenario manager's log line is the verdict.
+- LEAF 2.1.0 matches Interaction Kit 2.0.0. Do not install, upgrade or remove any package.
+- `asset-graphql`'s `duplicateAsset` renamed the source instead of copying it last session. Do not use it.
+
+## Rules for this session
+
+- Never call QueryRuntimeSceneTool or PreviewInteractTool.
+- Save the scene through the Editor API after every milestone.
+- If a dialog appears in Lens Studio, it blocks the MCP. Do not answer it and do not trust a plugin. Report it and stop.
+- Nothing dark: the display adds light. No dark plates behind cards, no filled buttons with dark text.
+- Do not initialise git, commit or push. Do not edit devpost/design-brief.md, devpost/control-set.md, devpost/control-set.json, devpost/epley-targets.json, devpost/clinical-spec.md or anything under tools/.
+- Write no comments or text that name the coding tools' vendor, and no long dashes in any document.
+
+## Report
+
+1. Each numbered item: what you changed, with paths, and the test that shows it.
+2. The Node tests and every LEAF scenario with pass or fail.
+3. The two retaken captures and what each shows.
+4. Every difference from the brief or the spec, and why.
+5. Anything you found that should change the plan, stated plainly.
+```
