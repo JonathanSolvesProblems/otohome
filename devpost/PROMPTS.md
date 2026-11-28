@@ -238,3 +238,139 @@ Fix these first, before the LEAF work, and keep each fix small:
 5. Every difference from the brief or the spec, and why.
 6. Anything you found that should change the plan, stated plainly.
 ```
+
+## 27 November: Build: the screens around the hold (stopped by a usage limit)
+
+```text
+You are continuing the build of Otohome in this Lens Studio project, with CLAD and the Lens Studio MCP. The hold loop works and is tested: Assets/Scripts/HeadPose.ts (device and replay modes), Assets/Scripts/Session.ts (the five steps, ring, grains, line, trail, states, log, timer-only mode, a replay clock with `replaySpeed` and `freezeAtS`), the hold rule in Assets/Scripts/Logic/HoldRule.ts with its Node test, and LEAF scenarios for every path scenario in both modes under Assets/Scripts/Leaf/, with their results in results/leaf/. Start by reading what is there, then run `node tests/unit/holdrule.test.mjs` and LEAF C1 and C2 in head-tracking mode. Stop and report if any fails before you change anything.
+
+The approved design brief, devpost/design-brief.md, is the authority. devpost/visual-spec.md gives every size, colour, state and string; devpost/clinical-spec.md Part 2 gives the safety wording and its sources.
+
+## This session's goal
+
+Everything else the brief asks for, built on the hold loop as it stands:
+
+1. The two safety screens before every session, and the once-a-day lying-flat question before the day's first session, with their stop screens (visual-spec.md section 9). Equal-weight buttons. A "Yes" stops the session with the right message and no ring appears.
+2. The clinician setup, once: ear (left or right) and sessions a day (2, 3 or 4, default 3), then Start. The ear sets which targets are used (devpost/epley-targets.json "right" or "left").
+3. The record card after step 5's "Sit up slowly." and its 30 seconds: the ring record (visual-spec.md section 10, the same drawing as .design/brand/device.js `record()`), "4 of 4 positions held this session" (the real count), the drift row from the session log, the next session time, and the buttons "Done for now" and "Skip ahead to 2:00 p.m." (the preview's stand-in for the clock).
+4. The next session (hold rule 8, devpost/control-set.md): after "Skip ahead", session 2 starts with the safety screens; the step with the largest drift last time shows the trail of grains from the moment it begins and the line "Last time you drifted here." until the face is on the ring.
+5. Memory between sessions with persistent storage (the session logs, the ear, the sessions a day). It only shows on a device; build it, and say so in the report.
+6. The Stop control near each ring (the brief's default: an outlined button about 14 cm wide, Stone label, just below the ring, far-field pinch). Stop ends the session and shows "Stopped." with a button back to the start.
+7. Sound: one soft, dry tick per grain from the ring's position, silence when the count waits, one low chime when a hold completes (visual-spec.md section 11). Make the sounds with CLAD's build-sfx skill. Spoken lines: if Lens Studio's text-to-speech works in the preview, speak each line of visual-spec.md section 8 from the ring's direction; if it does not, leave speech out and say so.
+8. Calibration where clinical-spec.md puts it: after the safety screens, the person sits looking straight along the bed, and that moment sets the bed frame (+y from device tracking's gravity-aligned up, +z from the face direction flattened to horizontal). One line, "Look straight along the bed.", then the frame is set once the head has been still for a second, and step 1 begins. Today calibration happens at whatever moment the session starts, whatever the start step; on the glasses that would turn every target by the head's yaw at that moment. Keep the preview's direct start at a given step for tests, and say in the log which calibration was used.
+9. Cards at 1 m, drawn as light: title 28 dmm and body 22 dmm, Lexend, Stone text, no dark plate behind them, outlined buttons of equal weight (visual-spec.md and .design/brand/CHARTER.md law 28). Use the Interaction Kit and UI Kit already in the project for the buttons and the pinch.
+
+## Tests
+
+- Keep the Node test and every existing LEAF scenario passing; re-run the whole LEAF suite at the end and update results/leaf/ from those runs.
+- Add C8 (the safety stop) and C9 (the next-session guide) from devpost/control-set.json as LEAF UI scenarios, run them, and add their rows to results/leaf/.
+- The five done criteria of the brief: say which scenario covers each, and name any criterion with no test.
+
+## Captures for the project page
+
+With the preview on the "Evening Room" scene, take these into devpost/shots/ with the Preview panel's screenshot action, named as given. Use replay mode with `freezeAtS` so each frame is held while it is captured:
+- `cover-ceiling.png`: step 2, the ring on the ceiling, counting, about 18 grains, the line "12 seconds left."
+- `floor-step-4.png`: step 4, the ring toward the floor, counting.
+- `safety-screen.png`: the first safety screen.
+- `record-card.png`: the record card after a session with one drift at step 4.
+- `replay-step-4.png`: the C2 path replayed at step 4, about 30 s in, the ring empty and the face 25 degrees off.
+- `next-session-guide.png`: session 2 at the step that drifted, with the trail and the line.
+Look at each one before you keep it, and say in the report what each shows.
+
+## How to drive the preview (learned in earlier sessions)
+
+- Before the Lens refreshes, reset the preview camera: calibration happens at session start from wherever the camera points.
+- Every camera move is one batched call: `reset`, then one absolute `rotate`. Relative rotates do not compose once the camera is pitched.
+- `run_leaf_scenario` may time out at the transport; the scenario manager's log line is the verdict, never the plugin's UI line.
+- The LEAF bridge sometimes drops a dispatch (no `RUNS:` line): call `list_leaf_scenarios` before every `run_leaf_scenario`, which re-syncs it.
+- Run LEAF at `replaySpeed` 6: the MCP call's limit is about 60 s, and the longest path (C2, 205 s) then takes 36 s.
+- The scenario files are generated: extend tests/tools/gen-controlset.mjs for C8 and C9 rather than writing them by hand, keep `--check` passing, and rewrite results/leaf/ with tests/tools/leaf-results.mjs.
+- LEAF 2.1.0 is installed and matches Interaction Kit 2.0.0. Do not install, upgrade or remove any package.
+
+## Rules for this session
+
+- Never call QueryRuntimeSceneTool or PreviewInteractTool.
+- Save the scene through the Editor API after every milestone.
+- If a dialog appears in Lens Studio, it blocks the MCP. Do not answer it and do not trust a plugin. Report it and stop.
+- Nothing dark: the display adds light. No dark plates behind cards, no filled buttons with dark text.
+- Do not initialise git, commit or push. Do not edit devpost/design-brief.md, devpost/control-set.md, devpost/control-set.json, devpost/epley-targets.json, devpost/clinical-spec.md or anything under tools/.
+- Write no comments or text that name the coding tools' vendor.
+
+## Report
+
+1. What you built: scene objects and scripts, with paths.
+2. The Node test result.
+3. Every LEAF scenario with pass or fail and the reason; which scenario covers each done criterion; any criterion with no test.
+4. The capture paths, and what each shows.
+5. Every difference from the brief or the spec, and why.
+6. What only a device could show (memory between sessions, roll, comfort, the pinch).
+7. Anything you found that should change the plan, stated plainly.
+```
+
+## 27 November: Build: the screens around the hold
+
+```text
+You are continuing the build of Otohome in this Lens Studio project, with CLAD and the Lens Studio MCP. The hold loop works and is tested: Assets/Scripts/HeadPose.ts (device and replay modes), Assets/Scripts/Session.ts (the five steps, ring, grains, line, trail, states, log, timer-only mode, a replay clock with `replaySpeed` and `freezeAtS`), the hold rule in Assets/Scripts/Logic/HoldRule.ts with its Node test, and LEAF scenarios for every path scenario in both modes under Assets/Scripts/Leaf/, with their results in results/leaf/. Start by reading what is there, then run `node tests/unit/holdrule.test.mjs` and LEAF C1 and C2 in head-tracking mode. Stop and report if any fails before you change anything.
+
+The approved design brief, devpost/design-brief.md, is the authority. devpost/visual-spec.md gives every size, colour, state and string; devpost/clinical-spec.md Part 2 gives the safety wording and its sources.
+
+## This session's goal
+
+Everything else the brief asks for, built on the hold loop as it stands:
+
+1. The two safety screens before every session, and the once-a-day lying-flat question before the day's first session, with their stop screens (visual-spec.md section 9). Equal-weight buttons. A "Yes" stops the session with the right message and no ring appears.
+2. The clinician setup, once: ear (left or right) and sessions a day (2, 3 or 4, default 3), then Start. The ear sets which targets are used (devpost/epley-targets.json "right" or "left").
+3. The record card after step 5's "Sit up slowly." and its 30 seconds: the ring record (visual-spec.md section 10, the same drawing as .design/brand/device.js `record()`), "4 of 4 positions held this session" (the real count), the drift row from the session log, the next session time, and the buttons "Done for now" and "Skip ahead to 2:00 p.m." (the preview's stand-in for the clock).
+4. The next session (hold rule 8, devpost/control-set.md): after "Skip ahead", session 2 starts with the safety screens; the step with the largest drift last time shows the trail of grains from the moment it begins and the line "Last time you drifted here." until the face is on the ring.
+5. Memory between sessions with persistent storage (the session logs, the ear, the sessions a day). It only shows on a device; build it, and say so in the report.
+6. The Stop control near each ring (the brief's default: an outlined button about 14 cm wide, Stone label, just below the ring, far-field pinch). Stop ends the session and shows "Stopped." with a button back to the start.
+7. Sound: one soft, dry tick per grain from the ring's position, silence when the count waits, one low chime when a hold completes (visual-spec.md section 11). Make the sounds with CLAD's build-sfx skill. Spoken lines: if Lens Studio's text-to-speech works in the preview, speak each line of visual-spec.md section 8 from the ring's direction; if it does not, leave speech out and say so.
+8. Calibration where clinical-spec.md puts it: after the safety screens, the person sits looking straight along the bed, and that moment sets the bed frame (+y from device tracking's gravity-aligned up, +z from the face direction flattened to horizontal). One line, "Look straight along the bed.", then the frame is set once the head has been still for a second, and step 1 begins. Today calibration happens at whatever moment the session starts, whatever the start step; on the glasses that would turn every target by the head's yaw at that moment. Keep the preview's direct start at a given step for tests, and say in the log which calibration was used.
+9. Cards at 1 m, drawn as light: title 28 dmm and body 22 dmm, Lexend, Stone text, no dark plate behind them, outlined buttons of equal weight (visual-spec.md and .design/brand/CHARTER.md law 28). Use the Interaction Kit and UI Kit already in the project for the buttons and the pinch.
+
+## Tests
+
+- Keep the Node test and every existing LEAF scenario passing; re-run the whole LEAF suite at the end and update results/leaf/ from those runs.
+- Add C8 (the safety stop) and C9 (the next-session guide) from devpost/control-set.json as LEAF UI scenarios, run them, and add their rows to results/leaf/.
+- The five done criteria of the brief: say which scenario covers each, and name any criterion with no test.
+
+## Captures for the project page
+
+With the preview on the "Evening Room" scene, take these into devpost/shots/ with the Preview panel's screenshot action, named as given. Use replay mode with `freezeAtS` so each frame is held while it is captured:
+- `cover-ceiling.png`: step 2, the ring on the ceiling, counting, about 18 grains, the line "12 seconds left."
+- `floor-step-4.png`: step 4, the ring toward the floor, counting.
+- `safety-screen.png`: the first safety screen.
+- `record-card.png`: the record card after a session with one drift at step 4.
+- `replay-step-4.png`: the C2 path replayed at step 4, about 30 s in, the ring empty and the face 25 degrees off.
+- `next-session-guide.png`: session 2 at the step that drifted, with the trail and the line.
+Look at each one before you keep it, and say in the report what each shows.
+
+## How to drive the preview (learned in earlier sessions)
+
+- Before the Lens refreshes, reset the preview camera: calibration happens at session start from wherever the camera points.
+- Every camera move is one batched call: `reset`, then one absolute `rotate`. Relative rotates do not compose once the camera is pitched.
+- `run_leaf_scenario` may time out at the transport; the scenario manager's log line is the verdict, never the plugin's UI line.
+- The LEAF bridge sometimes drops a dispatch (no `RUNS:` line): call `list_leaf_scenarios` before every `run_leaf_scenario`, which re-syncs it.
+- Run LEAF at `replaySpeed` 6: the MCP call's limit is about 60 s, and the longest path (C2, 205 s) then takes 36 s.
+- The scenario files are generated: extend tests/tools/gen-controlset.mjs for C8 and C9 rather than writing them by hand, keep `--check` passing, and rewrite results/leaf/ with tests/tools/leaf-results.mjs.
+- LEAF 2.1.0 is installed and matches Interaction Kit 2.0.0. Do not install, upgrade or remove any package.
+
+## Rules for this session
+
+- Never call QueryRuntimeSceneTool or PreviewInteractTool.
+- Save the scene through the Editor API after every milestone.
+- If a dialog appears in Lens Studio, it blocks the MCP. Do not answer it and do not trust a plugin. Report it and stop.
+- Nothing dark: the display adds light. No dark plates behind cards, no filled buttons with dark text.
+- Do not initialise git, commit or push. Do not edit devpost/design-brief.md, devpost/control-set.md, devpost/control-set.json, devpost/epley-targets.json, devpost/clinical-spec.md or anything under tools/.
+- Write no comments or text that name the coding tools' vendor.
+
+## Report
+
+1. What you built: scene objects and scripts, with paths.
+2. The Node test result.
+3. Every LEAF scenario with pass or fail and the reason; which scenario covers each done criterion; any criterion with no test.
+4. The capture paths, and what each shows.
+5. Every difference from the brief or the spec, and why.
+6. What only a device could show (memory between sessions, roll, comfort, the pinch).
+7. Anything you found that should change the plan, stated plainly.
+```
