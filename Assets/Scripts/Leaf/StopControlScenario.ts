@@ -3,6 +3,11 @@
 // cover. Stop ends the session and shows "Stopped." with a button back to the
 // start, and nothing is recorded.
 //
+// What "ends" has to mean is checked here too: the session clock stops where
+// it stopped, no further grain settles into a ring that is gone, and the Stop
+// control itself goes with it. A count that went on running behind a cleared
+// ring would be a count of a manoeuvre nobody was doing.
+//
 // The button is pressed through LEAF's own interactor, the same path a
 // far-field pinch takes on the glasses.
 
@@ -47,10 +52,35 @@ export class StopControlScenario extends Scenario {
     report.check(session.isRunning(), "the session is running before Stop is pressed");
     const before = flow.storeNow.current.days.length;
 
+    // Wait until the count is actually running, so "no grain is added" is a
+    // claim about a ring that had grains in it a moment ago.
+    const counting = getTime() + 20;
+    while (getTime() < counting && session.grainsShown() === 0) {
+      await sleep(POLL_MS);
+    }
+    const grainsBefore = session.grainsShown();
+    report.check(grainsBefore > 0, "grains were settling before Stop: " + grainsBefore);
+
     if (await pinch(flow, "Stop", report, flow.stopCardsNow)) {
       report.check(!session.isRunning(), "the session stopped");
       report.check(!session.ringVisible(), "the ring is gone");
       report.is(session.getLine(), "", "the one line is cleared");
+
+      // The clock stops where it stopped, and no grain settles after it.
+      const clockAt = session.getSessionTimeS();
+      report.is(session.grainsShown() + "", "0", "no grain is left in a ring that is gone");
+      report.check(
+        !session.isStopControlShown() && flow.stopCardsNow.shownId === "",
+        "the Stop control went with the ring: " + JSON.stringify(flow.stopCardsNow.shownId),
+      );
+      await sleep(1500);
+      report.is(
+        session.getSessionTimeS().toFixed(2),
+        clockAt.toFixed(2),
+        "the session clock stopped where Stop was pressed",
+      );
+      report.is(session.grainsShown() + "", "0", "and no grain was added after it");
+
       report.is(flow.stageNow, "stopped", "the stage after Stop");
       report.is(flow.cardsNow.shownId, "stopped", "the card after Stop");
       report.check(

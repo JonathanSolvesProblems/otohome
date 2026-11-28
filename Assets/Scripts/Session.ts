@@ -14,7 +14,7 @@
 //  - a Text at world scale is `size / 43.886` cm per em, so 24 dmm (3.6 cm at
 //    1.5 m) is size 158.
 
-import { Frame, HoldRule, Step, StepLog, stepsFromRows } from "./Logic/HoldRule";
+import { Frame, HoldRule, Step, StepLog, nextSessionGuide, stepsFromRows } from "./Logic/HoldRule";
 import { HOLD_RULE, stepRowsForSide } from "./Logic/Targets";
 import { GRAIN_LENGTH, GRAIN_SPOTS, INNER_RADIUS_OVER_OUTER } from "./Logic/GrainLayout";
 import { SessionClock } from "./Logic/SessionClock";
@@ -632,12 +632,19 @@ export class Session extends BaseScriptComponent {
   }
 
   /**
-   * What the record card draws and the memory keeps: which of the four positions
-   * held, and the session's largest drift. Step 5 is the sit-up, not a position.
+   * What the record card draws and the memory keeps.
+   *
+   * The four positions are the ones the record draws, so step 5, the sit-up, is
+   * not one of them and is never named as a position. The guide for the next
+   * session is a different question, and hold rule 8 answers it over all five
+   * steps: it comes from HoldRule's own nextSessionGuide, the same call the log
+   * line prints, so the step the Lens guides and the step it reported can never
+   * be two different steps.
    */
   sessionRecord(): SessionRecord {
     const held = [false, false, false, false];
     let driftPosition = 0;
+    let driftCount = 0;
     let driftDeg = 0;
     const logs = this.getLogs();
     for (let i = 0; i < logs.length; i += 1) {
@@ -649,9 +656,18 @@ export class Session extends BaseScriptComponent {
       if (d !== null && d > driftDeg && log.step >= 1 && log.step <= 4) {
         driftDeg = d;
         driftPosition = log.step;
+        driftCount = log.drifts.length;
       }
     }
-    return { held: held, driftPosition: driftPosition, driftDeg: driftDeg };
+    const guide = nextSessionGuide(logs);
+    return {
+      held: held,
+      driftPosition: driftPosition,
+      driftCount: driftCount,
+      driftDeg: driftDeg,
+      guideStep: guide === null ? 0 : guide.step,
+      guideDeg: guide === null ? 0 : guide.drift_deg,
+    };
   }
 
   // ------------------------------------------------------------ each frame
@@ -1108,6 +1124,40 @@ export class Session extends BaseScriptComponent {
   /** True while any part of the ring is drawn. */
   ringVisible(): boolean {
     return this.ringOpen.enabled || this.ringClosed.enabled;
+  }
+
+  /** How many grains are settled in the ring, which is the count made visible. */
+  grainsShown(): number {
+    let n = 0;
+    for (let i = 0; i < this.grainShown.length; i += 1) {
+      if (this.grainShown[i]) {
+        n += 1;
+      }
+    }
+    return n;
+  }
+
+  /** True while the Stop control is up beside the ring. */
+  isStopControlShown(): boolean {
+    return this.stopShown;
+  }
+
+  /**
+   * Where the face has to point at each step, in the bed frame, so a scenario
+   * can check that the ear the clinician set is the ear being guided.
+   */
+  stepTargets(): number[][] {
+    const out: number[][] = [];
+    for (let i = 0; i < this.steps.length; i += 1) {
+      const d = this.steps[i].faceDir;
+      out.push([d[0], d[1], d[2]]);
+    }
+    return out;
+  }
+
+  /** The ear this session is running, as the clinician set it. */
+  sideNow(): string {
+    return this.side;
   }
 
   /** Hold rule 8's extra guide for this session, or null where there is none. */

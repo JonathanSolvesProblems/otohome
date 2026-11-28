@@ -133,6 +133,26 @@ export const STOP_FLAT: CardText = card({
   framed: true,
 });
 
+/**
+ * The three cards a "Yes" can put up, by id. A stop is remembered by its id, so
+ * the card can be shown again at the next start without the flow having to
+ * remember which question was answered (clinical-spec.md 2.1 and 2.3: a "yes"
+ * stops the session, and the lying-flat one stops the program).
+ */
+const STOP_CARDS: CardText[] = [STOP_EMERGENCY, STOP_CLINICIAN, STOP_FLAT];
+
+export const STOP_CARD_IDS: string[] = ["stop-emergency", "stop-clinician", "stop-flat"];
+
+/** The stop card with this id, or null where the id is not one of the three. */
+export function stopCardById(id: string): CardText | null {
+  for (let i = 0; i < STOP_CARDS.length; i += 1) {
+    if (STOP_CARDS[i].id === id) {
+      return STOP_CARDS[i];
+    }
+  }
+  return null;
+}
+
 export const SETUP: CardText = card({
   id: "setup",
   title: "Set with your clinician",
@@ -199,8 +219,12 @@ export function secondsLeftLine(secondsLeft: number): string {
 export interface RecordRow {
   label: string;
   value: string;
-  /** True where the value carries the position name, which is drawn in Alizarin. */
-  drifted: boolean;
+  /**
+   * The opening of the value that is drawn in Alizarin: the position's name,
+   * and nothing else of the row (visual-spec.md 9, "the position name in
+   * Alizarin"). Empty where the whole value is Stone.
+   */
+  name: string;
 }
 
 export function heldTitle(held: number, of: number): string {
@@ -211,32 +235,52 @@ export const HELD_SUBTITLE = "positions held this session";
 
 export const RECORD_KEY = "held, drifted, missed";
 
+/** The key's three words, one per mark drawn beside it, in the spec's order. */
+export const RECORD_KEY_WORDS = ["held", "drifted", "missed"];
+
+/**
+ * The session row. Past the last session of the day the count stops at the
+ * day's own number and says the day is done, rather than reading "4 of 3".
+ */
 export function sessionRow(sessionIndex: number, sessionsADay: number): RecordRow {
+  const done = sessionIndex >= sessionsADay;
+  const n = done ? sessionsADay : sessionIndex;
   return {
     label: "The outer ring is this session",
-    value: "Session " + sessionIndex + " of " + sessionsADay + " today",
-    drifted: false,
+    value:
+      "Session " + n + " of " + sessionsADay + " today" + (done ? ", the day is done" : ""),
+    name: "",
   };
 }
 
-/**
- * The drift row. `position` is 0 where the head never left a target mid-hold,
- * and the degrees are the session's largest drift, rounded as the spoken cue
- * rounds them.
- */
-export function driftRow(position: number, driftDeg: number): RecordRow {
-  if (position <= 0) {
-    return { label: "No drift", value: "All four held steady", drifted: false };
+/** "once", "twice", or how many times it was. */
+function times(n: number): string {
+  if (n <= 1) {
+    return "once";
   }
+  return n === 2 ? "twice" : n + " times";
+}
+
+/**
+ * The drift row. `position` is 0 where the head never left a target mid-hold;
+ * `count` is how many times it left that position's target, so a session that
+ * drifted more than once does not read as though it drifted only once. The
+ * degrees are the largest of those drifts.
+ */
+export function driftRow(position: number, count: number, driftDeg: number): RecordRow {
+  if (position <= 0) {
+    return { label: "No drift", value: "All four held steady", name: "" };
+  }
+  const name = "Position " + position;
   return {
-    label: "Drifted once, then held",
-    value: "Position " + position + ", " + Math.round(driftDeg) + " degrees",
-    drifted: true,
+    label: "Drifted " + times(count) + ", then held",
+    value: name + ", " + Math.round(driftDeg) + " degrees",
+    name: name,
   };
 }
 
 export function nextSessionRow(time: string): RecordRow {
-  return { label: "Next session", value: time, drifted: false };
+  return { label: "Next session", value: time, name: "" };
 }
 
 export function recordButtons(nextTime: string): ButtonText[] {
@@ -249,13 +293,15 @@ export function recordButtons(nextTime: string): ButtonText[] {
 /**
  * The record card. Its title is the count, which the card draws large on its
  * own, so the card itself carries no title line. "Skip ahead" stands in for the
- * clock and exists only in the preview build, and its label says what it does.
+ * clock and exists only inside Lens Studio, where there is no waiting until
+ * two o'clock; its label says what it does. `inEditor` is read from the running
+ * Lens, not from a setting, so a build for the glasses never carries it.
  */
-export function recordCard(nextTime: string, previewBuild: boolean): CardText {
+export function recordCard(nextTime: string, inEditor: boolean): CardText {
   return card({
     id: "record",
     title: "",
-    buttons: previewBuild
+    buttons: inEditor
       ? recordButtons(nextTime)
       : [{ label: "Done for now", answer: ANSWER_DONE }],
   });

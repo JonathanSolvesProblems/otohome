@@ -175,17 +175,60 @@ function stepOf(run, step) {
   return made;
 }
 
+/**
+ * The scenarios the control set does not carry: the Stop control, which
+ * design-brief.md asks for, and the safety, setup and calibration scenarios
+ * clinical-spec.md asks for. Each is reported by the checks it ran.
+ */
+const BEYOND = {
+  Stop: {
+    title: "Stop beside the ring ends the session and records nothing",
+    expected:
+      'design-brief.md, "Hands and input": a large Stop near each ring. The session clock ' +
+      "stops where it stopped, no further grain settles, and the Stop control goes with the ring.",
+  },
+  "safety-2-yes": {
+    title: '"Yes" on the second safety screen stops the session, and keeps it stopped',
+    expected:
+      'clinical-spec.md 2.1: "Do not start. Contact your clinician today." The card carries that ' +
+      "message, no ring appears, and for the rest of that day a new start shows the card again. " +
+      "The next day the safety screens come back.",
+  },
+  "flat-yes": {
+    title: '"Yes" to the lying-flat question stops the program until setup is done again',
+    expected:
+      'clinical-spec.md 2.3: "If yes: stop the Epley program and contact the clinician." The stop ' +
+      "does not end with the day; only doing the clinician setup again lifts it.",
+  },
+  "double-pinch": {
+    title: "A quick second pinch does not answer the screen it has not read",
+    expected:
+      "Both safety screens carry the same two answers in the same two places, so a press made in " +
+      "the first moments of a card is ignored: one pinch, one answer.",
+  },
+  "clinician-setup": {
+    title: "The ear and the sessions a day the clinician set are the ones the Lens uses",
+    expected:
+      "clinical-spec.md Part 2: the ear and the number of sessions come from the clinician. Left " +
+      "and two a day reach the session as the left ear's targets and \"Session 1 of 2 today\".",
+  },
+  calibration: {
+    title: "The bed frame is set from a head that is still and level, and no other",
+    expected:
+      "clinical-spec.md 4.1: +z is the face direction flattened to horizontal. A head held still " +
+      "but thirty degrees down is not accepted however long it is held; level and still is.",
+  },
+};
+
 /** Hang the control set's expectations on the steps the log reported. */
 function addExpectations(run) {
   const sc = scenarioById.get(run.scenario);
   if (sc === undefined) {
-    // A scenario the control set does not carry: the Stop control, which
-    // design-brief.md asks for and control-set.md does not cover. It is
-    // reported by the checks it ran.
-    run.title = "Stop beside the ring ends the session and records nothing";
+    const beyond = BEYOND[run.scenario];
+    run.title = beyond === undefined ? run.scenario : beyond.title;
     run.side = "right";
     run.kind = "beyond the control set";
-    run.expected = "design-brief.md, \"Hands and input\": a large Stop near each ring";
+    run.expected = beyond === undefined ? "" : beyond.expected;
     run.expected_session_complete = null;
     return;
   }
@@ -228,10 +271,11 @@ function addExpectations(run) {
 
 // ---------------------------------------------------------------- building
 
+/** Every scenario that is a test. The captures hold a frame and assert nothing. */
+const IS_TEST = /^otohome-(c\d|stop-control|safety-2-yes|flat-yes|double-pinch|clinician-setup|calibration)/;
+
 const lines = readLines(logFile);
-const all = runsIn(lines).filter(
-  (r) => r.verdict !== null && /^otohome-(c\d|stop-control)/.test(r.leafId),
-);
+const all = runsIn(lines).filter((r) => r.verdict !== null && IS_TEST.test(r.leafId));
 if (all.length === 0) {
   throw new Error("no finished otohome LEAF run in " + logFile);
 }
@@ -255,7 +299,12 @@ runs.sort((a, b) => (a.scenario === b.scenario ? a.mode.localeCompare(b.mode) : 
 
 function order(run) {
   const i = cs.scenarios.findIndex((s) => s.id === run.scenario);
-  return i < 0 ? 999 : i;
+  if (i >= 0) {
+    return i;
+  }
+  const beyond = Object.keys(BEYOND);
+  const j = beyond.indexOf(run.scenario);
+  return 900 + (j < 0 ? beyond.length : j);
 }
 
 /** Scenarios about what the Lens shows, rather than what the rule measured. */
@@ -533,13 +582,15 @@ for (const [id, pair] of byScenario) {
 md.push("");
 const shown = runs.filter(isShown);
 if (shown.length > 0) {
-  md.push("## The safety stop and the next session");
+  md.push("## The safety stops, the setup, the calibration and the next session");
   md.push("");
   md.push(
-    "C8 and C9 are not planted paths: they are about what the Lens shows and what a pinch does.",
-    "Their buttons are pressed through LEAF's own interactor, which goes through the interaction",
-    "kit, the Interactable on the button and the UI Kit's state machine, the same path a far-field",
-    "pinch takes on the glasses. Every check each one ran:",
+    "These are not planted paths: they are about what the Lens shows, what a pinch does and what",
+    "it remembers afterwards. Their buttons are pressed through LEAF's own interactor, which goes",
+    "through the interaction kit, the Interactable on the button and the UI Kit's state machine,",
+    "the same path a far-field pinch takes on the glasses. C8 and C9 are the control set's own;",
+    "the rest are beyond it, from `clinical-spec.md` Part 2 and `design-brief.md`. Every check each",
+    "one ran:",
     "",
   );
   for (const r of shown) {
@@ -551,6 +602,18 @@ if (shown.length > 0) {
       md.push("- " + (c.ok ? "ok" : "**FAILED**") + ": " + c.text);
     }
     md.push("");
+    if (r.scenario === "C9") {
+      md.push(
+        "C9 in `control-set.md` also expects a spoken cue naming the drift. The Lens does not",
+        "speak: Lens Studio's text-to-speech is deprecated, so every line of `visual-spec.md`",
+        "section 8 is shown and none is spoken, and the extra guide reaches the person as the line",
+        '"' +
+          "Last time you drifted here." +
+          '" with the trail of grains, which is what this scenario checks. The control set is not',
+        "edited to match; this is the Lens falling short of it, written down.",
+        "",
+      );
+    }
   }
 }
 md.push("## The frozen frame");

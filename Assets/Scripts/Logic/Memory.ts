@@ -11,6 +11,14 @@
 // the Lens restarts, which is why "Skip ahead" carries session 2 inside one run
 // (design-brief.md, "Risks and open questions").
 
+/**
+ * The ids of the three stop cards, which is all this file needs to know about
+ * them. They are Words.ts's own ids, repeated here rather than imported so
+ * that this file still erases to a module with no imports and Node can run it
+ * on its own; tests/unit/words.test.mjs reads both and holds them together.
+ */
+const STOP_CARD_IDS = ["stop-emergency", "stop-clinician", "stop-flat"];
+
 /** The slice of GeneralDataStore this file uses, so Node can stand in for it. */
 export interface KeyValueStore {
   has(key: string): boolean;
@@ -22,9 +30,22 @@ export interface KeyValueStore {
 export interface SessionRecord {
   /** Positions 1 to 4: true where the hold completed. */
   held: boolean[];
-  /** The position with the largest drift mid-hold, or 0 where there was none. */
+  /**
+   * The position the record card names and draws broken, 1 to 4, or 0 where
+   * the head never left a target mid-hold. Step 5 is the sit-up, not a
+   * position, so it is never named here.
+   */
   driftPosition: number;
+  /** How many times the head left that position's target mid-hold. */
+  driftCount: number;
   driftDeg: number;
+  /**
+   * Hold rule 8's guide for the next session: the step that drifted most, 1 to
+   * 5, or 0. It comes from HoldRule's own nextSessionGuide, so it is the same
+   * step the session log named, and unlike driftPosition it can be step 5.
+   */
+  guideStep: number;
+  guideDeg: number;
 }
 
 export interface DayRecord {
@@ -40,6 +61,20 @@ export interface Memory {
   setupDone: boolean;
   /** The day the lying-flat question was last answered, or -1 for never. */
   flatAskedOnDay: number;
+  /**
+   * The stop card a "Yes" put up, by its id in Words.ts, or "" for none. A
+   * stop is remembered, so closing its card cannot be a way back into the
+   * session it stopped (clinical-spec.md 2.1: "Do not do the exercise today").
+   */
+  stopCard: string;
+  /** The local day that stop was answered on, or -1. It holds for that day. */
+  stopDay: number;
+  /**
+   * A lying-flat "Yes". clinical-spec.md 2.3: "stop the Epley program and
+   * contact the clinician", so this one does not end with the day. It holds
+   * until the clinician setup is done again.
+   */
+  stopUntilSetup: boolean;
   days: DayRecord[];
 }
 
@@ -53,6 +88,9 @@ export function emptyMemory(): Memory {
     sessionsADay: 3,
     setupDone: false,
     flatAskedOnDay: -1,
+    stopCard: "",
+    stopDay: -1,
+    stopUntilSetup: false,
     days: [],
   };
 }
@@ -62,26 +100,36 @@ export function encode(m: Memory): string {
 }
 
 /**
- * Read a stored memory back. Anything unreadable, or written by a version this
- * build does not know, is replaced by an empty memory rather than throwing: a
- * person whose stored record cannot be read should still be able to do today's
- * session.
+ * Read a stored memory back. Nothing in here throws, whatever the stored text
+ * holds: the store is read inside the Lens's onAwake, before anything is
+ * drawn, so a damaged entry that threw would leave a person with no Lens at
+ * all rather than with a lost record. A day or a session that cannot be read
+ * is dropped and the rest is kept, and a memory written by a version this
+ * build does not know still gives up the clinician's setup and any stop still
+ * standing, because those are the parts that matter before a session.
  */
 export function decode(text: string): Memory {
-  const base = emptyMemory();
+  try {
+    return read(text);
+  } catch (e) {
+    return emptyMemory();
+  }
+}
+
+function read(text: string): Memory {
+  const m = emptyMemory();
   if (!text) {
-    return base;
+    return m;
   }
   let raw: Record<string, unknown>;
   try {
     raw = JSON.parse(text) as Record<string, unknown>;
   } catch (e) {
-    return base;
+    return m;
   }
-  if (!raw || typeof raw !== "object" || raw.version !== MEMORY_VERSION) {
-    return base;
+  if (!raw || typeof raw !== "object") {
+    return m;
   }
-  const m = emptyMemory();
   if (raw.ear === "left" || raw.ear === "right") {
     m.ear = raw.ear;
   }
@@ -90,24 +138,66 @@ export function decode(text: string): Memory {
     m.sessionsADay = n;
   }
   m.setupDone = raw.setupDone === true;
-  const asked = Number(raw.flatAskedOnDay);
-  m.flatAskedOnDay = isFinite(asked) ? Math.round(asked) : -1;
+  if (typeof raw.stopCard === "string" && STOP_CARD_IDS.indexOf(raw.stopCard) >= 0) {
+    m.stopCard = raw.stopCard;
+    m.stopDay = whole(raw.stopDay, -1);
+    m.stopUntilSetup = raw.stopUntilSetup === true;
+  }
+  if (raw.version !== MEMORY_VERSION) {
+    // The record's own shape is what a version changes, so it is not read, and
+    // the lying-flat question is asked again today rather than assumed.
+    return m;
+  }
+  m.flatAskedOnDay = whole(raw.flatAskedOnDay, -1);
   if (Array.isArray(raw.days)) {
-    for (const d of raw.days as DayRecord[]) {
-      const sessions: SessionRecord[] = [];
-      if (Array.isArray(d.sessions)) {
-        for (const s of d.sessions) {
-          sessions.push({
-            held: fourFlags(s.held),
-            driftPosition: clampPosition(s.driftPosition),
-            driftDeg: isFinite(Number(s.driftDeg)) ? Number(s.driftDeg) : 0,
-          });
-        }
+    for (const d of raw.days as unknown[]) {
+      const day = dayEntry(d);
+      if (day !== null) {
+        m.days.push(day);
       }
-      m.days.push({ day: Math.round(Number(d.day)) || 0, sessions: sessions });
     }
   }
   return m;
+}
+
+/** One day of the record, or null where it cannot be read at all. */
+function dayEntry(d: unknown): DayRecord | null {
+  if (!d || typeof d !== "object") {
+    return null;
+  }
+  const row = d as Record<string, unknown>;
+  const day = Number(row.day);
+  if (!isFinite(day)) {
+    return null;
+  }
+  const sessions: SessionRecord[] = [];
+  if (Array.isArray(row.sessions)) {
+    for (const s of row.sessions as unknown[]) {
+      if (!s || typeof s !== "object") {
+        continue;
+      }
+      const one = s as Record<string, unknown>;
+      sessions.push({
+        held: fourFlags(one.held),
+        driftPosition: clampPosition(one.driftPosition),
+        driftCount: Math.max(0, whole(one.driftCount, 0)),
+        driftDeg: number(one.driftDeg, 0),
+        guideStep: clampStep(one.guideStep),
+        guideDeg: number(one.guideDeg, 0),
+      });
+    }
+  }
+  return { day: Math.round(day), sessions: sessions };
+}
+
+function number(v: unknown, fallback: number): number {
+  const n = Number(v);
+  return isFinite(n) ? n : fallback;
+}
+
+function whole(v: unknown, fallback: number): number {
+  const n = Number(v);
+  return isFinite(n) ? Math.round(n) : fallback;
 }
 
 function fourFlags(v: unknown): boolean[] {
@@ -125,6 +215,12 @@ function clampPosition(v: unknown): number {
   return n >= 1 && n <= 4 ? n : 0;
 }
 
+/** The guide may be any of the five steps, the sit-up included. */
+function clampStep(v: unknown): number {
+  const n = Math.round(Number(v));
+  return n >= 1 && n <= 5 ? n : 0;
+}
+
 // ---------------------------------------------------------------- the store
 
 /**
@@ -140,11 +236,17 @@ export class Store {
   constructor(backing: KeyValueStore | null) {
     this.backing = backing;
     this.persists = backing !== null;
+    // Reading the store itself can fail as readily as the text in it, and this
+    // runs before the Lens has drawn anything, so neither may throw.
     let text = "";
-    if (backing !== null && backing.has(MEMORY_KEY)) {
-      text = backing.getString(MEMORY_KEY);
+    try {
+      if (backing !== null && backing.has(MEMORY_KEY)) {
+        text = backing.getString(MEMORY_KEY);
+      }
+    } catch (e) {
+      text = "";
     }
-    this.memory = decode(text);
+    this.memory = decode(typeof text === "string" ? text : "");
   }
 
   get current(): Memory {
@@ -159,11 +261,19 @@ export class Store {
     }
   }
 
+  /**
+   * The clinician's settings. Doing the setup again is what lifts a lying-flat
+   * stop: clinical-spec.md 2.3 sends the person back to the clinician, and the
+   * clinician coming back to this screen is the Lens's record of that.
+   */
   setup(ear: string, sessionsADay: number): void {
     this.change((m) => {
       m.ear = ear === "left" ? "left" : "right";
       m.sessionsADay = sessionsADay;
       m.setupDone = true;
+      m.stopCard = "";
+      m.stopDay = -1;
+      m.stopUntilSetup = false;
     });
   }
 
@@ -190,6 +300,28 @@ export class Store {
   markFlatAsked(day: number): void {
     this.change((m) => {
       m.flatAskedOnDay = day;
+    });
+  }
+
+  /**
+   * A "Yes" on one of the two safety screens. The card is kept with the day it
+   * was answered on, so every start for the rest of that day shows it again
+   * rather than the safety screens.
+   */
+  stopForDay(cardId: string, day: number): void {
+    this.change((m) => {
+      m.stopCard = cardId;
+      m.stopDay = day;
+      m.stopUntilSetup = false;
+    });
+  }
+
+  /** A lying-flat "Yes": the program stops until the setup is done again. */
+  stopUntilSetupDone(cardId: string, day: number): void {
+    this.change((m) => {
+      m.stopCard = cardId;
+      m.stopDay = day;
+      m.stopUntilSetup = true;
     });
   }
 }
@@ -225,6 +357,21 @@ export function flatQuestionDue(m: Memory, day: number): boolean {
 }
 
 /**
+ * The stop card a start must show instead of the safety screens, or "" where
+ * there is none. An emergency or clinician "Yes" holds for the rest of that
+ * local day; a lying-flat "Yes" holds until the setup is done again.
+ */
+export function stopHolding(m: Memory, day: number): string {
+  if (m.stopCard === "") {
+    return "";
+  }
+  if (m.stopUntilSetup) {
+    return m.stopCard;
+  }
+  return m.stopDay === day ? m.stopCard : "";
+}
+
+/**
  * The last session held, which is the one hold rule 8 reads for the extra guide.
  * Days are kept in the order they were added, so the last session of the last
  * day with any is the latest.
@@ -254,6 +401,18 @@ export function recordDays(m: Memory): SessionRecord[][] {
 }
 
 // ---------------------------------------------------------------- the clock
+
+/**
+ * Today, as the Lens counts days: the local calendar day. The day matters for
+ * the lying-flat question and for a stop that holds until tomorrow, and both
+ * are about the person's own day. Counting UTC days instead rolls the day over
+ * in the middle of the evening west of Greenwich, which would ask the question
+ * again between two evening sessions and let a stop lapse the same night.
+ */
+export function localDay(at?: Date): number {
+  const d = at === undefined ? new Date() : at;
+  return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+}
 
 /**
  * When the day's sessions fall. Three a day is the home-trial schedule

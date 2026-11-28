@@ -23,6 +23,7 @@ export function textSize(dmm: number, metres: number): number {
   return (dmm / 10) * metres * 43.886;
 }
 
+export const WEIGHT_LIGHT = 300;
 export const WEIGHT_REGULAR = 400;
 export const WEIGHT_SEMIBOLD = 600;
 

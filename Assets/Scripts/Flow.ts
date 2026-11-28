@@ -8,7 +8,11 @@
 //   → the record card, and "Skip ahead" into the next session
 //
 // A "Yes" on any safety screen stops the session with its own message and no
-// ring appears. Stop beside the ring ends the session and shows "Stopped."
+// ring appears, and the stop is remembered: an emergency or clinician "Yes"
+// holds for the rest of that local day, and a lying-flat "Yes" until the
+// clinician setup is done again (clinical-spec.md 2.1 and 2.3). Closing a stop
+// card is not a way back into the session it stopped. Stop beside the ring
+// ends the session and shows "Stopped."
 //
 // What the flow decides is kept here and the drawing is kept in Cards.ts and
 // Session.ts, so a reading of the order is a reading of this file.
@@ -29,9 +33,9 @@ import {
   ANSWER_YES,
   CALIBRATE_LINE,
   CardText,
+  RecordRow,
   FLAT_QUESTION,
   HELD_SUBTITLE,
-  RECORD_KEY,
   SAFETY_1,
   SAFETY_2,
   SETUP,
@@ -44,15 +48,18 @@ import {
   nextSessionRow,
   recordCard,
   sessionRow,
+  stopCardById,
 } from "./Logic/Words";
 import {
   Store,
   flatQuestionDue,
   lastSession,
+  localDay,
+  moreToday,
   nextSessionTime,
   recordDays,
-  sessionIndex,
   sessionsToday,
+  stopHolding,
 } from "./Logic/Memory";
 import { heldCount } from "./Logic/RecordRing";
 
@@ -70,6 +77,23 @@ const STAGE_STOPPED = "stopped";
 /** The head has to be this still for this long before the bed frame is set. */
 const CALIBRATE_WINDOW_S = 1;
 const CALIBRATE_STILL_DEG = 5;
+
+/**
+ * The line is up this long before the second of stillness starts to count.
+ * Without it the window can be over before the person has read the line, and
+ * the frame is measured off a head that is still only because it has not
+ * begun to move yet.
+ */
+const CALIBRATE_SETTLE_S = 1.5;
+
+/**
+ * And the face has to be within this of level. A head that is still is not
+ * necessarily a head looking along the bed: lying back, or still reading, is
+ * just as still, and the frame measured from it turns every target of the
+ * session (clinical-spec.md 4.1, where +z is the face direction flattened to
+ * horizontal).
+ */
+const CALIBRATE_LEVEL_DEG = 15;
 
 /**
  * Frames between a button being pressed and the flow acting on it. The
@@ -102,10 +126,6 @@ export class Flow extends BaseScriptComponent {
   chimeTrack!: AudioTrackAsset;
 
   @input
-  @hint("The preview build: the record card carries Skip ahead, which stands in for the clock")
-  previewBuild: boolean = true;
-
-  @input
   @hint("Run the flow as soon as the Lens does. Off leaves the Lens to a LEAF scenario")
   autoStart: boolean = true;
 
@@ -116,11 +136,23 @@ export class Flow extends BaseScriptComponent {
   private store!: Store;
 
   private stage = STAGE_IDLE;
+
+  /**
+   * The day the session being started belongs to, read at the start of every
+   * session rather than once at awake: a Lens left running past midnight, and
+   * one started again the next morning, both have to see the new day.
+   */
   private day = 0;
-  /** Which stop card a Close returns from. */
+  /** A scenario's own day, or -1 to read the clock. */
+  private dayOverride = -1;
+  /** Days "Skip ahead to tomorrow" has moved on, which only the editor has. */
+  private dayShift = 0;
+
   private calibratePose: HeadPose | null = null;
   private calibrateFrom = 0;
   private stopControlUp = false;
+  /** The rows the record card last showed, kept so a scenario can read them. */
+  private lastRows: RecordRow[] = [];
 
   /** A press waiting for the interaction kit to finish with its button. */
   private pending: CardPress | null = null;
@@ -170,7 +202,7 @@ export class Flow extends BaseScriptComponent {
 
     const system = global.persistentStorageSystem;
     this.store = new Store(system && system.store ? system.store : null);
-    this.day = today();
+    this.day = this.dayNow();
 
     print(
       "[otohome-flow] ready memory=" +
@@ -185,6 +217,12 @@ export class Flow extends BaseScriptComponent {
         this.day +
         " sessions_today=" +
         sessionsToday(this.store.current, this.day).length +
+        " stop=" +
+        (stopHolding(this.store.current, this.day) === ""
+          ? "none"
+          : stopHolding(this.store.current, this.day)) +
+        " where=" +
+        (this.inEditor() ? "lens studio" : "glasses") +
         " sound=" +
         (this.sound.hasTick ? "tick" : "no tick") +
         "/" +
@@ -203,17 +241,38 @@ export class Flow extends BaseScriptComponent {
   /** The first thing a person sees: the setup once, then the safety screens. */
   begin(): void {
     if (!this.store.current.setupDone) {
-      this.go(STAGE_SETUP);
-      this.cards.showSetup(SETUP, this.store.current.ear, this.store.current.sessionsADay);
+      this.showSetup();
       return;
     }
     this.beginSession();
   }
 
-  /** Every session opens on the safety screens, three times a day. */
-  beginSession(): void {
-    this.go(STAGE_SAFETY_1);
+  private showSetup(): void {
+    this.go(STAGE_SETUP);
     this.session.showLine("");
+    this.cards.showSetup(SETUP, this.store.current.ear, this.store.current.sessionsADay);
+  }
+
+  /**
+   * Every session opens on the safety screens, three times a day, unless a
+   * "Yes" already stopped the sessions: then it opens on that stop card again,
+   * for the rest of the day it was answered on, or until the setup is done
+   * again where the answer was the lying-flat one.
+   */
+  beginSession(): void {
+    this.day = this.dayNow();
+    this.session.showLine("");
+    const holding = stopHolding(this.store.current, this.day);
+    if (holding !== "") {
+      const card = stopCardById(holding);
+      if (card !== null) {
+        print("[otohome-flow] day " + this.day + ": " + holding + " is still standing");
+        this.go(STAGE_STOPPED_SAFETY);
+        this.cards.show(card);
+        return;
+      }
+    }
+    this.go(STAGE_SAFETY_1);
     this.cards.show(SAFETY_1);
   }
 
@@ -230,6 +289,16 @@ export class Flow extends BaseScriptComponent {
   }
 
   private act(p: CardPress): void {
+    // A press belongs to the card it was made on. The two safety screens carry
+    // the same two answers in the same two places, so a second pinch inside the
+    // few frames a press waits would otherwise answer the next screen as well
+    // as this one, and two quick pinches would reach a ring with the second
+    // screen unread.
+    if (p.cardKey !== this.cards.shownKey && p.cardKey !== this.stopCards.shownKey) {
+      print("[otohome-flow] a press from " + p.cardKey + " arrived after that card went");
+      return;
+    }
+
     // A setup row only changes a choice: redraw that card and wait for Start.
     if (p.answer === "setup-changed") {
       this.cards.showSetup(SETUP, p.setup.ear, p.setup.sessionsADay);
@@ -249,7 +318,7 @@ export class Flow extends BaseScriptComponent {
     }
     if (this.stage === STAGE_SAFETY_1) {
       if (p.answer === ANSWER_YES) {
-        this.stopHere(STOP_EMERGENCY);
+        this.stopForToday(STOP_EMERGENCY);
       } else if (p.answer === ANSWER_NONE) {
         this.go(STAGE_SAFETY_2);
         this.cards.show(SAFETY_2);
@@ -258,30 +327,32 @@ export class Flow extends BaseScriptComponent {
     }
     if (this.stage === STAGE_SAFETY_2) {
       if (p.answer === ANSWER_YES) {
-        this.stopHere(STOP_CLINICIAN);
+        this.stopForToday(STOP_CLINICIAN);
       } else if (p.answer === ANSWER_NONE) {
         this.afterSafety();
       }
       return;
     }
     if (this.stage === STAGE_FLAT) {
+      // The answer is written before anything is done with it, so a Yes cannot
+      // be lost by closing its card (clinical-spec.md 2.3: "stop the Epley
+      // program and contact the clinician").
       this.store.markFlatAsked(this.day);
       if (p.answer === ANSWER_YES) {
-        this.stopHere(STOP_FLAT);
+        this.store.stopUntilSetupDone(STOP_FLAT.id, this.day);
+        this.showStop(STOP_FLAT);
       } else {
         this.startCalibration();
       }
       return;
     }
     if (this.stage === STAGE_STOPPED_SAFETY && p.answer === ANSWER_CLOSE) {
-      // The session did not run. The next thing the Lens offers is the check it
-      // always opens with, so a person who answered by mistake can answer again.
-      this.beginSession();
+      this.closeStop();
       return;
     }
     if (this.stage === STAGE_RECORD) {
       if (p.answer === ANSWER_SKIP) {
-        this.beginSession();
+        this.skipAhead();
       } else if (p.answer === ANSWER_DONE) {
         this.go(STAGE_IDLE);
         this.cards.hide();
@@ -304,9 +375,45 @@ export class Flow extends BaseScriptComponent {
     this.startCalibration();
   }
 
-  private stopHere(card: CardText): void {
+  /** A "Yes" on a safety screen: the card, and the stop written down with it. */
+  private stopForToday(card: CardText): void {
+    this.store.stopForDay(card.id, this.day);
+    this.showStop(card);
+  }
+
+  private showStop(card: CardText): void {
     this.go(STAGE_STOPPED_SAFETY);
     this.cards.show(card);
+  }
+
+  /**
+   * Close on a stop card. The session does not come back: the stop is written
+   * down, and the next start shows the same card again. The one thing Close
+   * opens is the clinician's own screen, and only after a lying-flat "Yes",
+   * because doing the setup again is what lifts that stop.
+   */
+  private closeStop(): void {
+    if (this.store.current.stopUntilSetup) {
+      this.showSetup();
+      return;
+    }
+    this.go(STAGE_IDLE);
+    this.cards.hide();
+    this.session.showLine("");
+  }
+
+  /**
+   * "Skip ahead", which stands in for the clock inside Lens Studio. Past the
+   * last session of the day it skips to tomorrow's first, so the day moves on
+   * with it and the lying-flat question is asked again.
+   */
+  private skipAhead(): void {
+    const memory = this.store.current;
+    const done = sessionsToday(memory, this.day).length;
+    if (!moreToday(memory.sessionsADay, done)) {
+      this.dayShift += 1;
+    }
+    this.beginSession();
   }
 
   // ------------------------------------------------------------ calibration
@@ -315,7 +422,9 @@ export class Flow extends BaseScriptComponent {
    * The person sits looking straight along the bed, and that moment sets the bed
    * frame: +y from the gravity-aligned up of device tracking, +z from the face
    * direction flattened to horizontal (clinical-spec.md 4.1). One line, and the
-   * frame is set once the head has been still for a second.
+   * frame is set once the line has been up long enough to read, the head has
+   * then been still for a second, and the face is level. Until all three hold
+   * the same line stays up and nothing else is said: there is one thing to do.
    */
   private startCalibration(): void {
     this.go(STAGE_CALIBRATE);
@@ -336,8 +445,15 @@ export class Flow extends BaseScriptComponent {
       return;
     }
     if (this.stage === STAGE_CALIBRATE && this.calibratePose !== null) {
+      // The second of stillness is counted from the readings taken after the
+      // line has been up a while, not from the moment it appeared.
+      if (getTime() - this.calibrateFrom < CALIBRATE_SETTLE_S) {
+        return;
+      }
       this.calibratePose.sample();
-      if (this.calibratePose.stillFor(CALIBRATE_WINDOW_S, CALIBRATE_STILL_DEG)) {
+      const still = this.calibratePose.stillFor(CALIBRATE_WINDOW_S, CALIBRATE_STILL_DEG);
+      const level = this.calibratePose.levelOffDeg() <= CALIBRATE_LEVEL_DEG;
+      if (still && level) {
         const frame = this.calibratePose.measureBedFrame();
         this.calibratePose = null;
         this.startHolds(frame);
@@ -359,12 +475,14 @@ export class Flow extends BaseScriptComponent {
 
   private startHolds(frame: BedFrame): void {
     const memory = this.store.current;
-    // Hold rule 8: the step that drifted most last session gets the extra guide.
+    // Hold rule 8: the step that drifted most last session gets the extra
+    // guide. The record kept HoldRule's own answer, so this is the same step
+    // the last session's log line named.
     const previous = lastSession(memory);
     const guide =
-      previous === null || previous.driftPosition === 0
+      previous === null || previous.guideStep === 0
         ? null
-        : { step: previous.driftPosition, drift_deg: Math.round(previous.driftDeg) };
+        : { step: previous.guideStep, drift_deg: previous.guideDeg };
     this.go(STAGE_RUN);
     this.stopControlUp = false;
     print(
@@ -407,19 +525,19 @@ export class Flow extends BaseScriptComponent {
     const nextTime = nextSessionTime(memory.sessionsADay, done);
     const rows = [
       sessionRow(done, memory.sessionsADay),
-      driftRow(record.driftPosition, record.driftDeg),
+      driftRow(record.driftPosition, record.driftCount, record.driftDeg),
       nextSessionRow(nextTime),
     ];
+    this.lastRows = rows;
     this.go(STAGE_RECORD);
     this.session.showLine("");
     this.cards.showRecord(
-      recordCard(nextTime, this.previewBuild),
+      recordCard(nextTime, this.inEditor()),
       recordDays(memory),
       memory.ear,
       heldCount(record),
       4,
       HELD_SUBTITLE,
-      RECORD_KEY,
       rows,
     );
     print(
@@ -450,6 +568,24 @@ export class Flow extends BaseScriptComponent {
     this.stage = stage;
   }
 
+  /** Today, with the days "Skip ahead to tomorrow" has moved on added. */
+  private dayNow(): number {
+    const base = this.dayOverride >= 0 ? this.dayOverride : localDay();
+    return base + this.dayShift;
+  }
+
+  /**
+   * True inside Lens Studio. "Skip ahead" stands in for the clock there, and
+   * only there: on the glasses the next session comes when it comes. Read from
+   * the running Lens rather than from a setting in the scene, so a build for
+   * the glasses cannot carry the button by having been saved with a box
+   * ticked.
+   */
+  private inEditor(): boolean {
+    const info = global.deviceInfoSystem;
+    return info !== undefined && info !== null && info.isEditor();
+  }
+
   // ------------------------------------------------------------ for the tests
 
   get stageNow(): string {
@@ -472,9 +608,31 @@ export class Flow extends BaseScriptComponent {
     return this.session;
   }
 
+  /** The camera that stands in for the head, so a scenario can pose it. */
+  get cameraObjectNow(): SceneObject {
+    return this.cameraObject;
+  }
+
+  /** The rows the record card last showed, word for word. */
+  get recordRowsNow(): readonly RecordRow[] {
+    return this.lastRows;
+  }
+
+  /** The day the flow is counting now, for a scenario to read. */
+  get dayNowForTest(): number {
+    return this.day;
+  }
+
   /** The day the flow counts as today, so a scenario can move it. */
   setDay(day: number): void {
-    this.day = day;
+    this.dayOverride = day;
+    this.dayShift = 0;
+    this.day = this.dayNow();
+  }
+
+  /** True inside Lens Studio, for a scenario to read. */
+  get inEditorNow(): boolean {
+    return this.inEditor();
   }
 
   /**
@@ -488,8 +646,22 @@ export class Flow extends BaseScriptComponent {
     this.stopCards.hide();
     this.store.reset();
     this.store.setup(ear, sessionsADay);
-    this.day = day;
+    this.setDay(day);
     this.beginSession();
+  }
+
+  /**
+   * The memory forgotten and nothing shown, so a scenario can start from the
+   * clinician setup card the way a person opening the Lens for the first time
+   * does.
+   */
+  forgetForScenario(day: number): void {
+    this.session.stop();
+    this.cards.hide();
+    this.stopCards.hide();
+    this.store.reset();
+    this.setDay(day);
+    this.go(STAGE_IDLE);
   }
 
   /**
@@ -514,9 +686,4 @@ export class Flow extends BaseScriptComponent {
 function guideLine(session: Session): string {
   const guide = nextSessionGuide(session.getLogs());
   return guide === null ? "none" : "step " + guide.step + " at " + guide.drift_deg + " deg";
-}
-
-/** Days since the epoch, so a record is kept per day on a device. */
-function today(): number {
-  return Math.floor(Date.now() / 86400000);
 }

@@ -99,10 +99,12 @@ export async function pinch(
   const cards = on === undefined ? flow.cardsNow : on;
   // The UI Kit makes a button's Interactable in its own initialize, which runs
   // a frame after the card is enabled, so a card that has only just gone up has
-  // a labelled button with nothing behind it yet.
+  // a labelled button with nothing behind it yet. The card also ignores a
+  // press made in its first moments, so this waits as a person waits: until
+  // the card has been up long enough to read.
   let interactable = cards.interactableFor(label);
   const until = getTime() + READY_WAIT_S;
-  while (interactable === null && getTime() < until) {
+  while ((interactable === null || !cards.settled) && getTime() < until) {
     await sleep(POLL_MS);
     interactable = cards.interactableFor(label);
   }
@@ -116,11 +118,34 @@ export async function pinch(
   return true;
 }
 
+/**
+ * Pinch a button without waiting for the card to settle, which is the whole
+ * point of the double-pinch scenario: a second pinch landing in the few frames
+ * a press waits must not answer the card that comes next.
+ */
+export async function pinchAtOnce(label: string, cards: Cards): Promise<boolean> {
+  const interactable = cards.interactableFor(label);
+  if (interactable === null) {
+    return false;
+  }
+  const interactor = new DefaultLeafInteractor("OtohomeLeafInteractor");
+  await interactor.trigger(interactable);
+  return true;
+}
+
 // ---------------------------------------------------------------- C8
+
+/** clinical-spec.md 2.1, as visual-spec.md 9 words it for the emergency card. */
+const EMERGENCY_TITLE = "Stop here";
+const EMERGENCY_ACTION = "Call 911 or your local emergency number now.";
+const EMERGENCY_BODY =
+  "These signs do not fit positional vertigo. Do not do the exercise today.";
 
 /**
  * The safety stop: "Yes, one of these" on the emergency screen stops the
- * session with the urgent-care message, and no ring appears.
+ * session with the urgent-care message, and no ring appears. The card says
+ * "Do not do the exercise today", so closing it is not a way back in: for the
+ * rest of that day a new start shows the same card again.
  */
 export async function runSafetyStopScenario(spec: UiScenarioRun): Promise<void> {
   const tag = "[otohome-leaf] " + spec.id + " " + spec.mode;
@@ -155,6 +180,30 @@ export async function runSafetyStopScenario(spec: UiScenarioRun): Promise<void> 
       flow.cardsNow.buttonLabels.length === 1 && flow.cardsNow.buttonLabels[0] === "Close",
       "the stop card carries one button, Close",
     );
+
+    // What the card says, word for word, because the words are the whole of
+    // what this screen does for the person.
+    const card = flow.cardsNow.shownText;
+    report.check(card !== null, "the card has words to read");
+    if (card !== null) {
+      report.is(card.title, EMERGENCY_TITLE, "its title");
+      report.is(card.action, EMERGENCY_ACTION, "its one thing to do, from clinical-spec.md 2.1");
+      report.is(card.body, EMERGENCY_BODY, "its body");
+      report.check(card.framed, "it is framed, and it is the only card that is");
+    }
+
+    // "Do not do the exercise today" has to outlast the card.
+    if (await pinch(flow, "Close", report)) {
+      report.is(flow.cardsNow.shownId, "", "Close leaves nothing up");
+      flow.begin();
+      await sleep(SETTLE_MS);
+      report.is(
+        flow.cardsNow.shownId,
+        "stop-emergency",
+        "a new start the same day shows the stop card again, not the safety screens",
+      );
+      report.check(!session.ringVisible(), "and still no ring");
+    }
   }
 
   report.finish();
@@ -200,17 +249,15 @@ export async function runNextSessionScenario(spec: GuideScenarioRun): Promise<vo
   const kept = lastSession(flow.storeNow.current);
   report.check(kept !== null, "session 1 was recorded");
   if (kept !== null) {
+    // The guide kept in the memory is HoldRule's own nextSessionGuide, the
+    // same call the session's log line prints, so the two cannot disagree.
     report.check(
-      kept.driftPosition === spec.guideStep,
-      "the recorded drift position = " + kept.driftPosition + ", expected " + spec.guideStep,
+      kept.guideStep === spec.guideStep,
+      "the recorded guide step = " + kept.guideStep + ", expected " + spec.guideStep,
     );
     report.check(
-      spec.guideStep === 0 || Math.abs(Math.round(kept.driftDeg) - spec.guideDeg) <= 1,
-      "the recorded drift = " +
-        kept.driftDeg.toFixed(1) +
-        " deg, expected " +
-        spec.guideDeg +
-        " within 1",
+      spec.guideStep === 0 || Math.abs(kept.guideDeg - spec.guideDeg) <= 1,
+      "the recorded guide = " + kept.guideDeg + " deg, expected " + spec.guideDeg + " within 1",
     );
   }
 

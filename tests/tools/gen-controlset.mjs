@@ -37,17 +37,24 @@ const GUIDE_WANTED = ["C9"];
 
 /**
  * Scenarios written by hand that LEAF must still list: the captures, which hold
- * a frame for a screenshot, and the Stop control, which design-brief.md asks
- * for and the control set does not cover. The generator owns LeafIndex.ts, so
- * anything registered there has to be named here too.
+ * a frame for a screenshot, the Stop control, and the safety and setup
+ * scenarios that design-brief.md and clinical-spec.md ask for and the control
+ * set does not cover. The generator owns LeafIndex.ts, so anything registered
+ * there has to be named here too.
  */
 const HAND_WRITTEN = [
   { id: "otohome-stop-control", cls: "StopControlScenario", from: "./StopControlScenario" },
+  { id: "otohome-safety-2-yes", cls: "SafetyTwoYesScenario", from: "./SafetyTwoYesScenario" },
+  { id: "otohome-flat-yes", cls: "FlatYesScenario", from: "./FlatYesScenario" },
+  { id: "otohome-double-pinch", cls: "DoublePinchScenario", from: "./DoublePinchScenario" },
+  { id: "otohome-clinician-setup", cls: "ClinicianSetupScenario", from: "./ClinicianSetupScenario" },
+  { id: "otohome-calibration", cls: "CalibrationScenario", from: "./CalibrationScenario" },
   { id: "otohome-capture-hold", cls: "CaptureHold", from: "./CaptureHold" },
   { id: "otohome-capture-ceiling", cls: "CaptureCeiling", from: "./CaptureCeiling" },
   { id: "otohome-capture-floor", cls: "CaptureFloor", from: "./CaptureFloor" },
   { id: "otohome-capture-replay-step-4", cls: "CaptureReplayStep4", from: "./CaptureReplayStep4" },
   { id: "otohome-capture-safety-screen", cls: "CaptureSafetyScreen", from: "./CaptureSafetyScreen" },
+  { id: "otohome-capture-setup", cls: "CaptureSetup", from: "./CaptureSetup" },
   { id: "otohome-capture-record", cls: "CaptureRecord", from: "./CaptureRecord" },
   { id: "otohome-capture-stop-control", cls: "CaptureStopControl", from: "./CaptureStopControl" },
   {

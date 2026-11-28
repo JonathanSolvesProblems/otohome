@@ -5,8 +5,8 @@
  "log": "LensStudioLog-2026-11-27-20-30-54-988-44407.txt",
  "replay_speed": 6,
  "fixed_step_s": 0.03333333333333333,
- "scenarios": 24,
- "passed": 24,
+ "scenarios": 29,
+ "passed": 29,
  "failed": 0,
  "ablation": {
   "about": "Holds each mode called complete on the same recorded paths, and how many of them it called complete with the face outside the step's own tolerance from epley-targets.json. Step 5 is judged on elevation only, as the rule judges it.",
@@ -69,10 +69,10 @@
    "leaf_id": "otohome-c1-head-aware",
    "scenario": "C1",
    "mode": "head-aware",
-   "ran_at": "21:44:09.202",
+   "ran_at": "23:17:42.097",
    "verdict": "PASSED",
-   "wall_s": 25.765,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.765s][otohome-c1-head-aware] PASSED",
+   "wall_s": 25.748,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.748s][otohome-c1-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=142.40 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
@@ -173,23 +173,23 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.20 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.20 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.73 s, counting from 10.37 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.70 s, counting from 10.47 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.90 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.10 s, counting from 43.87 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.67 s, counting from 77.33 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.63 s, counting from 77.37 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 109.67 s, counting from 110.87 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 109.67 s, counting from 110.83 s)",
      "ok": true
     }
    ],
@@ -315,14 +315,14 @@
    "leaf_id": "otohome-c1-timer-only",
    "scenario": "C1",
    "mode": "timer-only",
-   "ran_at": "21:44:43.075",
+   "ran_at": "23:18:23.825",
    "verdict": "PASSED",
-   "wall_s": 23.161,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.161s][otohome-c1-timer-only] PASSED",
+   "wall_s": 23.164,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.164s][otohome-c1-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=142.40 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
-   "session_s": 127,
+   "session_s": 126.97,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
@@ -516,10 +516,10 @@
    "leaf_id": "otohome-c1b-head-aware",
    "scenario": "C1b",
    "mode": "head-aware",
-   "ran_at": "21:45:14.402",
+   "ran_at": "23:19:06.842",
    "verdict": "PASSED",
-   "wall_s": 25.596,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.596s][otohome-c1b-head-aware] PASSED",
+   "wall_s": 25.564,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.564s][otohome-c1b-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=141.32 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 141.32,
@@ -620,19 +620,19 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.30 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.27 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.63 s, counting from 10.47 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.67 s, counting from 10.37 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.10 s, counting from 43.97 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.10 s, counting from 43.90 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.63 s, counting from 77.33 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.67 s, counting from 77.33 s)",
      "ok": true
     },
     {
@@ -762,14 +762,14 @@
    "leaf_id": "otohome-c1b-timer-only",
    "scenario": "C1b",
    "mode": "timer-only",
-   "ran_at": "21:45:50.107",
+   "ran_at": "23:19:47.954",
    "verdict": "PASSED",
-   "wall_s": 23.105,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.105s][otohome-c1b-timer-only] PASSED",
+   "wall_s": 23.111,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.111s][otohome-c1b-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=141.32 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 141.32,
-   "session_s": 126.9,
+   "session_s": 126.97,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
@@ -963,10 +963,10 @@
    "leaf_id": "otohome-c2-head-aware",
    "scenario": "C2",
    "mode": "head-aware",
-   "ran_at": "21:46:20.887",
+   "ran_at": "23:20:36.284",
    "verdict": "PASSED",
-   "wall_s": 36.177,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 36.177s][otohome-c2-head-aware] PASSED",
+   "wall_s": 36.273,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 36.273s][otohome-c2-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=205.34 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 205.34,
@@ -1075,23 +1075,23 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.63 s, counting from 2.27 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.27 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 10.43 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 10.40 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.20 s, counting from 43.87 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.20 s, counting from 43.90 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 136.67 s, counting from 137.37 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 136.70 s, counting from 137.27 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 172.53 s, counting from 173.87 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 172.50 s, counting from 173.77 s)",
      "ok": true
     }
    ],
@@ -1222,14 +1222,14 @@
    "leaf_id": "otohome-c2-timer-only",
    "scenario": "C2",
    "mode": "timer-only",
-   "ran_at": "21:47:05.905",
+   "ran_at": "23:21:28.633",
    "verdict": "PASSED",
-   "wall_s": 23.154,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.154s][otohome-c2-timer-only] PASSED",
+   "wall_s": 23.155,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.155s][otohome-c2-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=205.34 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 205.34,
-   "session_s": 126.97,
+   "session_s": 126.93,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
@@ -1431,10 +1431,10 @@
    "leaf_id": "otohome-c3-head-aware",
    "scenario": "C3",
    "mode": "head-aware",
-   "ran_at": "21:47:37.091",
+   "ran_at": "23:22:06.820",
    "verdict": "PASSED",
-   "wall_s": 32.393,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 32.393s][otohome-c3-head-aware] PASSED",
+   "wall_s": 32.449,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 32.449s][otohome-c3-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=182.37 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 182.37,
@@ -1539,23 +1539,23 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.60 s, counting from 2.33 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.23 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.63 s, counting from 50.10 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.67 s, counting from 50.20 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 83.10 s, counting from 83.83 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 83.17 s, counting from 83.83 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 116.67 s, counting from 117.33 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 116.70 s, counting from 117.33 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 149.63 s, counting from 150.80 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 149.67 s, counting from 150.80 s)",
      "ok": true
     }
    ],
@@ -1682,10 +1682,10 @@
    "leaf_id": "otohome-c3-timer-only",
    "scenario": "C3",
    "mode": "timer-only",
-   "ran_at": "21:48:18.345",
+   "ran_at": "23:22:55.270",
    "verdict": "PASSED",
-   "wall_s": 23.067,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.067s][otohome-c3-timer-only] PASSED",
+   "wall_s": 23.124,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.124s][otohome-c3-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=182.37 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 182.37,
@@ -1888,10 +1888,10 @@
    "leaf_id": "otohome-c4-head-aware",
    "scenario": "C4",
    "mode": "head-aware",
-   "ran_at": "21:48:50.513",
+   "ran_at": "23:23:35.417",
    "verdict": "PASSED",
-   "wall_s": 11.325,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.325s][otohome-c4-head-aware] PASSED",
+   "wall_s": 11.353,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.353s][otohome-c4-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=54.35 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 54.35,
@@ -1936,7 +1936,7 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.20 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.63 s, counting from 2.30 s)",
      "ok": true
     }
    ],
@@ -1991,10 +1991,10 @@
    "leaf_id": "otohome-c4-timer-only",
    "scenario": "C4",
    "mode": "timer-only",
-   "ran_at": "21:49:10.285",
+   "ran_at": "23:24:01.529",
    "verdict": "PASSED",
-   "wall_s": 11.286,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.286s][otohome-c4-timer-only] PASSED",
+   "wall_s": 11.352,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.352s][otohome-c4-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=54.35 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 54.35,
@@ -2126,10 +2126,10 @@
    "leaf_id": "otohome-c5-head-aware",
    "scenario": "C5",
    "mode": "head-aware",
-   "ran_at": "21:49:30.965",
+   "ran_at": "23:24:33.647",
    "verdict": "PASSED",
-   "wall_s": 27.234,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 27.234s][otohome-c5-head-aware] PASSED",
+   "wall_s": 27.238,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 27.238s][otohome-c5-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=151.40 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 151.4,
@@ -2234,23 +2234,23 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.23 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.30 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.70 s, counting from 10.37 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 10.40 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.90 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.23 s, counting from 43.97 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 85.60 s, counting from 86.33 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 85.60 s, counting from 86.43 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 118.70 s, counting from 119.90 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 118.77 s, counting from 119.87 s)",
      "ok": true
     }
    ],
@@ -2390,10 +2390,10 @@
    "leaf_id": "otohome-c5-timer-only",
    "scenario": "C5",
    "mode": "timer-only",
-   "ran_at": "21:50:06.407",
+   "ran_at": "23:25:17.014",
    "verdict": "PASSED",
-   "wall_s": 23.149,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.149s][otohome-c5-timer-only] PASSED",
+   "wall_s": 23.137,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.137s][otohome-c5-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=151.40 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 151.4,
@@ -2591,10 +2591,10 @@
    "leaf_id": "otohome-c6a-head-aware",
    "scenario": "C6a",
    "mode": "head-aware",
-   "ran_at": "21:50:37.778",
+   "ran_at": "23:25:55.148",
    "verdict": "PASSED",
-   "wall_s": 20.841,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.841s][otohome-c6a-head-aware] PASSED",
+   "wall_s": 20.925,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.925s][otohome-c6a-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.58 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 111.58,
@@ -2667,11 +2667,11 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.27 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.60 s, counting from 2.23 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.63 s, counting from 10.43 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.67 s, counting from 10.37 s)",
      "ok": true
     },
     {
@@ -2679,7 +2679,7 @@
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.63 s, counting from 77.13 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.63 s, counting from 77.03 s)",
      "ok": true
     }
    ],
@@ -2794,10 +2794,10 @@
    "leaf_id": "otohome-c6a-timer-only",
    "scenario": "C6a",
    "mode": "timer-only",
-   "ran_at": "21:51:06.956",
+   "ran_at": "23:26:32.007",
    "verdict": "PASSED",
-   "wall_s": 20.83,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.830s][otohome-c6a-timer-only] PASSED",
+   "wall_s": 20.813,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.813s][otohome-c6a-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.58 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 111.58,
@@ -2989,10 +2989,10 @@
    "leaf_id": "otohome-c6b-head-aware",
    "scenario": "C6b",
    "mode": "head-aware",
-   "ran_at": "21:51:36.307",
+   "ran_at": "23:27:07.903",
    "verdict": "PASSED",
-   "wall_s": 20.921,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.921s][otohome-c6b-head-aware] PASSED",
+   "wall_s": 20.915,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.915s][otohome-c6b-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.55 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 111.55,
@@ -3061,15 +3061,15 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.63 s, counting from 2.30 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.23 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 10.37 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 10.40 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.13 s, counting from 43.90 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.97 s)",
      "ok": true
     }
    ],
@@ -3166,10 +3166,10 @@
    "leaf_id": "otohome-c6b-timer-only",
    "scenario": "C6b",
    "mode": "timer-only",
-   "ran_at": "21:52:05.503",
+   "ran_at": "23:27:45.012",
    "verdict": "PASSED",
-   "wall_s": 20.83,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.830s][otohome-c6b-timer-only] PASSED",
+   "wall_s": 20.894,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.894s][otohome-c6b-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.55 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 111.55,
@@ -3361,10 +3361,10 @@
    "leaf_id": "otohome-c6c-head-aware",
    "scenario": "C6c",
    "mode": "head-aware",
-   "ran_at": "21:52:35.043",
+   "ran_at": "23:28:28.504",
    "verdict": "PASSED",
-   "wall_s": 20.895,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.895s][otohome-c6c-head-aware] PASSED",
+   "wall_s": 20.941,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.941s][otohome-c6c-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.68 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 111.68,
@@ -3441,19 +3441,19 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.23 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.57 s, counting from 2.20 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.67 s, counting from 10.40 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 10.37 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.87 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.97 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.67 s, counting from 77.17 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.70 s, counting from 77.10 s)",
      "ok": true
     }
    ],
@@ -3569,10 +3569,10 @@
    "leaf_id": "otohome-c6c-timer-only",
    "scenario": "C6c",
    "mode": "timer-only",
-   "ran_at": "21:53:04.295",
+   "ran_at": "23:29:05.565",
    "verdict": "PASSED",
-   "wall_s": 20.932,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.932s][otohome-c6c-timer-only] PASSED",
+   "wall_s": 20.881,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.881s][otohome-c6c-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.68 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 111.68,
@@ -3756,10 +3756,10 @@
    "leaf_id": "otohome-c7-head-aware",
    "scenario": "C7",
    "mode": "head-aware",
-   "ran_at": "21:53:33.567",
+   "ran_at": "23:29:42.143",
    "verdict": "PASSED",
-   "wall_s": 25.781,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.781s][otohome-c7-head-aware] PASSED",
+   "wall_s": 25.803,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.803s][otohome-c7-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=head-aware speed=6.00 freeze=142.40 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
@@ -3860,23 +3860,23 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.23 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.60 s, counting from 2.27 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.70 s, counting from 10.50 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 10.40 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.10 s, counting from 43.90 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.87 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.67 s, counting from 77.37 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.63 s, counting from 77.43 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 109.67 s, counting from 110.87 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 109.70 s, counting from 110.90 s)",
      "ok": true
     }
    ],
@@ -4002,14 +4002,14 @@
    "leaf_id": "otohome-c7-timer-only",
    "scenario": "C7",
    "mode": "timer-only",
-   "ran_at": "21:54:07.813",
+   "ran_at": "23:30:24.626",
    "verdict": "PASSED",
-   "wall_s": 23.107,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.107s][otohome-c7-timer-only] PASSED",
+   "wall_s": 23.051,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.051s][otohome-c7-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=timer-only speed=6.00 freeze=142.40 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
-   "session_s": 126.93,
+   "session_s": 126.97,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
@@ -4203,10 +4203,10 @@
    "leaf_id": "otohome-c8-ui",
    "scenario": "C8",
    "mode": "both-modes",
-   "ran_at": "22:02:29.536",
+   "ran_at": "23:31:12.339",
    "verdict": "PASSED",
-   "wall_s": 2.185,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [  2.185s][otohome-c8-ui] PASSED",
+   "wall_s": 3.303,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  3.303s][otohome-c8-ui] PASSED",
    "session_start_line": null,
    "replay_speed": null,
    "path_end_s": null,
@@ -4215,7 +4215,7 @@
    "session_complete": null,
    "capped_frames": null,
    "capped_s": null,
-   "checks_run": 9,
+   "checks_run": 17,
    "problems": [],
    "checks": [
     {
@@ -4253,6 +4253,38 @@
     {
      "text": "the stop card carries one button, Close",
      "ok": true
+    },
+    {
+     "text": "the card has words to read",
+     "ok": true
+    },
+    {
+     "text": "its title = \"Stop here\", expected \"Stop here\"",
+     "ok": true
+    },
+    {
+     "text": "its one thing to do, from clinical-spec.md 2.1 = \"Call 911 or your local emergency number now.\", expected \"Call 911 or your local emergency number now.\"",
+     "ok": true
+    },
+    {
+     "text": "its body = \"These signs do not fit positional vertigo. Do not do the exercise today.\", expected \"These signs do not fit positional vertigo. Do not do the exercise today.\"",
+     "ok": true
+    },
+    {
+     "text": "it is framed, and it is the only card that is",
+     "ok": true
+    },
+    {
+     "text": "Close leaves nothing up = \"\", expected \"\"",
+     "ok": true
+    },
+    {
+     "text": "a new start the same day shows the stop card again, not the safety screens = \"stop-emergency\", expected \"stop-emergency\"",
+     "ok": true
+    },
+    {
+     "text": "and still no ring",
+     "ok": true
     }
    ],
    "steps": [],
@@ -4267,10 +4299,10 @@
    "leaf_id": "otohome-c9-head-aware",
    "scenario": "C9",
    "mode": "head-aware",
-   "ran_at": "22:02:40.093",
+   "ran_at": "23:31:31.314",
    "verdict": "PASSED",
-   "wall_s": 38.728,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 38.728s][otohome-c9-head-aware] PASSED",
+   "wall_s": 42.511,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 42.511s][otohome-c9-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=3.00 freeze=50.00 calibration=replay-identity guide=step3@30deg",
    "replay_speed": null,
    "path_end_s": null,
@@ -4303,11 +4335,11 @@
      "ok": true
     },
     {
-     "text": "the recorded drift position = 3, expected 3",
+     "text": "the recorded guide step = 3, expected 3",
      "ok": true
     },
     {
-     "text": "the recorded drift = 30.0 deg, expected 30 within 1",
+     "text": "the recorded guide = 30 deg, expected 30 within 1",
      "ok": true
     },
     {
@@ -4359,10 +4391,10 @@
    "leaf_id": "otohome-c9-timer-only",
    "scenario": "C9",
    "mode": "timer-only",
-   "ran_at": "22:03:28.072",
+   "ran_at": "23:32:30.881",
    "verdict": "PASSED",
-   "wall_s": 36.212,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 36.212s][otohome-c9-timer-only] PASSED",
+   "wall_s": 40.013,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 40.013s][otohome-c9-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=3.00 freeze=50.00 calibration=replay-identity guide=none",
    "replay_speed": null,
    "path_end_s": null,
@@ -4395,11 +4427,11 @@
      "ok": true
     },
     {
-     "text": "the recorded drift position = 0, expected 0",
+     "text": "the recorded guide step = 0, expected 0",
      "ok": true
     },
     {
-     "text": "the recorded drift = 0.0 deg, expected 0 within 1",
+     "text": "the recorded guide = 0 deg, expected 0 within 1",
      "ok": true
     },
     {
@@ -4443,10 +4475,10 @@
    "leaf_id": "otohome-stop-control",
    "scenario": "Stop",
    "mode": "both-modes",
-   "ran_at": "22:01:49.714",
+   "ran_at": "23:33:36.340",
    "verdict": "PASSED",
-   "wall_s": 5.279,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [  5.279s][otohome-stop-control] PASSED",
+   "wall_s": 9.184,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  9.184s][otohome-stop-control] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=4.00 freeze=142.40 calibration=replay-identity guide=none",
    "replay_speed": null,
    "path_end_s": null,
@@ -4455,7 +4487,7 @@
    "session_complete": null,
    "capped_frames": null,
    "capped_s": null,
-   "checks_run": 14,
+   "checks_run": 19,
    "problems": [],
    "checks": [
     {
@@ -4483,6 +4515,10 @@
      "ok": true
     },
     {
+     "text": "grains were settling before Stop: 1",
+     "ok": true
+    },
+    {
      "text": "the session stopped",
      "ok": true
     },
@@ -4492,6 +4528,22 @@
     },
     {
      "text": "the one line is cleared = \"\", expected \"\"",
+     "ok": true
+    },
+    {
+     "text": "no grain is left in a ring that is gone = \"0\", expected \"0\"",
+     "ok": true
+    },
+    {
+     "text": "the Stop control went with the ring: \"\"",
+     "ok": true
+    },
+    {
+     "text": "the session clock stopped where Stop was pressed = \"4.20\", expected \"4.20\"",
+     "ok": true
+    },
+    {
+     "text": "and no grain was added after it = \"0\", expected \"0\"",
      "ok": true
     },
     {
@@ -4520,7 +4572,415 @@
    "title": "Stop beside the ring ends the session and records nothing",
    "side": "right",
    "kind": "beyond the control set",
-   "expected": "design-brief.md, \"Hands and input\": a large Stop near each ring",
+   "expected": "design-brief.md, \"Hands and input\": a large Stop near each ring. The session clock stops where it stopped, no further grain settles, and the Stop control goes with the ring.",
+   "expected_session_complete": null
+  },
+  {
+   "leaf_id": "otohome-safety-2-yes",
+   "scenario": "safety-2-yes",
+   "mode": "both-modes",
+   "ran_at": "23:34:01.425",
+   "verdict": "PASSED",
+   "wall_s": 4.379,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  4.379s][otohome-safety-2-yes] PASSED",
+   "session_start_line": null,
+   "replay_speed": null,
+   "path_end_s": null,
+   "session_s": null,
+   "frozen": null,
+   "session_complete": null,
+   "capped_frames": null,
+   "capped_s": null,
+   "checks_run": 19,
+   "problems": [],
+   "checks": [
+    {
+     "text": "the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "the two equal-weight answers are up: [\"None of these\",\"Yes, one of these\"]",
+     "ok": true
+    },
+    {
+     "text": "the card after Yes = \"stop-clinician\", expected \"stop-clinician\"",
+     "ok": true
+    },
+    {
+     "text": "the stage after Yes = \"stopped-safety\", expected \"stopped-safety\"",
+     "ok": true
+    },
+    {
+     "text": "the card has words to read",
+     "ok": true
+    },
+    {
+     "text": "its title = \"Not today\", expected \"Not today\"",
+     "ok": true
+    },
+    {
+     "text": "its body, from clinical-spec.md 2.1 = \"Contact your clinician today before you do this again. What you describe needs checking first.\", expected \"Contact your clinician today before you do this again. What you describe needs checking first.\"",
+     "ok": true
+    },
+    {
+     "text": "it is framed, as the stop cards are",
+     "ok": true
+    },
+    {
+     "text": "it carries one button, Close: [\"Close\"]",
+     "ok": true
+    },
+    {
+     "text": "the session is not running",
+     "ok": true
+    },
+    {
+     "text": "no ring appears",
+     "ok": true
+    },
+    {
+     "text": "nothing was recorded",
+     "ok": true
+    },
+    {
+     "text": "Close leaves nothing up = \"\", expected \"\"",
+     "ok": true
+    },
+    {
+     "text": "and the flow idle = \"idle\", expected \"idle\"",
+     "ok": true
+    },
+    {
+     "text": "a new start the same day shows it again = \"stop-clinician\", expected \"stop-clinician\"",
+     "ok": true
+    },
+    {
+     "text": "and not the safety screens = \"stopped-safety\", expected \"stopped-safety\"",
+     "ok": true
+    },
+    {
+     "text": "still no ring",
+     "ok": true
+    },
+    {
+     "text": "the next day the check comes back = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    }
+   ],
+   "steps": [],
+   "timer_at": [],
+   "title": "\"Yes\" on the second safety screen stops the session, and keeps it stopped",
+   "side": "right",
+   "kind": "beyond the control set",
+   "expected": "clinical-spec.md 2.1: \"Do not start. Contact your clinician today.\" The card carries that message, no ring appears, and for the rest of that day a new start shows the card again. The next day the safety screens come back.",
+   "expected_session_complete": null
+  },
+  {
+   "leaf_id": "otohome-flat-yes",
+   "scenario": "flat-yes",
+   "mode": "both-modes",
+   "ran_at": "23:34:21.499",
+   "verdict": "PASSED",
+   "wall_s": 6.316,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  6.316s][otohome-flat-yes] PASSED",
+   "session_start_line": null,
+   "replay_speed": null,
+   "path_end_s": null,
+   "session_s": null,
+   "frozen": null,
+   "session_complete": null,
+   "capped_frames": null,
+   "capped_s": null,
+   "checks_run": 17,
+   "problems": [],
+   "checks": [
+    {
+     "text": "the lying-flat question is asked before the day's first session = \"flat-question\", expected \"flat-question\"",
+     "ok": true
+    },
+    {
+     "text": "the card after Yes = \"stop-flat\", expected \"stop-flat\"",
+     "ok": true
+    },
+    {
+     "text": "the stage after Yes = \"stopped-safety\", expected \"stopped-safety\"",
+     "ok": true
+    },
+    {
+     "text": "the card has words to read",
+     "ok": true
+    },
+    {
+     "text": "its title = \"Not today\", expected \"Not today\"",
+     "ok": true
+    },
+    {
+     "text": "its body, from clinical-spec.md 2.3 = \"Stop the sessions and contact your clinician. Spinning from turning the head while flat can mean a different canal, which needs a different manoeuvre.\", expected \"Stop the sessions and contact your clinician. Spinning from turning the head while flat can mean a different canal, which needs a different manoeuvre.\"",
+     "ok": true
+    },
+    {
+     "text": "it is framed, as the stop cards are",
+     "ok": true
+    },
+    {
+     "text": "the session is not running",
+     "ok": true
+    },
+    {
+     "text": "no ring appears",
+     "ok": true
+    },
+    {
+     "text": "nothing was recorded",
+     "ok": true
+    },
+    {
+     "text": "the answer was written down, not forgotten with the card",
+     "ok": true
+    },
+    {
+     "text": "a new start the same day shows it again = \"stop-flat\", expected \"stop-flat\"",
+     "ok": true
+    },
+    {
+     "text": "and a month later, it is still up = \"stop-flat\", expected \"stop-flat\"",
+     "ok": true
+    },
+    {
+     "text": "no ring, a month of starts later",
+     "ok": true
+    },
+    {
+     "text": "Close opens the clinician's screen = \"setup\", expected \"setup\"",
+     "ok": true
+    },
+    {
+     "text": "the setup done again lifts the stop = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "and the stop is forgotten with it",
+     "ok": true
+    }
+   ],
+   "steps": [],
+   "timer_at": [],
+   "title": "\"Yes\" to the lying-flat question stops the program until setup is done again",
+   "side": "right",
+   "kind": "beyond the control set",
+   "expected": "clinical-spec.md 2.3: \"If yes: stop the Epley program and contact the clinician.\" The stop does not end with the day; only doing the clinician setup again lifts it.",
+   "expected_session_complete": null
+  },
+  {
+   "leaf_id": "otohome-double-pinch",
+   "scenario": "double-pinch",
+   "mode": "both-modes",
+   "ran_at": "23:34:44.084",
+   "verdict": "PASSED",
+   "wall_s": 3.515,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  3.515s][otohome-double-pinch] PASSED",
+   "session_start_line": "[otohome-leaf] double-pinch both-modes no session started on a screen nobody read  ok",
+   "replay_speed": null,
+   "path_end_s": null,
+   "session_s": null,
+   "frozen": null,
+   "session_complete": null,
+   "capped_frames": null,
+   "capped_s": null,
+   "checks_run": 6,
+   "problems": [],
+   "checks": [
+    {
+     "text": "the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "the second pinch reached the new screen 0.05 s after it appeared",
+     "ok": true
+    },
+    {
+     "text": "the second screen is still up, unanswered = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "and the flow has not moved past it = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "and no ring",
+     "ok": true
+    },
+    {
+     "text": "read and then answered, the same button moves the flow on = \"flat-question\", expected \"flat-question\"",
+     "ok": true
+    }
+   ],
+   "steps": [],
+   "timer_at": [],
+   "title": "A quick second pinch does not answer the screen it has not read",
+   "side": "right",
+   "kind": "beyond the control set",
+   "expected": "Both safety screens carry the same two answers in the same two places, so a press made in the first moments of a card is ignored: one pinch, one answer.",
+   "expected_session_complete": null
+  },
+  {
+   "leaf_id": "otohome-clinician-setup",
+   "scenario": "clinician-setup",
+   "mode": "both-modes",
+   "ran_at": "23:35:03.563",
+   "verdict": "PASSED",
+   "wall_s": 19.6,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 19.600s][otohome-clinician-setup] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=head-aware speed=12.00 freeze=146.40 calibration=replay-identity guide=none",
+   "replay_speed": null,
+   "path_end_s": null,
+   "session_s": null,
+   "frozen": null,
+   "session_complete": null,
+   "capped_frames": null,
+   "capped_s": null,
+   "checks_run": 16,
+   "problems": [],
+   "checks": [
+    {
+     "text": "a Lens with no memory opens on the setup card = \"setup\", expected \"setup\"",
+     "ok": true
+    },
+    {
+     "text": "the ear row offers both ears: [\"Left\",\"Right\",\"2\",\"3\",\"4\",\"Start\"]",
+     "ok": true
+    },
+    {
+     "text": "and the sessions row two, three and four",
+     "ok": true
+    },
+    {
+     "text": "the ear the clinician set was kept = \"left\", expected \"left\"",
+     "ok": true
+    },
+    {
+     "text": "and the sessions a day = \"2\", expected \"2\"",
+     "ok": true
+    },
+    {
+     "text": "Start opens the session on the safety check = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "the session: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "the session: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "the session: the lying-flat question is asked before the day's first session",
+     "ok": true
+    },
+    {
+     "text": "the session is running the left ear = \"left\", expected \"left\"",
+     "ok": true
+    },
+    {
+     "text": "and the targets it is guiding to are the left ear's own, from epley-targets.json = \"[[-0.7071067811865476,0,0.7071067811865476],[-0.7070936715399595,0.6644940528048411,-0.24179783591905277],[0.7070936715399595,0.6644940528048411,-0.24179783591905277],[0.7071067811865476,-0.7071067811865476,0],[0,0,1]]\", expected \"[[-0.7071067811865476,0,0.7071067811865476],[-0.7070936715399595,0.6644940528048411,-0.24179783591905277],[0.7070936715399595,0.6644940528048411,-0.24179783591905277],[0.7071067811865476,-0.7071067811865476,0],[0,0,1]]\"",
+     "ok": true
+    },
+    {
+     "text": "which are not the right ear's, so the check means something",
+     "ok": true
+    },
+    {
+     "text": "the session ran to the record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "the record carries its three rows",
+     "ok": true
+    },
+    {
+     "text": "the first of the two sessions the clinician set = \"Session 1 of 2 today\", expected \"Session 1 of 2 today\"",
+     "ok": true
+    },
+    {
+     "text": "and the next one is the second of two, not of three = \"5:00 p.m.\", expected \"5:00 p.m.\"",
+     "ok": true
+    }
+   ],
+   "steps": [],
+   "timer_at": [],
+   "title": "The ear and the sessions a day the clinician set are the ones the Lens uses",
+   "side": "right",
+   "kind": "beyond the control set",
+   "expected": "clinical-spec.md Part 2: the ear and the number of sessions come from the clinician. Left and two a day reach the session as the left ear's targets and \"Session 1 of 2 today\".",
+   "expected_session_complete": null
+  },
+  {
+   "leaf_id": "otohome-calibration",
+   "scenario": "calibration",
+   "mode": "both-modes",
+   "ran_at": "23:35:40.201",
+   "verdict": "PASSED",
+   "wall_s": 10.571,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 10.571s][otohome-calibration] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=device rule=head-aware speed=1.00 freeze=off calibration=look-along-bed guide=none",
+   "replay_speed": null,
+   "path_end_s": null,
+   "session_s": null,
+   "frozen": null,
+   "session_complete": null,
+   "capped_frames": null,
+   "capped_s": null,
+   "checks_run": 9,
+   "problems": [],
+   "checks": [
+    {
+     "text": "the one line is up = \"Look straight along the bed.\", expected \"Look straight along the bed.\"",
+     "ok": true
+    },
+    {
+     "text": "the camera has device tracking to turn off",
+     "ok": true
+    },
+    {
+     "text": "a head held still but 30 degrees down is not the bed frame = \"calibrate\", expected \"calibrate\"",
+     "ok": true
+    },
+    {
+     "text": "and the same line is still up = \"Look straight along the bed.\", expected \"Look straight along the bed.\"",
+     "ok": true
+    },
+    {
+     "text": "no session has begun",
+     "ok": true
+    },
+    {
+     "text": "and no ring",
+     "ok": true
+    },
+    {
+     "text": "level and still, the frame is set: stage = run",
+     "ok": true
+    },
+    {
+     "text": "and it is the measured frame = \"look-along-bed\", expected \"look-along-bed\"",
+     "ok": true
+    },
+    {
+     "text": "the session begins on it",
+     "ok": true
+    }
+   ],
+   "steps": [],
+   "timer_at": [],
+   "title": "The bed frame is set from a head that is still and level, and no other",
+   "side": "right",
+   "kind": "beyond the control set",
+   "expected": "clinical-spec.md 4.1: +z is the face direction flattened to horizontal. A head held still but thirty degrees down is not accepted however long it is held; level and still is.",
    "expected_session_complete": null
   }
  ]

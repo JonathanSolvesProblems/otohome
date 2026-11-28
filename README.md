@@ -12,7 +12,14 @@ It is a guide for a manoeuvre a clinician has already prescribed. It does not di
 
 1. Install Lens Studio 5.23 or later and open `Otohome.esproj`.
 2. In the Preview panel choose the SPECS 27 device, Interactive input and the "Evening Room" scene.
-3. LENS_STEPS_AFTER_THE_BUILD
+3. With nothing stored yet the Lens opens on the clinician setup, "Set with your clinician", with Right and 3 already marked. The marked value in each row carries a brighter outline and a veil of light inside it.
+4. To press a button, point at it in the preview and click. The outline brightens under the pointer and the Lens acts a few frames later. A press in the first 0.4 seconds of a card is ignored, so give each new screen a moment before clicking.
+5. Press Start, then answer the two safety screens with "None of these" and the lying-flat question with "No".
+6. The line "Look straight along the bed." stays up until the view has been still for a second and is within 15 degrees of level. Hold the preview camera still and roughly level and the five holds begin.
+7. The ring sits 1.5 m along the step's own direction, so it usually starts outside the view. Turn the view in the Preview panel the way the three grains of the trail point: step 1's ring is beside you, steps 2 and 3 are up on the ceiling, step 4 is down toward the floor, and step 5 is straight ahead again. The trail disappears the moment the face is on the ring and the count begins.
+8. To start at one step instead of running the whole flow, select **Otohome** in the Scene Hierarchy and, in the Inspector, turn **Flow**'s Auto Start off, turn **Session**'s Auto Start on, and set **Start Step** to 1 to 5. Side chooses the ear and Head Aware off runs the timer-only ablation. Restart the preview. Replay Speed and Freeze At S apply only to a planted path, which a LEAF scenario supplies; there is no replay without one. Turn Flow's Auto Start back on when you are done.
+9. To run the tests, open the Leaf panel and press a scenario. `otohome-c1-head-aware` replays a whole clean session, `otohome-c8-ui` and `otohome-safety-2-yes` answer the safety screens, and the `otohome-capture-*` scenarios hold one frame still for a screenshot. The verdict is the scenario manager's own line in the Logger panel, `[otohome-c1-head-aware] PASSED`.
+10. To clear what the Lens remembers and see the setup card again, run `otohome-capture-setup` from the Leaf panel: it forgets the stored memory before it draws. The clear survives a restart of the preview.
 
 ### The checks (no Lens Studio needed)
 

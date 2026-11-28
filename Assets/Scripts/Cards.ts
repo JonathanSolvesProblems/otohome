@@ -14,13 +14,14 @@
 // through the same path.
 //
 // A card is built under a root that is disabled, and the root is enabled last.
-// The UI Kit's Element runs its initialize on OnStartEvent, and a style set
-// after that no longer reaches the visual it has already made, so the whole card
-// is styled before anything of it is live.
+// The UI Kit's Element makes its visual inside its own initialize, which does
+// not run until the card is enabled, so a style set at the moment the button is
+// created reaches nothing at all. Each button's style is set from the Element's
+// own onInitialized instead, which is a replay event: it fires at once for a
+// button that is already up, and when it comes up for one that is not.
 
 import { Button } from "SpectaclesUIKit.lspkg/Scripts/Components/Button/Button";
 import { RoundedRectangleVisual } from "SpectaclesUIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangleVisual";
-import { GradientParameters } from "SpectaclesUIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle";
 import { Interactable } from "SpectaclesInteractionKit.lspkg/Components/Interaction/Interactable/Interactable";
 
 import {
@@ -33,13 +34,22 @@ import {
   makeText,
   materialOf,
   textSize,
+  WEIGHT_LIGHT,
   WEIGHT_REGULAR,
   WEIGHT_SEMIBOLD,
   StrokeLine,
 } from "./Draw";
-import { CardText, RecordRow, SETUP_ROWS } from "./Logic/Words";
+import { CardText, RECORD_KEY_WORDS, RecordRow, SETUP_ROWS } from "./Logic/Words";
 import { SessionRecord } from "./Logic/Memory";
-import { DIM, DRIFT, recordDrawing } from "./Logic/RecordRing";
+import {
+  DIM,
+  DRIFT,
+  INK,
+  KEY_COLOURS,
+  Stroke,
+  keyMark,
+  recordDrawingFitted,
+} from "./Logic/RecordRing";
 
 const DEG = Math.PI / 180;
 const WORLD_UP = new vec3(0, 1, 0);
@@ -90,6 +100,29 @@ const FRAME_WIDTH = 0.5;
 /** The record's drawing, as device.js's viewBox side in centimetres. */
 const RECORD_SIZE_CM = 54;
 
+/**
+ * The widest the rings may be drawn. Three sessions a day reach about 49 cm of
+ * rings after three days, which would run over the rows beside them, so the
+ * drawing is scaled into this column instead.
+ */
+const RECORD_COLUMN_CM = 23;
+
+/** Between the record's column and the rows beside it. */
+const RECORD_GAP = 2.4;
+
+/** The key's marks, drawn as the record draws them, and the gaps around them. */
+const KEY_MARK_CM = 1.1;
+const KEY_MARK_STROKE_CM = 0.6;
+const KEY_MARK_GAP = 0.35;
+const KEY_ITEM_GAP = 0.9;
+
+/**
+ * Lexend's average advance for the key's words, which are Regular. CHAR_CM is
+ * the SemiBold figure, and using it here would reserve about a centimetre the
+ * key does not need, which is a centimetre the rows beside it do.
+ */
+const KEY_CHAR_CM = 1.03;
+
 const ORDER_FRAME = 20;
 const ORDER_MARK = 21;
 const ORDER_RECORD = 21;
@@ -98,10 +131,28 @@ const ORDER_TEXT = 22;
 /** A press of a card's button: which card, and the answer it stands for. */
 export interface CardPress {
   cardId: string;
+  /**
+   * This showing of that card, not just its name. Two safety screens carry the
+   * same two answers in the same two places, and a card is shown again after a
+   * stop, so the flow has to be able to tell a press made on the card that is
+   * up from one made on the card that was.
+   */
+  cardKey: string;
   answer: string;
   /** The setup card's rows, read at the moment Start was pressed. */
   setup: { ear: string; sessionsADay: number };
 }
+
+/**
+ * A press is ignored for this long after a card appears. A pinch that is still
+ * finishing as the next card goes up lands on a button the person has not had
+ * time to read, and on these cards that button is an answer about their own
+ * symptoms.
+ */
+const SETTLE_S = 0.4;
+
+/** One per showing of a card, so a press can name the showing it was made on. */
+let showings = 0;
 
 interface Row {
   label: string;
@@ -110,29 +161,11 @@ interface Row {
   button: Button;
 }
 
-function clear(): GradientParameters {
-  const none = new vec4(0, 0, 0, 0);
-  return {
-    type: "Linear",
-    start: new vec2(0, 1),
-    end: new vec2(0, -1),
-    stop0: { percent: 0, color: none },
-    stop1: { percent: 1, color: none },
-  };
-}
-
-/** A veil of Stone: the hover, the press, and a chosen setting's inside. */
-function veil(alpha: number): GradientParameters {
-  const c = new vec4(STONE.x, STONE.y, STONE.z, alpha);
-  return {
-    type: "Linear",
-    start: new vec2(0, 1),
-    end: new vec2(0, -1),
-    stop0: { percent: 0, color: c },
-    stop1: { percent: 1, color: c },
-  };
-}
-
+/**
+ * A veil of Stone at this strength, and Stone at no strength at all for a fill
+ * that is not there. The colour is kept even at zero alpha, so nothing ever
+ * blends towards black on a display that only adds light.
+ */
 function stone(alpha: number): vec4 {
   return new vec4(STONE.x, STONE.y, STONE.z, alpha);
 }
@@ -164,6 +197,11 @@ export class Cards {
   private root: SceneObject;
   private rows: Row[] = [];
   private shown: string = "";
+  /** The card last shown, as Words.ts wrote it, for a scenario to read. */
+  private text: CardText | null = null;
+  /** This showing of `shown`, and the time it went up. */
+  private key: string = "";
+  private shownAtS = 0;
 
   /** The setup card's two choices, kept while that card is up. */
   private ear = "right";
@@ -193,6 +231,29 @@ export class Cards {
   /** The card on screen, by its id in Words.ts, or "" for none. */
   get shownId(): string {
     return this.shown;
+  }
+
+  /** This showing of that card, which a press carries so a stale one is known. */
+  get shownKey(): string {
+    return this.key;
+  }
+
+  /**
+   * True once the card has been up long enough for a press on it to count. A
+   * scenario waits for this before pinching, as a person waits by reading.
+   */
+  get settled(): boolean {
+    return this.key !== "" && getTime() - this.shownAtS >= SETTLE_S;
+  }
+
+  /** The words of the card on screen, so a scenario can read what it says. */
+  get shownText(): CardText | null {
+    return this.text;
+  }
+
+  /** How long the card on screen has been up, in seconds. */
+  get shownForS(): number {
+    return this.key === "" ? 0 : getTime() - this.shownAtS;
   }
 
   get buttonLabels(): string[] {
@@ -234,10 +295,20 @@ export class Cards {
   hide(): void {
     this.root.enabled = false;
     this.shown = "";
+    this.text = null;
+    this.key = "";
     this.rows = [];
     for (let i = this.root.getChildrenCount() - 1; i >= 0; i -= 1) {
       this.root.getChild(i).destroy();
     }
+  }
+
+  /** Start a showing: its own key, and the moment it went up. */
+  private open(cardId: string): void {
+    showings += 1;
+    this.shown = cardId;
+    this.key = cardId + "#" + showings;
+    this.shownAtS = getTime();
   }
 
   /** A plain card: a title, a lead, a list, a body and its buttons. */
@@ -262,7 +333,7 @@ export class Cards {
           row.label,
           ROW_LABEL_DMM,
           WEIGHT_REGULAR,
-          STONE_DIM,
+          STONE,
           left,
           y - BODY_LINE / 2,
           right - left,
@@ -279,7 +350,6 @@ export class Cards {
           const w = Math.max(9, buttonWidth(value));
           this.addButton(
             parent,
-            card.id,
             value,
             "row" + r + ":" + value,
             x + w / 2,
@@ -306,17 +376,20 @@ export class Cards {
     held: number,
     of: number,
     subtitle: string,
-    key: string,
     rows: readonly RecordRow[],
   ): void {
     this.build(card, CARD_WIDTH_WIDE, (parent, left, top, right) => {
-      const drawing = recordDrawing(days, RECORD_SIZE_CM, side);
-      const recordCx = left + drawing.span / 2;
+      const drawing = recordDrawingFitted(days, RECORD_SIZE_CM, side, RECORD_COLUMN_CM);
+      // The record's column is as wide as the rings or as the key under them,
+      // whichever needs more, so the key can never run into the rows.
+      const keyWidth = this.keyWidth();
+      const column = Math.max(drawing.span, keyWidth);
+      const recordCx = left + column / 2;
       const recordCy = top - drawing.span / 2;
 
       // One mesh per colour, so each is one draw with one tint.
       const groups = [
-        { colour: "ink", rgb: STONE },
+        { colour: INK, rgb: STONE },
         { colour: DIM, rgb: STONE_DIM },
         { colour: DRIFT, rgb: ALIZARIN },
       ];
@@ -350,7 +423,7 @@ export class Cards {
           this.font,
           textSize(BODY_DMM, 1),
           WEIGHT_REGULAR,
-          STONE_DIM,
+          STONE,
           HorizontalAlignment.Center,
           ORDER_TEXT,
         );
@@ -361,23 +434,18 @@ export class Cards {
             new vec3(recordCx + drawing.labels[l].x, recordCy + drawing.labels[l].y, 0),
           );
       }
-      // The key runs from the card's own left edge, under the record, rather
-      // than centred on it: centred, it reaches past the left of the display.
-      this.line(
+      // The key: one line under the ring, each word behind the mark the record
+      // draws for that state. It is centred under the rings, inside the same
+      // column, so it reaches neither past the card's left edge nor into the
+      // rows on the right.
+      this.keyLine(
         parent,
-        "Record key",
-        key,
-        BODY_DMM,
-        WEIGHT_REGULAR,
-        STONE_DIM,
-        left,
+        left + (column - keyWidth) / 2,
         recordCy - drawing.span / 2 - BODY_LINE,
-        drawing.span + BLOCK_GAP,
-        BODY_LINE,
       );
 
       // The right column: the count, its subtitle, then the rows.
-      const textLeft = left + drawing.span + BLOCK_GAP * 2;
+      const textLeft = left + column + RECORD_GAP;
       let y = top;
       this.line(
         parent,
@@ -412,31 +480,119 @@ export class Cards {
           "Row label " + r,
           rows[r].label,
           ROW_LABEL_DMM,
-          WEIGHT_REGULAR,
-          STONE_DIM,
+          WEIGHT_LIGHT,
+          STONE,
           textLeft,
           y - BODY_LINE / 2,
           right - textLeft,
           BODY_LINE,
         );
         y -= BODY_LINE;
-        this.line(
-          parent,
-          "Row value " + r,
-          rows[r].value,
-          BODY_DMM,
-          WEIGHT_SEMIBOLD,
-          // A drifted quarter is named in Alizarin, as the record draws it.
-          rows[r].drifted ? ALIZARIN : STONE,
-          textLeft,
-          y - BODY_LINE / 2,
-          right - textLeft,
-          BODY_LINE,
-        );
+        this.rowValue(parent, r, rows[r], textLeft, y - BODY_LINE / 2, right - textLeft);
         y -= BODY_LINE + ROW_GAP;
       }
       return Math.min(y, recordCy - drawing.span / 2 - BODY_LINE * 2);
     });
+  }
+
+  /**
+   * A record row's value. Only the position's name is drawn in Alizarin
+   * (visual-spec.md 9), so a row that carries one is two pieces of text: the
+   * name, and the rest of the line beside it in Stone. The name's width is
+   * measured off the rendered text rather than counted in characters, so the
+   * comma after it sits where it would in one line.
+   */
+  private rowValue(
+    parent: SceneObject,
+    index: number,
+    row: RecordRow,
+    x: number,
+    y: number,
+    widthCm: number,
+  ): void {
+    if (row.name === "" || row.value.indexOf(row.name) !== 0) {
+      this.line(parent, "Row value " + index, row.value, BODY_DMM, WEIGHT_SEMIBOLD, STONE, x, y, widthCm, BODY_LINE);
+      return;
+    }
+    const whole = this.line(
+      parent,
+      "Row value " + index,
+      row.value,
+      BODY_DMM,
+      WEIGHT_SEMIBOLD,
+      ALIZARIN,
+      x,
+      y,
+      widthCm,
+      BODY_LINE,
+    );
+    const nameWidth = measuredWidth(whole, row.name.length, row.name.length * CHAR_CM);
+    whole.text = row.name;
+    this.line(
+      parent,
+      "Row value " + index + " rest",
+      row.value.slice(row.name.length),
+      BODY_DMM,
+      WEIGHT_SEMIBOLD,
+      STONE,
+      x + nameWidth,
+      y,
+      widthCm - nameWidth,
+      BODY_LINE,
+    );
+  }
+
+  /** How wide the key's one line is, marks, words and gaps together. */
+  private keyWidth(): number {
+    let w = KEY_ITEM_GAP * (RECORD_KEY_WORDS.length - 1);
+    for (let i = 0; i < RECORD_KEY_WORDS.length; i += 1) {
+      w += KEY_MARK_CM + KEY_MARK_GAP + RECORD_KEY_WORDS[i].length * KEY_CHAR_CM;
+    }
+    return w;
+  }
+
+  /**
+   * The key: a short Stone line for a quarter held, the same line broken and in
+   * Alizarin for one the head drifted on, and dim dots for a position not
+   * reached, each with its word beside it (visual-spec.md 10).
+   */
+  private keyLine(parent: SceneObject, x: number, y: number): void {
+    const rgb = [STONE, ALIZARIN, STONE_DIM];
+    let at = x;
+    for (let i = 0; i < RECORD_KEY_WORDS.length; i += 1) {
+      const marks: Stroke[] = keyMark(KEY_COLOURS[i], KEY_MARK_CM, KEY_MARK_STROKE_CM);
+      const lines: StrokeLine[] = [];
+      for (let s = 0; s < marks.length; s += 1) {
+        lines.push({ points: marks[s].points, width: marks[s].width });
+      }
+      const o = makeQuad(
+        parent,
+        "Key mark " + RECORD_KEY_WORDS[i],
+        buildStrokeMesh(lines),
+        this.fillMat,
+        ORDER_RECORD,
+      );
+      o.getTransform().setLocalPosition(new vec3(at, y, 0));
+      new Tint(materialOf(o), rgb[i], 1);
+      at += KEY_MARK_CM + KEY_MARK_GAP;
+      const word = RECORD_KEY_WORDS[i];
+      // The box is given room to spare so no word of the key ever wraps, and
+      // the next mark is placed after the word as it actually rendered, not
+      // after a guess at its width.
+      const t = this.line(
+        parent,
+        "Key word " + word,
+        word,
+        BODY_DMM,
+        WEIGHT_REGULAR,
+        STONE,
+        at,
+        y,
+        word.length * CHAR_CM + 3,
+        BODY_LINE,
+      );
+      at += measuredWidth(t, word.length, word.length * KEY_CHAR_CM) + KEY_ITEM_GAP;
+    }
   }
 
   /**
@@ -454,7 +610,7 @@ export class Cards {
     atMetres: number,
   ): void {
     this.hide();
-    this.shown = cardId;
+    this.open(cardId);
     const rt = this.root.getTransform();
     rt.setWorldPosition(centre);
     rt.setWorldRotation(facing);
@@ -464,7 +620,6 @@ export class Cards {
     // distance, and the button keeps the same height in the view.
     this.addButton(
       this.root,
-      cardId,
       label,
       label,
       0,
@@ -524,7 +679,8 @@ export class Cards {
     content: (parent: SceneObject, left: number, top: number, right: number) => number,
   ): void {
     this.hide();
-    this.shown = card.id;
+    this.open(card.id);
+    this.text = card;
 
     const head = this.cameraTransform.getWorldPosition();
     const look = this.cameraTransform.getWorldRotation().multiplyVec3(new vec3(0, 0, -1));
@@ -589,7 +745,6 @@ export class Cards {
       for (let i = 0; i < card.buttons.length; i += 1) {
         this.addButton(
           block,
-          card.id,
           card.buttons[i].label,
           card.buttons[i].answer,
           x + widths[i] / 2,
@@ -638,6 +793,11 @@ export class Cards {
         ORDER_TEXT,
       );
       t.text = text;
+      // How many lines this will take, measured rather than counted in
+      // characters: the line is measured unwrapped first, then the wrap is put
+      // back. Counting characters put a one-line item on two lines' worth of
+      // space and left its mark hanging above the words.
+      const taken = wrappedLines(t, text, right - x, dmm);
       // The card's own right edge is the wrap edge, so a long body runs to
       // several lines instead of off the side. layoutRect's bounds are offsets
       // from the Text's own position, which is the left edge of its block.
@@ -646,12 +806,21 @@ export class Cards {
       // A wrapped block grows about its own middle, so a two-line item centred
       // on one line's place runs back over the item above it. Each block is
       // centred in the whole height it is going to take.
-      const taken = wrappedLines(text, right - x, dmm);
       t.getSceneObject().getTransform().setLocalPosition(new vec3(x, y - (line * taken) / 2, 0));
       y -= line * taken;
     };
 
-    put("Title", card.title, TITLE_DMM, WEIGHT_SEMIBOLD, STONE, left, TITLE_LINE);
+    // A stop card's title is Alizarin, with its frame; every other title is
+    // Stone (visual-spec.md section 2, "the stop screens' frame and title").
+    put(
+      "Title",
+      card.title,
+      TITLE_DMM,
+      WEIGHT_SEMIBOLD,
+      card.framed ? ALIZARIN : STONE,
+      left,
+      TITLE_LINE,
+    );
     if (card.lead !== "") {
       y -= ROW_GAP;
       put("Lead", card.lead, BODY_DMM, WEIGHT_REGULAR, STONE, left, BODY_LINE);
@@ -719,7 +888,6 @@ export class Cards {
    */
   private addButton(
     parent: SceneObject,
-    cardId: string,
     label: string,
     answer: string,
     x: number,
@@ -731,6 +899,8 @@ export class Cards {
   ): void {
     const h = heightCm === undefined ? BUTTON_H : heightCm;
     const metres = atMetres === undefined ? 1 : atMetres;
+    const cardId = this.shown;
+    const cardKey = this.key;
     const o = global.scene.createSceneObject("Button " + label);
     o.setParent(parent);
     o.getTransform().setLocalPosition(new vec3(x, y, 0));
@@ -741,18 +911,10 @@ export class Cards {
     button.setVariant({ theme: "SnapOS3", style: "Secondary", shape: "Rectangle" });
     button.size = new vec3(w, h, 1);
 
-    const visual = button.visual;
-    if (visual instanceof RoundedRectangleVisual) {
-      visual.isBorderGradient = false;
-      visual.borderDefaultColor = stone(chosen ? 1 : 0.82);
-      visual.borderHoveredColor = stone(1);
-      visual.borderTriggeredColor = stone(1);
-      // No filled shape with dark text: the fill stays clear, and the only
-      // light inside it is the veil the hover and the press add.
-      visual.defaultGradient = chosen ? veil(0.3) : clear();
-      visual.hoveredGradient = veil(chosen ? 0.38 : 0.12);
-      visual.triggeredGradient = veil(chosen ? 0.44 : 0.2);
-    }
+    // The UI Kit makes the visual inside its own initialize, which has not run
+    // yet, so the style is set from the Element's onInitialized. It is a replay
+    // event, so a button already initialised is styled at once.
+    button.onInitialized.add(() => this.style(button, label, chosen));
 
     const t = makeText(
       o,
@@ -767,24 +929,62 @@ export class Cards {
     t.text = label;
     t.getSceneObject().getTransform().setLocalPosition(new vec3(0, 0, 0.4));
 
-    button.onTriggerUp.add(() => this.pressed(cardId, answer));
+    button.onTriggerUp.add(() => this.pressed(cardId, cardKey, answer));
     this.rows.push({ label: label, answer: answer, object: o, button: button });
   }
 
-  private pressed(cardId: string, answer: string): void {
+  /**
+   * Stone outline, clear fill. `chosen` is the setup row's heavier outline and
+   * the veil of Stone inside it, which is how the clinician sees which ear and
+   * how many sessions a day are set (visual-spec.md 9).
+   */
+  private style(button: Button, label: string, chosen: boolean): void {
+    const visual = button.visual;
+    if (!(visual instanceof RoundedRectangleVisual)) {
+      print('[otohome] the button "' + label + '" has no rounded-rectangle visual to style');
+      return;
+    }
+    visual.isBorderGradient = false;
+    visual.borderDefaultColor = stone(chosen ? 1 : 0.82);
+    visual.borderHoveredColor = stone(1);
+    visual.borderTriggeredColor = stone(1);
+    // No filled shape with dark text: the fill stays clear, and the only
+    // light inside it is the veil a hover, a press and a chosen row add. The
+    // Secondary style fills with a colour rather than a gradient, so the veil
+    // is a colour: a gradient set here would never reach the shader.
+    visual.defaultBaseType = "Color";
+    visual.hoveredBaseType = "Color";
+    visual.triggeredBaseType = "Color";
+    visual.baseDefaultColor = stone(chosen ? 0.3 : 0);
+    visual.baseHoveredColor = stone(chosen ? 0.38 : 0.12);
+    visual.baseTriggeredColor = stone(chosen ? 0.44 : 0.2);
+  }
+
+  private pressed(cardId: string, cardKey: string, answer: string): void {
+    // A press made in the first moments of a card is a press made before the
+    // card could be read: the pinch that answered the screen before is still
+    // finishing. The flow never hears about it.
+    if (cardKey !== this.key || getTime() - this.shownAtS < SETTLE_S) {
+      print("[otohome] a press on " + cardKey + " came too early, or after the card went");
+      return;
+    }
     // A setup row changes the choice and redraws that card; anything else is the
     // flow's to decide.
     if (answer.indexOf("row0:") === 0) {
       this.ear = answer.slice(5).toLowerCase();
-      this.onPress({ cardId: cardId, answer: "setup-changed", setup: this.setup() });
+      this.send(cardId, cardKey, "setup-changed");
       return;
     }
     if (answer.indexOf("row1:") === 0) {
       this.sessionsADay = Number(answer.slice(5));
-      this.onPress({ cardId: cardId, answer: "setup-changed", setup: this.setup() });
+      this.send(cardId, cardKey, "setup-changed");
       return;
     }
-    this.onPress({ cardId: cardId, answer: answer, setup: this.setup() });
+    this.send(cardId, cardKey, answer);
+  }
+
+  private send(cardId: string, cardKey: string, answer: string): void {
+    this.onPress({ cardId: cardId, cardKey: cardKey, answer: answer, setup: this.setup() });
   }
 
   private setup(): { ear: string; sessionsADay: number } {
@@ -792,12 +992,38 @@ export class Cards {
   }
 }
 
+/**
+ * How wide the first `chars` characters of a Text are. Lens Studio measures
+ * them for us, which beats counting characters: Lexend's letters are not all
+ * one width, and this width is where the rest of the line starts. `fallback`
+ * is used where the measurement is not available.
+ */
+function measuredWidth(t: Text, chars: number, fallback: number): number {
+  const box = t.getBoundingBox(0, chars);
+  if (!box) {
+    return fallback;
+  }
+  const w = box.right - box.left;
+  return isFinite(w) && w > 0 ? w : fallback;
+}
+
 function capitalised(s: string): string {
   return s.length === 0 ? s : s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-/** How many lines a wrapped string takes, so the next block clears it. */
-function wrappedLines(text: string, widthCm: number, dmm: number): number {
+/**
+ * How many lines a wrapped string takes, so the next block clears it. The
+ * width is measured off the Text itself with the wrap off, which is what the
+ * line will actually be; counting characters at an average advance is a
+ * guess, and a guess one character too wide moves a mark off its own words.
+ */
+function wrappedLines(t: Text, text: string, widthCm: number, dmm: number): number {
   const perLine = Math.max(8, Math.floor(widthCm / ((dmm / BODY_DMM) * CHAR_CM)));
-  return Math.max(1, Math.ceil(text.length / perLine));
+  const counted = Math.max(1, Math.ceil(text.length / perLine));
+  t.horizontalOverflow = HorizontalOverflow.Overflow;
+  const whole = measuredWidth(t, text.length, -1);
+  if (whole <= 0) {
+    return counted;
+  }
+  return Math.max(1, Math.ceil(whole / widthCm - 1e-6));
 }

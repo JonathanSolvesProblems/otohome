@@ -1,16 +1,18 @@
 // Shared by the capture scenarios beside this file. Not generated, and not
-// tests: they hold one frame still so it can be
-// photographed for the project page. Each one asserts nothing. The replay's
-// clock stops at `freezeAtS` and the frame stands still, so a screenshot does
-// not have to be timed against a running count, and each holds for longer than
-// an MCP call lasts on purpose.
+// tests: they hold one frame still so it can be photographed for the project
+// page. Each one asserts nothing. The replay's clock stops at `freezeAtS` and
+// the frame stands still, so a screenshot does not have to be timed against a
+// running count, and each holds for longer than an MCP call lasts on purpose.
 //
-// Every frame here is a real run of the Lens: the same replay the LEAF
-// scenarios use, through the same flow, with the safety screens answered by the
-// same SIK pinch. Nothing is staged by a fixture.
+// Every frame here is a real run of the Lens: the memory is cleared and the
+// clinician setup written, then the safety screens and the lying-flat question
+// are answered by the same SIK pinch a person uses, the bed frame is measured
+// by the same calibration, and only then is the planted path replayed. Nothing
+// is staged by a fixture and nothing skips the flow.
 
 import { sleep } from "Leaf.lspkg/Utils/common/Utils";
 import { findSession } from "./ScenarioRunner";
+import { Report, answerTheScreens, findFlow } from "./UiRunner";
 
 export const HOLD_MS = 150000;
 export const SCENARIO_DAY = 1000;
@@ -64,16 +66,26 @@ export function say(what: string, atS: number): void {
   );
 }
 
-/** Freeze a replay at one session time and hold the frame. */
+/**
+ * Freeze a replay at one session time and hold the frame, through the whole
+ * flow: the safety screens and the lying-flat question are answered with a
+ * pinch, the calibration measures the bed frame, and the session that starts
+ * after it is the planted path.
+ */
 export async function freezeAt(
   what: string,
   keyframes: readonly (readonly number[])[],
   side: string,
   atS: number,
 ): Promise<void> {
+  const flow = findFlow();
   const session = findSession();
+  const report = new Report("[otohome-leaf] capture " + what);
   await sleep(1000);
-  session.startReplaySession(keyframes, 0, side, 1, true, CAPTURE_SPEED, atS);
+  flow.restartForScenario(side, 3, SCENARIO_DAY);
+  await sleep(400);
+  flow.useReplayForNextSession(keyframes, CAPTURE_SPEED, atS, true);
+  await answerTheScreens(flow, report, "capture " + what);
   while (!session.isFrozen()) {
     await sleep(100);
   }

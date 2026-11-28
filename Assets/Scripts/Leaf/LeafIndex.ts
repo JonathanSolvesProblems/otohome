@@ -33,11 +33,17 @@ import { OtohomeC8SafetyScenario } from "./Scenarios/OtohomeC8SafetyScenario";
 import { OtohomeC9HeadAwareScenario } from "./Scenarios/OtohomeC9HeadAwareScenario";
 import { OtohomeC9TimerOnlyScenario } from "./Scenarios/OtohomeC9TimerOnlyScenario";
 import { StopControlScenario } from "./StopControlScenario";
+import { SafetyTwoYesScenario } from "./SafetyTwoYesScenario";
+import { FlatYesScenario } from "./FlatYesScenario";
+import { DoublePinchScenario } from "./DoublePinchScenario";
+import { ClinicianSetupScenario } from "./ClinicianSetupScenario";
+import { CalibrationScenario } from "./CalibrationScenario";
 import { CaptureHold } from "./CaptureHold";
 import { CaptureCeiling } from "./CaptureCeiling";
 import { CaptureFloor } from "./CaptureFloor";
 import { CaptureReplayStep4 } from "./CaptureReplayStep4";
 import { CaptureSafetyScreen } from "./CaptureSafetyScreen";
+import { CaptureSetup } from "./CaptureSetup";
 import { CaptureRecord } from "./CaptureRecord";
 import { CaptureStopControl } from "./CaptureStopControl";
 import { CaptureNextSessionGuide } from "./CaptureNextSessionGuide";
@@ -143,6 +149,26 @@ export class LeafIndex extends BaseScriptComponent {
       typename: StopControlScenario.getTypeName(),
     },
     {
+      id: "otohome-safety-2-yes",
+      typename: SafetyTwoYesScenario.getTypeName(),
+    },
+    {
+      id: "otohome-flat-yes",
+      typename: FlatYesScenario.getTypeName(),
+    },
+    {
+      id: "otohome-double-pinch",
+      typename: DoublePinchScenario.getTypeName(),
+    },
+    {
+      id: "otohome-clinician-setup",
+      typename: ClinicianSetupScenario.getTypeName(),
+    },
+    {
+      id: "otohome-calibration",
+      typename: CalibrationScenario.getTypeName(),
+    },
+    {
       id: "otohome-capture-hold",
       typename: CaptureHold.getTypeName(),
     },
@@ -161,6 +187,10 @@ export class LeafIndex extends BaseScriptComponent {
     {
       id: "otohome-capture-safety-screen",
       typename: CaptureSafetyScreen.getTypeName(),
+    },
+    {
+      id: "otohome-capture-setup",
+      typename: CaptureSetup.getTypeName(),
     },
     {
       id: "otohome-capture-record",

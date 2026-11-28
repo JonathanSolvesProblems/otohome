@@ -181,6 +181,70 @@ export function recordDrawing(
   return { strokes: strokes, labels: labels, span: labelRadius * 2 };
 }
 
+/** How many days of rings the record card draws, newest last. */
+export const RECORD_DAYS_SHOWN = 3;
+
+/** The last `maxDays` days of a record, oldest first. */
+export function lastDays(
+  days: readonly (readonly SessionRecord[])[],
+  maxDays: number,
+): readonly (readonly SessionRecord[])[] {
+  return days.slice(Math.max(0, days.length - maxDays));
+}
+
+/**
+ * The record as the card draws it: the last RECORD_DAYS_SHOWN days, and no
+ * wider than its column. Three sessions a day reach about 49 cm after three
+ * days, which is wider than the card, so the drawing is scaled down to fit
+ * rather than running over the rows beside it. Every radius is a fraction of
+ * `size`, so the span scales with it exactly.
+ */
+export function recordDrawingFitted(
+  days: readonly (readonly SessionRecord[])[],
+  size: number,
+  side: string,
+  maxSpanCm: number,
+): RecordDrawing {
+  const shown = lastDays(days, RECORD_DAYS_SHOWN);
+  const drawn = recordDrawing(shown, size, side);
+  if (drawn.span <= maxSpanCm || drawn.span <= 0) {
+    return drawn;
+  }
+  return recordDrawing(shown, size * (maxSpanCm / drawn.span), side);
+}
+
+/**
+ * One mark of the record's key, drawn the way the record itself draws that
+ * state (visual-spec.md 10): a line for a quarter held, the same line broken
+ * and a little heavier for one the head drifted on, heavy dots for a position
+ * not reached. The points run from (0, 0) to (widthCm, 0).
+ */
+export function keyMark(colour: string, widthCm: number, strokeCm: number): Stroke[] {
+  if (colour === DRIFT) {
+    const gap = widthCm * 0.22;
+    return [
+      { points: [[0, 0], [widthCm / 2 - gap, 0]], width: strokeCm * 1.15, colour: DRIFT },
+      { points: [[widthCm / 2 + gap, 0], [widthCm, 0]], width: strokeCm * 1.15, colour: DRIFT },
+    ];
+  }
+  if (colour === DIM) {
+    const out: Stroke[] = [];
+    const dots = 3;
+    for (let i = 0; i < dots; i += 1) {
+      out.push({
+        points: [[(widthCm * i) / (dots - 1), 0]],
+        width: strokeCm * 0.9,
+        colour: DIM,
+      });
+    }
+    return out;
+  }
+  return [{ points: [[0, 0], [widthCm, 0]], width: strokeCm, colour: INK }];
+}
+
+/** The colour of each key mark, in the order of RECORD_KEY_WORDS. */
+export const KEY_COLOURS = [INK, DRIFT, DIM];
+
 /** The positions held in a session, which is what the record card's title counts. */
 export function heldCount(record: SessionRecord): number {
   let n = 0;

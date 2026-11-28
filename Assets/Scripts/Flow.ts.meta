@@ -34,7 +34,6 @@
     fillMat: false
     font: false
     grainMat: false
-    previewBuild: false
     tickTrack: false
   ScriptTypesHidden:
     {}
@@ -51,7 +50,6 @@
       grainMat: !<reference.Material> 00000000-0000-0000-0000-000000000000
       tickTrack: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
       chimeTrack: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
-      previewBuild: true
       autoStart: true
   ScriptTypes:
     -
@@ -63,5 +61,4 @@
     - '// @input Asset.Material grainMat {"hint":"The grain texture, Stone: the mark on a list item"}'
     - "// @input Asset.AudioTrackAsset tickTrack {\"hint\":\"One soft dry tick per grain, from the ring's place\"}"
     - '// @input Asset.AudioTrackAsset chimeTrack {"hint":"One low chime when a hold is done"}'
-    - '// @input bool previewBuild = true {"hint":"The preview build: the record card carries Skip ahead, which stands in for the clock"}'
     - '// @input bool autoStart = true {"hint":"Run the flow as soon as the Lens does. Off leaves the Lens to a LEAF scenario"}'

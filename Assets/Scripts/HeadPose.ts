@@ -190,6 +190,19 @@ export class HeadPose {
   }
 
   /**
+   * How far the face is from level, in degrees: zero looking at the horizon,
+   * positive looking up. The calibration step reads it because a head that is
+   * still is not necessarily a head looking along the bed: someone still
+   * reading the card, or already lying back, is just as still as someone
+   * sitting up and looking down the bed, and the frame measured from them
+   * would turn every target of the session (clinical-spec.md 4.1).
+   */
+  levelOffDeg(): number {
+    const d = this.lookDirection().normalize();
+    return Math.abs(Math.asin(Math.max(-1, Math.min(1, d.y))) / DEG);
+  }
+
+  /**
    * Once per step. In replay mode this turns the camera to the replayed
    * direction first, then reads the face direction back off the camera the way
    * device mode does, so both modes go through the same conversion.

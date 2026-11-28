@@ -2252,7 +2252,6 @@
   Enabled: true
   ScriptAsset: !<reference> 0d26376e-5eae-4b03-b7a1-cc51cf96ccac
   ScriptInputsDefault:
-    previewBuild: true
     autoStart: true
   ScriptTypesDefault:
     {}
@@ -2264,7 +2263,6 @@
       grainMat: !<reference.Material> cb02f379-f583-47dc-8e05-440a81ef3623
       tickTrack: !<reference.AudioTrackAsset> 271d8b07-fc01-44f9-8abf-6617b57f60da
       chimeTrack: !<reference.AudioTrackAsset> 4513954f-89ee-45ac-928c-5cc2c5f54e99
-      previewBuild: true
       autoStart: true
   ScriptTypes:
     "":
