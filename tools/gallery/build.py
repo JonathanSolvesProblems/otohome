@@ -372,14 +372,32 @@ SHOTS = DEVPOST / "shots"
 PREVIEW = "Lens Studio preview · SPECS 27 · Evening Room"
 
 
-def capture(file, headline, badge, caption, focus="50% 50%"):
-    """A slide around one preview capture from devpost/shots/, or None until the capture exists."""
+CROPS = Path(tempfile.mkdtemp(prefix="otohome-crops-"))
+
+
+def capture(file, headline, badge, caption, focus="50% 50%", crop=None):
+    """A slide around one preview capture from devpost/shots/, or None until the capture exists.
+
+    focus: fill the frame and keep this point of the capture in view (rings, which sit mid-frame).
+    crop: (left, top, right, bottom) as fractions of the capture; the box is shown whole, centred
+    (cards, which are taller than the frame).
+    """
     def build():
         shot = SHOTS / file
         if not shot.exists():
             return None
-        hero = (f'<img src="{shot.as_uri()}" alt="" style="width:100%;height:100%;object-fit:cover;'
-                f'object-position:{focus};border-radius:18px;display:block">')
+        if crop:
+            from PIL import Image
+            im = Image.open(shot)
+            w, h = im.size
+            out = CROPS / file
+            im.crop((round(crop[0] * w), round(crop[1] * h), round(crop[2] * w), round(crop[3] * h))).save(out)
+            hero = (f'<div style="width:100%;height:100%;border-radius:18px;overflow:hidden;background:#1d1716;'
+                    f'display:flex;align-items:center;justify-content:center">'
+                    f'<img src="{out.as_uri()}" alt="" style="max-width:100%;max-height:100%;display:block"></div>')
+        else:
+            hero = (f'<img src="{shot.as_uri()}" alt="" style="width:100%;height:100%;object-fit:cover;'
+                    f'object-position:{focus};border-radius:18px;display:block">')
         return headline, f"{PREVIEW} · {badge}", hero, caption
     return build
 
@@ -395,22 +413,28 @@ slide_floor = capture(
     "average (Callejas Pastor et al. 2023). The ring is placed along the guideline direction from wherever the head is, so "
     "it stays on target after the person lies down.", "50% 56%")
 slide_replay = capture(
-    "replay-step-4.png", "Twenty-five degrees short, replayed in the Lens: the ring stays empty", "planted path C2, replayed",
-    "The planted path C2 replayed through the Lens at position 4: the head held still 25 degrees short of the target, the "
-    "published average miss done alone. Thirty seconds in, no grain has settled; a plain timer would have finished.",
-    "50% 56%")
+    "replay-step-4.png", "Twenty-five degrees short: nothing counts, the grains point the way",
+    "planted path C2, replayed",
+    "The planted path C2 replayed through the Lens at position 4 and frozen 30 seconds into a hold that never starts: the "
+    "head is still but 25 degrees short of the target, the published average miss done alone. At that angle the ring is "
+    "outside the view, so three grains point to it and the line says what to do; nothing has been counted. A plain timer "
+    "would have finished the position by now.",
+    "50% 62%")
 slide_safety = capture(
     "safety-screen.png", "Before every session, the questions that stop it", "the first safety screen",
     "Before every session Otohome asks the questions the guideline and the clinical sources give for stopping a home "
-    "Epley (devpost/clinical-spec.md, Part 2). A yes ends the session with the reason; no ring appears.")
+    "Epley (devpost/clinical-spec.md, Part 2). A yes ends the session with the reason; no ring appears.",
+    crop=(0.10, 0.33, 0.90, 0.95))
 slide_record = capture(
     "record-card.png", "After the session, a record a physio can read", "the record card",
     "The record after a session: each position held, drawn as a ring, the drift that happened at position 4, and when the "
-    "next session is due. The record is kept on the glasses between sessions.")
+    "next session is due. The record is kept on the glasses between sessions.",
+    crop=(0.08, 0.31, 0.88, 0.97))
 slide_next = capture(
-    "next-session-guide.png", "Next time, a guide where you drifted last time", "session 2",
-    "In the next session the position with the largest drift last time shows its trail of grains from the start, with "
-    "the line \"Last time you drifted here.\" until the face is on the ring. The tolerances never change.", "50% 56%")
+    "next-session-guide.png", "Next time, a guide where you drifted last time", "session 2, position 3",
+    "Session 2 at position 3, the position where the head drifted most in session 1 (planted path C5). From the moment the "
+    "position begins, a trail of grains leads toward its ring with the line \"Last time you drifted here.\" until the face "
+    "is on the ring. The tolerances never change.", "50% 56%")
 
 
 def find_session():

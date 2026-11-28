@@ -2,6 +2,10 @@
 
 Upload in this order. Each caption goes in the project page's caption field under its image.
 
+## 01-cover.png
+
+Otohome in the Lens Studio preview: position 2 of the Epley for the right ear. The ring sits on the ceiling where the face must point, its gap toward the ear being treated; 18 grains have settled, one for each second the face was on the ring and the head was still, and 12 seconds are left.
+
 ## 02-the-miss.png
 
 Head-rotation error at each Epley position, degrees, mean of healthy adults aged 60 or over. Alone: after instruction, no feedback. Guided: real-time spoken guidance from a head-worn sensor. Dashed: the range drawn from specialists' own errors. Source: Callejas Pastor et al., Sci Rep 2023.
@@ -28,4 +32,24 @@ Each row is a deliberately broken version of the hold rule; a filled dot is a pl
 
 ## 09-timer-passes-wrong-holds.png
 
-The 10 planted head paths of the control set (committed before any Lens code), each replayed through the Lens twice in the Lens Studio preview with LEAF: once with Otohome's hold rule, once as a plain timer that counts from the moment a step appears. A hold is out of position when the face is outside the step's tolerance from the guideline target at the moment the hold is called done. The timer's largest misses (path C3) are steps it ran through while the head was still at the step before, which is what a printed sheet does. The Python reference gives the same counts, case for case.
+The 13 planted head paths of the control set (committed before any Lens code), each replayed through the Lens twice in the Lens Studio preview with LEAF: once with Otohome's hold rule, once as a plain timer that counts from the moment a step appears. A hold is out of position when the face is outside the step's tolerance from the guideline target at the moment the hold is called done. The timer's largest misses (path C3) are steps it ran through while the head was still at the step before, which is what a printed sheet does. The Python reference gives the same counts, case for case.
+
+## 10-position-4.png
+
+Position 4 of the Epley, the roll to face the floor, which healthy adults doing it alone missed by 34 degrees on average (Callejas Pastor et al. 2023). The ring is placed along the guideline direction from wherever the head is, so it stays on target after the person lies down.
+
+## 11-short-replayed.png
+
+The planted path C2 replayed through the Lens at position 4 and frozen 30 seconds into a hold that never starts: the head is still but 25 degrees short of the target, the published average miss done alone. At that angle the ring is outside the view, so three grains point to it and the line says what to do; nothing has been counted. A plain timer would have finished the position by now.
+
+## 12-safety.png
+
+Before every session Otohome asks the questions the guideline and the clinical sources give for stopping a home Epley (devpost/clinical-spec.md, Part 2). A yes ends the session with the reason; no ring appears.
+
+## 13-record.png
+
+The record after a session: each position held, drawn as a ring, the drift that happened at position 4, and when the next session is due. The record is kept on the glasses between sessions.
+
+## 14-next-session.png
+
+Session 2 at position 3, the position where the head drifted most in session 1 (planted path C5). From the moment the position begins, a trail of grains leads toward its ring with the line "Last time you drifted here." until the face is on the ring. The tolerances never change.
