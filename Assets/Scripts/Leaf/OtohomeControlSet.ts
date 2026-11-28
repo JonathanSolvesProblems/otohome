@@ -23,6 +23,40 @@ export interface TimerAt {
   hi: number;
 }
 
+/**
+ * C8: a scenario about what the Lens shows, with no planted path. Its two
+ * expectations are prose in the control set, so what is checked is written in
+ * Assets/Scripts/Leaf/UiRunner.ts and the prose is printed beside the result.
+ */
+export interface UiScenarioRun {
+  id: string;
+  leafId: string;
+  title: string;
+  side: string;
+  mode: string;
+  expects: string;
+}
+
+/**
+ * C9: the next session's extra guide (hold rule 8). It replays the path of the
+ * scenario it follows, so the drift it guides on is one the Lens measured, not
+ * one typed in. guideStep 0 means no guide is expected.
+ */
+export interface GuideScenarioRun {
+  id: string;
+  leafId: string;
+  title: string;
+  side: string;
+  mode: string;
+  headAware: boolean;
+  /** The scenario whose session is run first, such as "C5". */
+  after: string;
+  keyframes: number[][];
+  endS: number;
+  guideStep: number;
+  guideDeg: number;
+}
+
 /** One scenario run: a planted path, a mode, and what is expected of it. */
 export interface ScenarioRun {
   /** The control set's own name for the path, such as "C6a". */
@@ -1451,5 +1485,42 @@ export const C7_TIMER_ONLY: ScenarioRun = {
 
   ],
   sessionComplete: true,
+};
+
+export const C8_UI: UiScenarioRun = {
+  id: "C8",
+  leafId: "otohome-c8-ui",
+  title: "Safety check: yes to any emergency question.",
+  side: "right",
+  mode: "both-modes",
+  expects: "The session stops before step 1, the urgent-care message shows, no target appears.",
+};
+
+export const C9_HEAD_AWARE: GuideScenarioRun = {
+  id: "C9",
+  leafId: "otohome-c9-head-aware",
+  title: "Next session after C5: the step that drifted most carries the extra guide.",
+  side: "right",
+  mode: "head-aware",
+  headAware: true,
+  after: "C5",
+  keyframes: C5_KEYFRAMES,
+  endS: 151.401,
+  guideStep: 3,
+  guideDeg: 30,
+};
+
+export const C9_TIMER_ONLY: GuideScenarioRun = {
+  id: "C9",
+  leafId: "otohome-c9-timer-only",
+  title: "Next session after C5: the step that drifted most carries the extra guide.",
+  side: "right",
+  mode: "timer-only",
+  headAware: false,
+  after: "C5",
+  keyframes: C5_KEYFRAMES,
+  endS: 151.401,
+  guideStep: 0,
+  guideDeg: 0,
 };
 

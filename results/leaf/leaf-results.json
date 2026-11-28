@@ -1,12 +1,12 @@
 {
  "about": "Every path scenario of devpost/control-set.json run in the Lens Studio preview as a LEAF test, in both modes: the head-aware hold rule, and the timer-only ablation of control-set.md \"Ablation\" on the same recorded paths. Measured numbers are read out of the Lens Studio log of the runs; expected numbers are devpost/control-set.json's own. The verdict is the LEAF scenario manager's line, not the plugin's.",
- "written": "2026-11-27",
+ "written": "2026-11-28",
  "control_set": "control-set-v1",
- "log": "LensStudioLog-2026-11-27-14-32-19-567-dcfa8.txt",
+ "log": "LensStudioLog-2026-11-27-20-30-54-988-44407.txt",
  "replay_speed": 6,
  "fixed_step_s": 0.03333333333333333,
- "scenarios": 20,
- "passed": 20,
+ "scenarios": 24,
+ "passed": 24,
  "failed": 0,
  "ablation": {
   "about": "Holds each mode called complete on the same recorded paths, and how many of them it called complete with the face outside the step's own tolerance from epley-targets.json. Step 5 is judged on elevation only, as the rule judges it.",
@@ -69,11 +69,11 @@
    "leaf_id": "otohome-c1-head-aware",
    "scenario": "C1",
    "mode": "head-aware",
-   "ran_at": "17:38:15.123",
+   "ran_at": "21:44:09.202",
    "verdict": "PASSED",
-   "wall_s": 25.804,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.804s][otohome-c1-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=142.40",
+   "wall_s": 25.765,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.765s][otohome-c1-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=142.40 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
    "session_s": 142.4,
@@ -83,6 +83,116 @@
    "capped_s": 0,
    "checks_run": 27,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 7.17",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 40.33",
+     "ok": true
+    },
+    {
+     "text": "step 3 completes = 73.83",
+     "ok": true
+    },
+    {
+     "text": "step 4 completes = 107.30",
+     "ok": true
+    },
+    {
+     "text": "step 5 completes = 140.80",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 7.17, expected 6.75 to 7.75",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 40.33, expected 39.93 to 40.93",
+     "ok": true
+    },
+    {
+     "text": "step 3 complete_at_s = 73.83, expected 73.43 to 74.43",
+     "ok": true
+    },
+    {
+     "text": "step 4 complete_at_s = 107.30, expected 106.90 to 107.90",
+     "ok": true
+    },
+    {
+     "text": "step 5 complete_at_s = 140.80, expected 140.40 to 141.40",
+     "ok": true
+    },
+    {
+     "text": "step 1 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 2 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 3 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 4 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 5 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "session_complete = true, expected true",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 3 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 4 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 5 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.20 s)",
+     "ok": true
+    },
+    {
+     "text": "step 2 showed Hold still before it began Counting (at 9.73 s, counting from 10.37 s)",
+     "ok": true
+    },
+    {
+     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.90 s)",
+     "ok": true
+    },
+    {
+     "text": "step 4 showed Hold still before it began Counting (at 76.67 s, counting from 77.33 s)",
+     "ok": true
+    },
+    {
+     "text": "step 5 showed Hold still before it began Counting (at 109.67 s, counting from 110.87 s)",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -198,26 +308,97 @@
    "timer_at": [],
    "title": "Correct path: every step at its target, still.",
    "side": "right",
+   "kind": "path",
    "expected_session_complete": true
   },
   {
    "leaf_id": "otohome-c1-timer-only",
    "scenario": "C1",
    "mode": "timer-only",
-   "ran_at": "17:38:57.112",
+   "ran_at": "21:44:43.075",
    "verdict": "PASSED",
-   "wall_s": 23.103,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.103s][otohome-c1-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=142.40",
+   "wall_s": 23.161,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.161s][otohome-c1-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=142.40 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
-   "session_s": 127.2,
+   "session_s": 127,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
    "checks_run": 17,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 5.00",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 35.00",
+     "ok": true
+    },
+    {
+     "text": "step 3 completes = 65.00",
+     "ok": true
+    },
+    {
+     "text": "step 4 completes = 95.00",
+     "ok": true
+    },
+    {
+     "text": "step 5 completes = 125.00",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 5.00, expected 5.00 to 5.25",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 35.00, expected 35.00 to 35.25",
+     "ok": true
+    },
+    {
+     "text": "step 3 complete_at_s = 65.00, expected 65.00 to 65.25",
+     "ok": true
+    },
+    {
+     "text": "step 4 complete_at_s = 95.00, expected 95.00 to 95.25",
+     "ok": true
+    },
+    {
+     "text": "step 5 complete_at_s = 125.00, expected 125.00 to 125.25",
+     "ok": true
+    },
+    {
+     "text": "session_complete = true, expected true",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 3 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 4 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 5 recorded no drift, so it must never show Moved",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -328,17 +509,18 @@
    "timer_at": [],
    "title": "Correct path: every step at its target, still.",
    "side": "right",
+   "kind": "path",
    "expected_session_complete": true
   },
   {
    "leaf_id": "otohome-c1b-head-aware",
    "scenario": "C1b",
    "mode": "head-aware",
-   "ran_at": "17:39:39.238",
+   "ran_at": "21:45:14.402",
    "verdict": "PASSED",
-   "wall_s": 25.536,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.536s][otohome-c1b-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=141.32",
+   "wall_s": 25.596,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.596s][otohome-c1b-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=141.32 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 141.32,
    "session_s": 141.3,
@@ -348,6 +530,116 @@
    "capped_s": 0,
    "checks_run": 27,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 7.17",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 40.33",
+     "ok": true
+    },
+    {
+     "text": "step 3 completes = 73.83",
+     "ok": true
+    },
+    {
+     "text": "step 4 completes = 107.30",
+     "ok": true
+    },
+    {
+     "text": "step 5 completes = 139.73",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 7.17, expected 6.75 to 7.75",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 40.33, expected 39.93 to 40.93",
+     "ok": true
+    },
+    {
+     "text": "step 3 complete_at_s = 73.83, expected 73.43 to 74.43",
+     "ok": true
+    },
+    {
+     "text": "step 4 complete_at_s = 107.30, expected 106.90 to 107.90",
+     "ok": true
+    },
+    {
+     "text": "step 5 complete_at_s = 139.73, expected 139.32 to 140.32",
+     "ok": true
+    },
+    {
+     "text": "step 1 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 2 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 3 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 4 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 5 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "session_complete = true, expected true",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 3 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 4 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 5 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.30 s)",
+     "ok": true
+    },
+    {
+     "text": "step 2 showed Hold still before it began Counting (at 9.63 s, counting from 10.47 s)",
+     "ok": true
+    },
+    {
+     "text": "step 3 showed Hold still before it began Counting (at 43.10 s, counting from 43.97 s)",
+     "ok": true
+    },
+    {
+     "text": "step 4 showed Hold still before it began Counting (at 76.63 s, counting from 77.33 s)",
+     "ok": true
+    },
+    {
+     "text": "step 5 showed Hold still before it began Counting (at 109.23 s, counting from 109.77 s)",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -463,26 +755,97 @@
    "timer_at": [],
    "title": "Correct path, sitting up facing the side of the bed with the chin 20 degrees down.",
    "side": "right",
+   "kind": "path",
    "expected_session_complete": true
   },
   {
    "leaf_id": "otohome-c1b-timer-only",
    "scenario": "C1b",
    "mode": "timer-only",
-   "ran_at": "17:40:23.683",
+   "ran_at": "21:45:50.107",
    "verdict": "PASSED",
-   "wall_s": 23.171,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.171s][otohome-c1b-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=141.32",
+   "wall_s": 23.105,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.105s][otohome-c1b-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=141.32 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 141.32,
-   "session_s": 127.1,
+   "session_s": 126.9,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
    "checks_run": 17,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 5.00",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 35.00",
+     "ok": true
+    },
+    {
+     "text": "step 3 completes = 65.00",
+     "ok": true
+    },
+    {
+     "text": "step 4 completes = 95.00",
+     "ok": true
+    },
+    {
+     "text": "step 5 completes = 125.00",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 5.00, expected 5.00 to 5.25",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 35.00, expected 35.00 to 35.25",
+     "ok": true
+    },
+    {
+     "text": "step 3 complete_at_s = 65.00, expected 65.00 to 65.25",
+     "ok": true
+    },
+    {
+     "text": "step 4 complete_at_s = 95.00, expected 95.00 to 95.25",
+     "ok": true
+    },
+    {
+     "text": "step 5 complete_at_s = 125.00, expected 125.00 to 125.25",
+     "ok": true
+    },
+    {
+     "text": "session_complete = true, expected true",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 3 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 4 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 5 recorded no drift, so it must never show Moved",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -593,17 +956,18 @@
    "timer_at": [],
    "title": "Correct path, sitting up facing the side of the bed with the chin 20 degrees down.",
    "side": "right",
+   "kind": "path",
    "expected_session_complete": true
   },
   {
    "leaf_id": "otohome-c2-head-aware",
    "scenario": "C2",
    "mode": "head-aware",
-   "ran_at": "17:41:04.505",
+   "ran_at": "21:46:20.887",
    "verdict": "PASSED",
-   "wall_s": 36.302,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 36.302s][otohome-c2-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=205.34",
+   "wall_s": 36.177,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 36.177s][otohome-c2-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=205.34 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 205.34,
    "session_s": 205.33,
@@ -613,6 +977,124 @@
    "capped_s": 0,
    "checks_run": 29,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 7.17",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 40.33",
+     "ok": true
+    },
+    {
+     "text": "step 3 completes = 73.83",
+     "ok": true
+    },
+    {
+     "text": "step 4 completes = 167.23",
+     "ok": true
+    },
+    {
+     "text": "step 5 completes = 203.73",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 7.17, expected 6.75 to 7.75",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 40.33, expected 39.93 to 40.93",
+     "ok": true
+    },
+    {
+     "text": "step 3 complete_at_s = 73.83, expected 73.43 to 74.43",
+     "ok": true
+    },
+    {
+     "text": "step 4 complete_at_s = 167.23, expected 166.82 to 167.82",
+     "ok": true
+    },
+    {
+     "text": "step 5 complete_at_s = 203.73, expected 203.34 to 204.34",
+     "ok": true
+    },
+    {
+     "text": "step 4 timer first ran at 137.27, must be never or at or after 136.82",
+     "ok": true
+    },
+    {
+     "text": "step 4 still_off_target_s = 61.33, expected 60.00 to 62.50",
+     "ok": true
+    },
+    {
+     "text": "step 1 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 2 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 3 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 4 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 5 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "session_complete = true, expected true",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 3 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 4 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 5 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 1 showed Hold still before it began Counting (at 1.63 s, counting from 2.27 s)",
+     "ok": true
+    },
+    {
+     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 10.43 s)",
+     "ok": true
+    },
+    {
+     "text": "step 3 showed Hold still before it began Counting (at 43.20 s, counting from 43.87 s)",
+     "ok": true
+    },
+    {
+     "text": "step 4 showed Hold still before it began Counting (at 136.67 s, counting from 137.37 s)",
+     "ok": true
+    },
+    {
+     "text": "step 5 showed Hold still before it began Counting (at 172.53 s, counting from 173.87 s)",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -733,26 +1215,101 @@
    "timer_at": [],
    "title": "Step 4 rolled 25 degrees short (the published mean signed error), still, 60 s; then corrected.",
    "side": "right",
+   "kind": "path",
    "expected_session_complete": true
   },
   {
    "leaf_id": "otohome-c2-timer-only",
    "scenario": "C2",
    "mode": "timer-only",
-   "ran_at": "17:42:00.967",
+   "ran_at": "21:47:05.905",
    "verdict": "PASSED",
-   "wall_s": 23.132,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.132s][otohome-c2-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=205.34",
+   "wall_s": 23.154,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.154s][otohome-c2-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=205.34 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 205.34,
-   "session_s": 127.03,
+   "session_s": 126.97,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
    "checks_run": 18,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 5.00",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 35.00",
+     "ok": true
+    },
+    {
+     "text": "step 3 completes = 65.00",
+     "ok": true
+    },
+    {
+     "text": "step 4 completes = 95.00",
+     "ok": true
+    },
+    {
+     "text": "step 5 completes = 125.00",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 5.00, expected 5.00 to 5.25",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 35.00, expected 35.00 to 35.25",
+     "ok": true
+    },
+    {
+     "text": "step 3 complete_at_s = 65.00, expected 65.00 to 65.25",
+     "ok": true
+    },
+    {
+     "text": "step 4 complete_at_s = 95.00, expected 95.00 to 95.25",
+     "ok": true
+    },
+    {
+     "text": "step 5 complete_at_s = 125.00, expected 125.00 to 125.25",
+     "ok": true
+    },
+    {
+     "text": "step 4 error_at_complete_deg = 25.00, expected 24.50 to 25.50",
+     "ok": true
+    },
+    {
+     "text": "session_complete = true, expected true",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 3 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 4 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 5 recorded no drift, so it must never show Moved",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -867,17 +1424,18 @@
    "timer_at": [],
    "title": "Step 4 rolled 25 degrees short (the published mean signed error), still, 60 s; then corrected.",
    "side": "right",
+   "kind": "path",
    "expected_session_complete": true
   },
   {
    "leaf_id": "otohome-c3-head-aware",
    "scenario": "C3",
    "mode": "head-aware",
-   "ran_at": "17:42:40.943",
+   "ran_at": "21:47:37.091",
    "verdict": "PASSED",
-   "wall_s": 32.358,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 32.358s][otohome-c3-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=182.37",
+   "wall_s": 32.393,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 32.393s][otohome-c3-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=182.37 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 182.37,
    "session_s": 182.37,
@@ -887,6 +1445,120 @@
    "capped_s": 0,
    "checks_run": 28,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 7.17",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 80.07",
+     "ok": true
+    },
+    {
+     "text": "step 3 completes = 113.80",
+     "ok": true
+    },
+    {
+     "text": "step 4 completes = 147.27",
+     "ok": true
+    },
+    {
+     "text": "step 5 completes = 180.77",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 7.17, expected 6.75 to 7.75",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 80.07, expected 79.83 to 80.83",
+     "ok": true
+    },
+    {
+     "text": "step 3 complete_at_s = 113.80, expected 113.40 to 114.40",
+     "ok": true
+    },
+    {
+     "text": "step 4 complete_at_s = 147.27, expected 146.87 to 147.87",
+     "ok": true
+    },
+    {
+     "text": "step 5 complete_at_s = 180.77, expected 180.37 to 181.37",
+     "ok": true
+    },
+    {
+     "text": "step 2 timer first ran at 50.10, must be never or at or after 49.83",
+     "ok": true
+    },
+    {
+     "text": "step 1 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 2 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 3 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 4 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 5 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "session_complete = true, expected true",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 3 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 4 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 5 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 1 showed Hold still before it began Counting (at 1.60 s, counting from 2.33 s)",
+     "ok": true
+    },
+    {
+     "text": "step 2 showed Hold still before it began Counting (at 9.63 s, counting from 50.10 s)",
+     "ok": true
+    },
+    {
+     "text": "step 3 showed Hold still before it began Counting (at 83.10 s, counting from 83.83 s)",
+     "ok": true
+    },
+    {
+     "text": "step 4 showed Hold still before it began Counting (at 116.67 s, counting from 117.33 s)",
+     "ok": true
+    },
+    {
+     "text": "step 5 showed Hold still before it began Counting (at 149.63 s, counting from 150.80 s)",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -1003,26 +1675,101 @@
    "timer_at": [],
    "title": "Step 2 inside the cone (6 degrees off) but circling at 20 degrees per second for 40 s; then still.",
    "side": "right",
+   "kind": "path",
    "expected_session_complete": true
   },
   {
    "leaf_id": "otohome-c3-timer-only",
    "scenario": "C3",
    "mode": "timer-only",
-   "ran_at": "17:43:30.696",
+   "ran_at": "21:48:18.345",
    "verdict": "PASSED",
-   "wall_s": 23.111,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.111s][otohome-c3-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=182.37",
+   "wall_s": 23.067,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.067s][otohome-c3-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=182.37 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 182.37,
-   "session_s": 127.33,
+   "session_s": 127,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
    "checks_run": 18,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 5.00",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 35.00",
+     "ok": true
+    },
+    {
+     "text": "step 3 completes = 65.00",
+     "ok": true
+    },
+    {
+     "text": "step 4 completes = 95.00",
+     "ok": true
+    },
+    {
+     "text": "step 5 completes = 125.00",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 5.00, expected 5.00 to 5.25",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 35.00, expected 35.00 to 35.25",
+     "ok": true
+    },
+    {
+     "text": "step 3 complete_at_s = 65.00, expected 65.00 to 65.25",
+     "ok": true
+    },
+    {
+     "text": "step 4 complete_at_s = 95.00, expected 95.00 to 95.25",
+     "ok": true
+    },
+    {
+     "text": "step 5 complete_at_s = 125.00, expected 125.00 to 125.25",
+     "ok": true
+    },
+    {
+     "text": "step 2 moving_at_complete = true, expected true",
+     "ok": true
+    },
+    {
+     "text": "session_complete = true, expected true",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 3 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 4 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 5 recorded no drift, so it must never show Moved",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -1134,17 +1881,18 @@
    "timer_at": [],
    "title": "Step 2 inside the cone (6 degrees off) but circling at 20 degrees per second for 40 s; then still.",
    "side": "right",
+   "kind": "path",
    "expected_session_complete": true
   },
   {
    "leaf_id": "otohome-c4-head-aware",
    "scenario": "C4",
    "mode": "head-aware",
-   "ran_at": "17:44:12.117",
+   "ran_at": "21:48:50.513",
    "verdict": "PASSED",
-   "wall_s": 11.31,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.310s][otohome-c4-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=54.35",
+   "wall_s": 11.325,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.325s][otohome-c4-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=54.35 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 54.35,
    "session_s": 54.33,
@@ -1154,6 +1902,44 @@
    "capped_s": 0,
    "checks_run": 9,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 7.17",
+     "ok": true
+    },
+    {
+     "text": "step 2 must not complete, completed_s = none",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 7.17, expected 6.75 to 7.75",
+     "ok": true
+    },
+    {
+     "text": "step 2 timer first ran at none, must be never or at or after 54.35",
+     "ok": true
+    },
+    {
+     "text": "session_complete = false, expected false",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.20 s)",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -1198,17 +1984,18 @@
    "timer_at": [],
    "title": "Step 2 held still 35 degrees off for 45 s.",
    "side": "right",
+   "kind": "path",
    "expected_session_complete": false
   },
   {
    "leaf_id": "otohome-c4-timer-only",
    "scenario": "C4",
    "mode": "timer-only",
-   "ran_at": "17:44:42.635",
+   "ran_at": "21:49:10.285",
    "verdict": "PASSED",
-   "wall_s": 11.407,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.407s][otohome-c4-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=54.35",
+   "wall_s": 11.286,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.286s][otohome-c4-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=54.35 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 54.35,
    "session_s": 54.33,
@@ -1218,6 +2005,52 @@
    "capped_s": 0,
    "checks_run": 11,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 5.00",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 35.00",
+     "ok": true
+    },
+    {
+     "text": "step 3 must not complete, completed_s = none",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 5.00, expected 5.00 to 5.25",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 35.00, expected 35.00 to 35.25",
+     "ok": true
+    },
+    {
+     "text": "step 2 error_at_complete_deg = 35.00, expected 34.50 to 35.50",
+     "ok": true
+    },
+    {
+     "text": "session_complete = false, expected false",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 3 recorded no drift, so it must never show Moved",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -1286,17 +2119,18 @@
    "timer_at": [],
    "title": "Step 2 held still 35 degrees off for 45 s.",
    "side": "right",
+   "kind": "path",
    "expected_session_complete": false
   },
   {
    "leaf_id": "otohome-c5-head-aware",
    "scenario": "C5",
    "mode": "head-aware",
-   "ran_at": "17:45:11.672",
+   "ran_at": "21:49:30.965",
    "verdict": "PASSED",
-   "wall_s": 27.279,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 27.279s][otohome-c5-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=151.40",
+   "wall_s": 27.234,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 27.234s][otohome-c5-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=151.40 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 151.4,
    "session_s": 151.4,
@@ -1306,6 +2140,120 @@
    "capped_s": 0,
    "checks_run": 28,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 7.17",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 40.33",
+     "ok": true
+    },
+    {
+     "text": "step 3 completes = 80.17",
+     "ok": true
+    },
+    {
+     "text": "step 4 completes = 116.30",
+     "ok": true
+    },
+    {
+     "text": "step 5 completes = 149.80",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 7.17, expected 6.75 to 7.75",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 40.33, expected 39.93 to 40.93",
+     "ok": true
+    },
+    {
+     "text": "step 3 complete_at_s = 80.17, expected 79.43 to 80.93",
+     "ok": true
+    },
+    {
+     "text": "step 4 complete_at_s = 116.30, expected 115.90 to 116.90",
+     "ok": true
+    },
+    {
+     "text": "step 5 complete_at_s = 149.80, expected 149.40 to 150.40",
+     "ok": true
+    },
+    {
+     "text": "step 1 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 2 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 3 drifts = 1.00, expected 1.00 to 1.00",
+     "ok": true
+    },
+    {
+     "text": "step 4 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 5 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 3 largest_drift_deg = 30.00, expected 29.50 to 30.50",
+     "ok": true
+    },
+    {
+     "text": "step 3 timer at 61.43 s = 14.67, expected 14.00 to 15.50",
+     "ok": true
+    },
+    {
+     "text": "session_complete = true, expected true",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 4 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 5 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.23 s)",
+     "ok": true
+    },
+    {
+     "text": "step 2 showed Hold still before it began Counting (at 9.70 s, counting from 10.37 s)",
+     "ok": true
+    },
+    {
+     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.90 s)",
+     "ok": true
+    },
+    {
+     "text": "step 4 showed Hold still before it began Counting (at 85.60 s, counting from 86.33 s)",
+     "ok": true
+    },
+    {
+     "text": "step 5 showed Hold still before it began Counting (at 118.70 s, counting from 119.90 s)",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -1435,26 +2383,97 @@
    ],
    "title": "Step 3 on target 15 s, 30 degrees off for 5 s, back on target.",
    "side": "right",
+   "kind": "path",
    "expected_session_complete": true
   },
   {
    "leaf_id": "otohome-c5-timer-only",
    "scenario": "C5",
    "mode": "timer-only",
-   "ran_at": "17:45:56.267",
+   "ran_at": "21:50:06.407",
    "verdict": "PASSED",
-   "wall_s": 23.097,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.097s][otohome-c5-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=151.40",
+   "wall_s": 23.149,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.149s][otohome-c5-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=151.40 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 151.4,
-   "session_s": 127,
+   "session_s": 126.9,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
    "checks_run": 17,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 5.00",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 35.00",
+     "ok": true
+    },
+    {
+     "text": "step 3 completes = 65.00",
+     "ok": true
+    },
+    {
+     "text": "step 4 completes = 95.00",
+     "ok": true
+    },
+    {
+     "text": "step 5 completes = 125.00",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 5.00, expected 5.00 to 5.25",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 35.00, expected 35.00 to 35.25",
+     "ok": true
+    },
+    {
+     "text": "step 3 complete_at_s = 65.00, expected 65.00 to 65.25",
+     "ok": true
+    },
+    {
+     "text": "step 4 complete_at_s = 95.00, expected 95.00 to 95.25",
+     "ok": true
+    },
+    {
+     "text": "step 5 complete_at_s = 125.00, expected 125.00 to 125.25",
+     "ok": true
+    },
+    {
+     "text": "session_complete = true, expected true",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 3 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 4 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 5 recorded no drift, so it must never show Moved",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -1565,17 +2584,18 @@
    "timer_at": [],
    "title": "Step 3 on target 15 s, 30 degrees off for 5 s, back on target.",
    "side": "right",
+   "kind": "path",
    "expected_session_complete": true
   },
   {
    "leaf_id": "otohome-c6a-head-aware",
    "scenario": "C6a",
    "mode": "head-aware",
-   "ran_at": "17:46:39.033",
+   "ran_at": "21:50:37.778",
    "verdict": "PASSED",
-   "wall_s": 20.915,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.915s][otohome-c6a-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.58",
+   "wall_s": 20.841,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.841s][otohome-c6a-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.58 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 111.58,
    "session_s": 111.57,
@@ -1585,6 +2605,84 @@
    "capped_s": 0,
    "checks_run": 19,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 7.17",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 40.33",
+     "ok": true
+    },
+    {
+     "text": "step 3 completes = 73.83",
+     "ok": true
+    },
+    {
+     "text": "step 4 completes = 107.00",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 7.17, expected 6.75 to 7.75",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 40.33, expected 39.93 to 40.93",
+     "ok": true
+    },
+    {
+     "text": "step 3 complete_at_s = 73.83, expected 73.43 to 74.43",
+     "ok": true
+    },
+    {
+     "text": "step 4 complete_at_s = 107.00, expected 106.58 to 107.58",
+     "ok": true
+    },
+    {
+     "text": "session_complete = false, expected false",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 3 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 4 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 5 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.27 s)",
+     "ok": true
+    },
+    {
+     "text": "step 2 showed Hold still before it began Counting (at 9.63 s, counting from 10.43 s)",
+     "ok": true
+    },
+    {
+     "text": "step 3 showed Hold still before it began Counting (at 43.20 s, counting from 43.87 s)",
+     "ok": true
+    },
+    {
+     "text": "step 4 showed Hold still before it began Counting (at 76.63 s, counting from 77.13 s)",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -1689,17 +2787,18 @@
    "timer_at": [],
    "title": "Step 4 held still 19 degrees off for 35 s (tolerance 20).",
    "side": "right",
+   "kind": "path",
    "expected_session_complete": false
   },
   {
    "leaf_id": "otohome-c6a-timer-only",
    "scenario": "C6a",
    "mode": "timer-only",
-   "ran_at": "17:47:19.716",
+   "ran_at": "21:51:06.956",
    "verdict": "PASSED",
-   "wall_s": 20.85,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.850s][otohome-c6a-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.58",
+   "wall_s": 20.83,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.830s][otohome-c6a-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.58 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 111.58,
    "session_s": 111.57,
@@ -1709,6 +2808,72 @@
    "capped_s": 0,
    "checks_run": 16,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 5.00",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 35.00",
+     "ok": true
+    },
+    {
+     "text": "step 3 completes = 65.00",
+     "ok": true
+    },
+    {
+     "text": "step 4 completes = 95.00",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 5.00, expected 5.00 to 5.25",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 35.00, expected 35.00 to 35.25",
+     "ok": true
+    },
+    {
+     "text": "step 3 complete_at_s = 65.00, expected 65.00 to 65.25",
+     "ok": true
+    },
+    {
+     "text": "step 4 complete_at_s = 95.00, expected 95.00 to 95.25",
+     "ok": true
+    },
+    {
+     "text": "step 4 error_at_complete_deg = 19.00, expected 18.50 to 19.50",
+     "ok": true
+    },
+    {
+     "text": "session_complete = false, expected false",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 3 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 4 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 5 recorded no drift, so it must never show Moved",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -1817,17 +2982,18 @@
    "timer_at": [],
    "title": "Step 4 held still 19 degrees off for 35 s (tolerance 20).",
    "side": "right",
+   "kind": "path",
    "expected_session_complete": false
   },
   {
    "leaf_id": "otohome-c6b-head-aware",
    "scenario": "C6b",
    "mode": "head-aware",
-   "ran_at": "17:47:59.075",
+   "ran_at": "21:51:36.307",
    "verdict": "PASSED",
-   "wall_s": 21.064,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 21.064s][otohome-c6b-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.55",
+   "wall_s": 20.921,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.921s][otohome-c6b-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.55 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 111.55,
    "session_s": 111.53,
@@ -1837,6 +3003,76 @@
    "capped_s": 0,
    "checks_run": 17,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 7.17",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 40.33",
+     "ok": true
+    },
+    {
+     "text": "step 3 completes = 73.83",
+     "ok": true
+    },
+    {
+     "text": "step 4 must not complete, completed_s = none",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 7.17, expected 6.75 to 7.75",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 40.33, expected 39.93 to 40.93",
+     "ok": true
+    },
+    {
+     "text": "step 3 complete_at_s = 73.83, expected 73.43 to 74.43",
+     "ok": true
+    },
+    {
+     "text": "step 4 timer first ran at none, must be never or at or after 111.55",
+     "ok": true
+    },
+    {
+     "text": "session_complete = false, expected false",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 3 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 4 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 1 showed Hold still before it began Counting (at 1.63 s, counting from 2.30 s)",
+     "ok": true
+    },
+    {
+     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 10.37 s)",
+     "ok": true
+    },
+    {
+     "text": "step 3 showed Hold still before it began Counting (at 43.13 s, counting from 43.90 s)",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -1923,17 +3159,18 @@
    "timer_at": [],
    "title": "Step 4 held still 21 degrees off for 35 s (tolerance 20).",
    "side": "right",
+   "kind": "path",
    "expected_session_complete": false
   },
   {
    "leaf_id": "otohome-c6b-timer-only",
    "scenario": "C6b",
    "mode": "timer-only",
-   "ran_at": "17:48:39.525",
+   "ran_at": "21:52:05.503",
    "verdict": "PASSED",
-   "wall_s": 20.866,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.866s][otohome-c6b-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.55",
+   "wall_s": 20.83,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.830s][otohome-c6b-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.55 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 111.55,
    "session_s": 111.53,
@@ -1943,6 +3180,72 @@
    "capped_s": 0,
    "checks_run": 16,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 5.00",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 35.00",
+     "ok": true
+    },
+    {
+     "text": "step 3 completes = 65.00",
+     "ok": true
+    },
+    {
+     "text": "step 4 completes = 95.00",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 5.00, expected 5.00 to 5.25",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 35.00, expected 35.00 to 35.25",
+     "ok": true
+    },
+    {
+     "text": "step 3 complete_at_s = 65.00, expected 65.00 to 65.25",
+     "ok": true
+    },
+    {
+     "text": "step 4 complete_at_s = 95.00, expected 95.00 to 95.25",
+     "ok": true
+    },
+    {
+     "text": "step 4 error_at_complete_deg = 21.00, expected 20.50 to 21.50",
+     "ok": true
+    },
+    {
+     "text": "session_complete = false, expected false",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 3 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 4 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 5 recorded no drift, so it must never show Moved",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -2051,17 +3354,18 @@
    "timer_at": [],
    "title": "Step 4 held still 21 degrees off for 35 s (tolerance 20).",
    "side": "right",
+   "kind": "path",
    "expected_session_complete": false
   },
   {
    "leaf_id": "otohome-c6c-head-aware",
    "scenario": "C6c",
    "mode": "head-aware",
-   "ran_at": "17:49:20.426",
+   "ran_at": "21:52:35.043",
    "verdict": "PASSED",
-   "wall_s": 21,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 21.000s][otohome-c6c-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.68",
+   "wall_s": 20.895,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.895s][otohome-c6c-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.68 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 111.68,
    "session_s": 111.67,
@@ -2071,6 +3375,88 @@
    "capped_s": 0,
    "checks_run": 20,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 7.17",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 40.33",
+     "ok": true
+    },
+    {
+     "text": "step 3 completes = 73.83",
+     "ok": true
+    },
+    {
+     "text": "step 4 completes = 107.00",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 7.17, expected 6.75 to 7.75",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 40.33, expected 39.93 to 40.93",
+     "ok": true
+    },
+    {
+     "text": "step 3 complete_at_s = 73.83, expected 73.43 to 74.43",
+     "ok": true
+    },
+    {
+     "text": "step 4 complete_at_s = 107.00, expected 106.58 to 107.58",
+     "ok": true
+    },
+    {
+     "text": "step 4 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "session_complete = false, expected false",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 3 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 4 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 5 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.23 s)",
+     "ok": true
+    },
+    {
+     "text": "step 2 showed Hold still before it began Counting (at 9.67 s, counting from 10.40 s)",
+     "ok": true
+    },
+    {
+     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.87 s)",
+     "ok": true
+    },
+    {
+     "text": "step 4 showed Hold still before it began Counting (at 76.67 s, counting from 77.17 s)",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -2176,17 +3562,18 @@
    "timer_at": [],
    "title": "Step 4 on target at 19 degrees off, eases out to 22 for 10 s (inside the 3 degree margin), back to 19.",
    "side": "right",
+   "kind": "path",
    "expected_session_complete": false
   },
   {
    "leaf_id": "otohome-c6c-timer-only",
    "scenario": "C6c",
    "mode": "timer-only",
-   "ran_at": "17:50:01.119",
+   "ran_at": "21:53:04.295",
    "verdict": "PASSED",
-   "wall_s": 20.926,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.926s][otohome-c6c-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.68",
+   "wall_s": 20.932,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.932s][otohome-c6c-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.68 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 111.68,
    "session_s": 111.67,
@@ -2196,6 +3583,68 @@
    "capped_s": 0,
    "checks_run": 15,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 5.00",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 35.00",
+     "ok": true
+    },
+    {
+     "text": "step 3 completes = 65.00",
+     "ok": true
+    },
+    {
+     "text": "step 4 completes = 95.00",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 5.00, expected 5.00 to 5.25",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 35.00, expected 35.00 to 35.25",
+     "ok": true
+    },
+    {
+     "text": "step 3 complete_at_s = 65.00, expected 65.00 to 65.25",
+     "ok": true
+    },
+    {
+     "text": "step 4 complete_at_s = 95.00, expected 95.00 to 95.25",
+     "ok": true
+    },
+    {
+     "text": "session_complete = false, expected false",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 3 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 4 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 5 recorded no drift, so it must never show Moved",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -2300,17 +3749,18 @@
    "timer_at": [],
    "title": "Step 4 on target at 19 degrees off, eases out to 22 for 10 s (inside the 3 degree margin), back to 19.",
    "side": "right",
+   "kind": "path",
    "expected_session_complete": false
   },
   {
    "leaf_id": "otohome-c7-head-aware",
    "scenario": "C7",
    "mode": "head-aware",
-   "ran_at": "17:50:40.379",
+   "ran_at": "21:53:33.567",
    "verdict": "PASSED",
-   "wall_s": 25.842,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.842s][otohome-c7-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=head-aware speed=6.00 freeze=142.40",
+   "wall_s": 25.781,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.781s][otohome-c7-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=head-aware speed=6.00 freeze=142.40 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
    "session_s": 142.4,
@@ -2320,6 +3770,116 @@
    "capped_s": 0,
    "checks_run": 27,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 7.17",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 40.33",
+     "ok": true
+    },
+    {
+     "text": "step 3 completes = 73.83",
+     "ok": true
+    },
+    {
+     "text": "step 4 completes = 107.30",
+     "ok": true
+    },
+    {
+     "text": "step 5 completes = 140.80",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 7.17, expected 6.75 to 7.75",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 40.33, expected 39.93 to 40.93",
+     "ok": true
+    },
+    {
+     "text": "step 3 complete_at_s = 73.83, expected 73.43 to 74.43",
+     "ok": true
+    },
+    {
+     "text": "step 4 complete_at_s = 107.30, expected 106.90 to 107.90",
+     "ok": true
+    },
+    {
+     "text": "step 5 complete_at_s = 140.80, expected 140.40 to 141.40",
+     "ok": true
+    },
+    {
+     "text": "step 1 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 2 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 3 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 4 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "step 5 drifts = 0.00, expected 0.00 to 0.00",
+     "ok": true
+    },
+    {
+     "text": "session_complete = true, expected true",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 3 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 4 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 5 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.23 s)",
+     "ok": true
+    },
+    {
+     "text": "step 2 showed Hold still before it began Counting (at 9.70 s, counting from 10.50 s)",
+     "ok": true
+    },
+    {
+     "text": "step 3 showed Hold still before it began Counting (at 43.10 s, counting from 43.90 s)",
+     "ok": true
+    },
+    {
+     "text": "step 4 showed Hold still before it began Counting (at 76.67 s, counting from 77.37 s)",
+     "ok": true
+    },
+    {
+     "text": "step 5 showed Hold still before it began Counting (at 109.67 s, counting from 110.87 s)",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -2435,26 +3995,97 @@
    "timer_at": [],
    "title": "Left ear: the correct path with the side set to left.",
    "side": "left",
+   "kind": "path",
    "expected_session_complete": true
   },
   {
    "leaf_id": "otohome-c7-timer-only",
    "scenario": "C7",
    "mode": "timer-only",
-   "ran_at": "17:51:23.722",
+   "ran_at": "21:54:07.813",
    "verdict": "PASSED",
-   "wall_s": 23.146,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.146s][otohome-c7-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=timer-only speed=6.00 freeze=142.40",
+   "wall_s": 23.107,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.107s][otohome-c7-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=timer-only speed=6.00 freeze=142.40 calibration=replay-identity guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
-   "session_s": 127.23,
+   "session_s": 126.93,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
    "checks_run": 17,
    "problems": [],
+   "checks": [
+    {
+     "text": "step 1 completes = 5.00",
+     "ok": true
+    },
+    {
+     "text": "step 2 completes = 35.00",
+     "ok": true
+    },
+    {
+     "text": "step 3 completes = 65.00",
+     "ok": true
+    },
+    {
+     "text": "step 4 completes = 95.00",
+     "ok": true
+    },
+    {
+     "text": "step 5 completes = 125.00",
+     "ok": true
+    },
+    {
+     "text": "step 1 complete_at_s = 5.00, expected 5.00 to 5.25",
+     "ok": true
+    },
+    {
+     "text": "step 2 complete_at_s = 35.00, expected 35.00 to 35.25",
+     "ok": true
+    },
+    {
+     "text": "step 3 complete_at_s = 65.00, expected 65.00 to 65.25",
+     "ok": true
+    },
+    {
+     "text": "step 4 complete_at_s = 95.00, expected 95.00 to 95.25",
+     "ok": true
+    },
+    {
+     "text": "step 5 complete_at_s = 125.00, expected 125.00 to 125.25",
+     "ok": true
+    },
+    {
+     "text": "session_complete = true, expected true",
+     "ok": true
+    },
+    {
+     "text": "the trail was never on screen while the count ran",
+     "ok": true
+    },
+    {
+     "text": "step 1 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 2 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 3 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 4 recorded no drift, so it must never show Moved",
+     "ok": true
+    },
+    {
+     "text": "step 5 recorded no drift, so it must never show Moved",
+     "ok": true
+    }
+   ],
    "steps": [
     {
      "step": 1,
@@ -2565,7 +4196,332 @@
    "timer_at": [],
    "title": "Left ear: the correct path with the side set to left.",
    "side": "left",
+   "kind": "path",
    "expected_session_complete": true
+  },
+  {
+   "leaf_id": "otohome-c8-ui",
+   "scenario": "C8",
+   "mode": "both-modes",
+   "ran_at": "22:02:29.536",
+   "verdict": "PASSED",
+   "wall_s": 2.185,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  2.185s][otohome-c8-ui] PASSED",
+   "session_start_line": null,
+   "replay_speed": null,
+   "path_end_s": null,
+   "session_s": null,
+   "frozen": null,
+   "session_complete": null,
+   "capped_frames": null,
+   "capped_s": null,
+   "checks_run": 9,
+   "problems": [],
+   "checks": [
+    {
+     "text": "the card up before anything is pressed = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "the two equal-weight answers are up: [\"None of these\",\"Yes, one of these\"]",
+     "ok": true
+    },
+    {
+     "text": "no ring before the safety screens are answered",
+     "ok": true
+    },
+    {
+     "text": "the card after Yes = \"stop-emergency\", expected \"stop-emergency\"",
+     "ok": true
+    },
+    {
+     "text": "the stage after Yes = \"stopped-safety\", expected \"stopped-safety\"",
+     "ok": true
+    },
+    {
+     "text": "the session is not running",
+     "ok": true
+    },
+    {
+     "text": "no ring appears",
+     "ok": true
+    },
+    {
+     "text": "step 1 never began",
+     "ok": true
+    },
+    {
+     "text": "the stop card carries one button, Close",
+     "ok": true
+    }
+   ],
+   "steps": [],
+   "timer_at": [],
+   "title": "Safety check: yes to any emergency question.",
+   "side": "right",
+   "kind": "ui",
+   "expected": "The session stops before step 1, the urgent-care message shows, no target appears.",
+   "expected_session_complete": null
+  },
+  {
+   "leaf_id": "otohome-c9-head-aware",
+   "scenario": "C9",
+   "mode": "head-aware",
+   "ran_at": "22:02:40.093",
+   "verdict": "PASSED",
+   "wall_s": 38.728,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 38.728s][otohome-c9-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=3.00 freeze=50.00 calibration=replay-identity guide=step3@30deg",
+   "replay_speed": null,
+   "path_end_s": null,
+   "session_s": null,
+   "frozen": null,
+   "session_complete": null,
+   "capped_frames": null,
+   "capped_s": null,
+   "checks_run": 16,
+   "problems": [],
+   "checks": [
+    {
+     "text": "session 1: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "session 1: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "session 1: the lying-flat question is asked before the day's first session",
+     "ok": true
+    },
+    {
+     "text": "the stage once session 1 is over = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "session 1 was recorded",
+     "ok": true
+    },
+    {
+     "text": "the recorded drift position = 3, expected 3",
+     "ok": true
+    },
+    {
+     "text": "the recorded drift = 30.0 deg, expected 30 within 1",
+     "ok": true
+    },
+    {
+     "text": "the record card carries \"Skip ahead to 2:00 p.m.\": [\"Done for now\",\"Skip ahead to 2:00 p.m.\"]",
+     "ok": true
+    },
+    {
+     "text": "session 2 opens on the safety check = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "session 2: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "session 2: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "session 2: the lying-flat question is not asked again today",
+     "ok": true
+    },
+    {
+     "text": "session 2 carries the guide {\"step\":3,\"drift_deg\":30}, expected step 3 at 30 deg",
+     "ok": true
+    },
+    {
+     "text": "step 3 showed \"Last time you drifted here.\"",
+     "ok": true
+    },
+    {
+     "text": "the trail of grains was on screen with the guide line",
+     "ok": true
+    },
+    {
+     "text": "the guide ended once the face was on the ring: the line now reads \"24 seconds left.\"",
+     "ok": true
+    }
+   ],
+   "steps": [],
+   "timer_at": [],
+   "title": "Next session after C5: the step that drifted most carries the extra guide.",
+   "side": "right",
+   "kind": "next_session",
+   "expected": "{\"guide\":{\"step\":3,\"drift_deg\":30}}",
+   "expected_session_complete": null
+  },
+  {
+   "leaf_id": "otohome-c9-timer-only",
+   "scenario": "C9",
+   "mode": "timer-only",
+   "ran_at": "22:03:28.072",
+   "verdict": "PASSED",
+   "wall_s": 36.212,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 36.212s][otohome-c9-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=3.00 freeze=50.00 calibration=replay-identity guide=none",
+   "replay_speed": null,
+   "path_end_s": null,
+   "session_s": null,
+   "frozen": null,
+   "session_complete": null,
+   "capped_frames": null,
+   "capped_s": null,
+   "checks_run": 14,
+   "problems": [],
+   "checks": [
+    {
+     "text": "session 1: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "session 1: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "session 1: the lying-flat question is asked before the day's first session",
+     "ok": true
+    },
+    {
+     "text": "the stage once session 1 is over = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "session 1 was recorded",
+     "ok": true
+    },
+    {
+     "text": "the recorded drift position = 0, expected 0",
+     "ok": true
+    },
+    {
+     "text": "the recorded drift = 0.0 deg, expected 0 within 1",
+     "ok": true
+    },
+    {
+     "text": "the record card carries \"Skip ahead to 2:00 p.m.\": [\"Done for now\",\"Skip ahead to 2:00 p.m.\"]",
+     "ok": true
+    },
+    {
+     "text": "session 2 opens on the safety check = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "session 2: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "session 2: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "session 2: the lying-flat question is not asked again today",
+     "ok": true
+    },
+    {
+     "text": "session 2 carries no guide, because nothing was measured: got null",
+     "ok": true
+    },
+    {
+     "text": "the guide line never showed, because nothing was measured",
+     "ok": true
+    }
+   ],
+   "steps": [],
+   "timer_at": [],
+   "title": "Next session after C5: the step that drifted most carries the extra guide.",
+   "side": "right",
+   "kind": "next_session",
+   "expected": "{\"guide\":null}",
+   "expected_session_complete": null
+  },
+  {
+   "leaf_id": "otohome-stop-control",
+   "scenario": "Stop",
+   "mode": "both-modes",
+   "ran_at": "22:01:49.714",
+   "verdict": "PASSED",
+   "wall_s": 5.279,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  5.279s][otohome-stop-control] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=4.00 freeze=142.40 calibration=replay-identity guide=none",
+   "replay_speed": null,
+   "path_end_s": null,
+   "session_s": null,
+   "frozen": null,
+   "session_complete": null,
+   "capped_frames": null,
+   "capped_s": null,
+   "checks_run": 14,
+   "problems": [],
+   "checks": [
+    {
+     "text": "the session: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "the session: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "the session: the lying-flat question is asked before the day's first session",
+     "ok": true
+    },
+    {
+     "text": "the Stop control is up beside the ring = \"stop-control\", expected \"stop-control\"",
+     "ok": true
+    },
+    {
+     "text": "it carries one button, Stop: [\"Stop\"]",
+     "ok": true
+    },
+    {
+     "text": "the session is running before Stop is pressed",
+     "ok": true
+    },
+    {
+     "text": "the session stopped",
+     "ok": true
+    },
+    {
+     "text": "the ring is gone",
+     "ok": true
+    },
+    {
+     "text": "the one line is cleared = \"\", expected \"\"",
+     "ok": true
+    },
+    {
+     "text": "the stage after Stop = \"stopped\", expected \"stopped\"",
+     "ok": true
+    },
+    {
+     "text": "the card after Stop = \"stopped\", expected \"stopped\"",
+     "ok": true
+    },
+    {
+     "text": "it carries one button back to the start: [\"Back to the start\"]",
+     "ok": true
+    },
+    {
+     "text": "nothing was recorded: a session that was stopped is not a session that was held",
+     "ok": true
+    },
+    {
+     "text": "the start is the safety check = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    }
+   ],
+   "steps": [],
+   "timer_at": [],
+   "title": "Stop beside the ring ends the session and records nothing",
+   "side": "right",
+   "kind": "beyond the control set",
+   "expected": "design-brief.md, \"Hands and input\": a large Stop near each ring",
+   "expected_session_complete": null
   }
  ]
 }

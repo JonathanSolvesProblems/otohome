@@ -3,10 +3,9 @@
 // The expected numbers are copied straight out of that file, which is the
 // authority and is not changed by the Lens.
 //
-// Every path scenario of the control set, in both modes, and the hand-written
-// scenarios that hold a frame for a screenshot. C8 (the safety check), C9 (the
-// next session) and C10 (my recorded session) are not path scenarios and are not
-// here.
+// Every path scenario of the control set, in both modes; C8 (the safety stop)
+// and C9 (the next session's extra guide); and the hand-written scenarios that
+// hold a frame for a screenshot. C10 (my recorded session) is not here.
 
 import { scenariosIndex } from "Leaf.lspkg/Scenarios/decorator/ScenarioIndexDecorator";
 import { ScenarioMetadata } from "Leaf.lspkg/Scenarios/scenario/ScenarioMetadata";
@@ -30,7 +29,18 @@ import { OtohomeC6cHeadAwareScenario } from "./Scenarios/OtohomeC6cHeadAwareScen
 import { OtohomeC6cTimerOnlyScenario } from "./Scenarios/OtohomeC6cTimerOnlyScenario";
 import { OtohomeC7HeadAwareScenario } from "./Scenarios/OtohomeC7HeadAwareScenario";
 import { OtohomeC7TimerOnlyScenario } from "./Scenarios/OtohomeC7TimerOnlyScenario";
+import { OtohomeC8SafetyScenario } from "./Scenarios/OtohomeC8SafetyScenario";
+import { OtohomeC9HeadAwareScenario } from "./Scenarios/OtohomeC9HeadAwareScenario";
+import { OtohomeC9TimerOnlyScenario } from "./Scenarios/OtohomeC9TimerOnlyScenario";
+import { StopControlScenario } from "./StopControlScenario";
 import { CaptureHold } from "./CaptureHold";
+import { CaptureCeiling } from "./CaptureCeiling";
+import { CaptureFloor } from "./CaptureFloor";
+import { CaptureReplayStep4 } from "./CaptureReplayStep4";
+import { CaptureSafetyScreen } from "./CaptureSafetyScreen";
+import { CaptureRecord } from "./CaptureRecord";
+import { CaptureStopControl } from "./CaptureStopControl";
+import { CaptureNextSessionGuide } from "./CaptureNextSessionGuide";
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -117,8 +127,52 @@ export class LeafIndex extends BaseScriptComponent {
       typename: OtohomeC7TimerOnlyScenario.getTypeName(),
     },
     {
+      id: "otohome-c8-ui",
+      typename: OtohomeC8SafetyScenario.getTypeName(),
+    },
+    {
+      id: "otohome-c9-head-aware",
+      typename: OtohomeC9HeadAwareScenario.getTypeName(),
+    },
+    {
+      id: "otohome-c9-timer-only",
+      typename: OtohomeC9TimerOnlyScenario.getTypeName(),
+    },
+    {
+      id: "otohome-stop-control",
+      typename: StopControlScenario.getTypeName(),
+    },
+    {
       id: "otohome-capture-hold",
       typename: CaptureHold.getTypeName(),
+    },
+    {
+      id: "otohome-capture-ceiling",
+      typename: CaptureCeiling.getTypeName(),
+    },
+    {
+      id: "otohome-capture-floor",
+      typename: CaptureFloor.getTypeName(),
+    },
+    {
+      id: "otohome-capture-replay-step-4",
+      typename: CaptureReplayStep4.getTypeName(),
+    },
+    {
+      id: "otohome-capture-safety-screen",
+      typename: CaptureSafetyScreen.getTypeName(),
+    },
+    {
+      id: "otohome-capture-record",
+      typename: CaptureRecord.getTypeName(),
+    },
+    {
+      id: "otohome-capture-stop-control",
+      typename: CaptureStopControl.getTypeName(),
+    },
+    {
+      id: "otohome-capture-next-session-guide",
+      typename: CaptureNextSessionGuide.getTypeName(),
     },
   ];
 }

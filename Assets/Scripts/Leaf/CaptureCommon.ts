@@ -1,0 +1,82 @@
+// Shared by the capture scenarios beside this file. Not generated, and not
+// tests: they hold one frame still so it can be
+// photographed for the project page. Each one asserts nothing. The replay's
+// clock stops at `freezeAtS` and the frame stands still, so a screenshot does
+// not have to be timed against a running count, and each holds for longer than
+// an MCP call lasts on purpose.
+//
+// Every frame here is a real run of the Lens: the same replay the LEAF
+// scenarios use, through the same flow, with the safety screens answered by the
+// same SIK pinch. Nothing is staged by a fixture.
+
+import { sleep } from "Leaf.lspkg/Utils/common/Utils";
+import { findSession } from "./ScenarioRunner";
+
+export const HOLD_MS = 150000;
+export const SCENARIO_DAY = 1000;
+
+/** Slow enough that the frozen frame is reached without overshooting it. */
+export const CAPTURE_SPEED = 8;
+
+/**
+ * A session that drifts 30 degrees in the middle of step 4's hold, built the
+ * way the control set builds its paths: every move at 60 degrees per second,
+ * one second sitting still at the start, the drift 30 degrees from the target
+ * along the elevation (step 4 is azimuth -90, elevation -45). It is a capture
+ * path, not a control-set path: nothing is measured against it.
+ */
+export const DRIFT_AT_4: number[][] = [
+  [0.0, 0.0, 0.0],
+  [1.0, 0.0, 0.0],
+  [1.75, 45.0, 0.0],
+  [8.75, 45.0, 0.0],
+  [9.9299, 108.879, 41.644],
+  [41.9299, 108.879, 41.644],
+  [43.4298, -108.879, 41.644],
+  [75.4298, -108.879, 41.644],
+  [76.901, -90.0, -45.0],
+  [91.901, -90.0, -45.0],
+  [92.401, -90.0, -75.0],
+  [97.401, -90.0, -75.0],
+  [97.901, -90.0, -45.0],
+  [117.901, -90.0, -45.0],
+  [119.401, 0.0, 0.0],
+  [151.401, 0.0, 0.0],
+];
+
+export function say(what: string, atS: number): void {
+  const session = findSession();
+  print(
+    "[otohome-leaf] capture " +
+      what +
+      " frozen at session_s=" +
+      session.getSessionTimeS().toFixed(2) +
+      " asked " +
+      atS.toFixed(2) +
+      " step=" +
+      session.shownStep() +
+      " state=" +
+      session.getState() +
+      ' line="' +
+      session.getLine() +
+      '" trail=' +
+      (session.isTrailShown() ? "on" : "off"),
+  );
+}
+
+/** Freeze a replay at one session time and hold the frame. */
+export async function freezeAt(
+  what: string,
+  keyframes: readonly (readonly number[])[],
+  side: string,
+  atS: number,
+): Promise<void> {
+  const session = findSession();
+  await sleep(1000);
+  session.startReplaySession(keyframes, 0, side, 1, true, CAPTURE_SPEED, atS);
+  while (!session.isFrozen()) {
+    await sleep(100);
+  }
+  say(what, atS);
+  await sleep(HOLD_MS);
+}

@@ -1,0 +1,67 @@
+- !<AssetImportMetadata/72220e8e-6349-4451-b0cd-5704a5f115c4>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 0d26376e-5eae-4b03-b7a1-cc51cf96ccac
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 0d26376e-5eae-4b03-b7a1-cc51cf96ccac
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> be910591-0fb9-4541-8929-d95152c4fc60
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/be910591-0fb9-4541-8929-d95152c4fc60>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  ComponentUid: 1a1de900-9b18-49be-b59e-afd57c317163
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    autoStart: false
+    cameraObject: false
+    chimeTrack: false
+    fillMat: false
+    font: false
+    grainMat: false
+    previewBuild: false
+    tickTrack: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - cameraObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      font: !<reference.Font> 00000000-0000-0000-0000-000000000000
+      fillMat: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      grainMat: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      tickTrack: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      chimeTrack: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      previewBuild: true
+      autoStart: true
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input SceneObject cameraObject
+    - // @input Asset.Font font
+    - '// @input Asset.Material fillMat {"hint":"Solid light with no base texture: the stop frame, the list marks, the record"}'
+    - '// @input Asset.Material grainMat {"hint":"The grain texture, Stone: the mark on a list item"}'
+    - "// @input Asset.AudioTrackAsset tickTrack {\"hint\":\"One soft dry tick per grain, from the ring's place\"}"
+    - '// @input Asset.AudioTrackAsset chimeTrack {"hint":"One low chime when a hold is done"}'
+    - '// @input bool previewBuild = true {"hint":"The preview build: the record card carries Skip ahead, which stands in for the clock"}'
+    - '// @input bool autoStart = true {"hint":"Run the flow as soon as the Lens does. Off leaves the Lens to a LEAF scenario"}'

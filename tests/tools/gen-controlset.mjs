@@ -23,14 +23,39 @@ const CONTROL_SET = join(ROOT, "devpost", "control-set.json");
 const LEAF_DIR = join(ROOT, "Assets", "Scripts", "Leaf");
 const SCENARIO_DIR = join(LEAF_DIR, "Scenarios");
 
-/** The scenarios built as LEAF tests, in the order they are listed. */
+/** The path scenarios built as LEAF tests, in the order they are listed. */
 const WANTED = ["C1", "C1b", "C2", "C3", "C4", "C5", "C6a", "C6b", "C6c", "C7"];
 
 /**
- * Scenarios written by hand that LEAF must still list. The generator owns
- * LeafIndex.ts, so anything registered there has to be named here too.
+ * C8 is the safety stop and C9 the next session's extra guide. Neither is a
+ * planted path: they are about what the Lens shows and what a pinch does. C8 is
+ * one scenario, because the control set says the safety check is not part of the
+ * ablation; C9 is one per mode, because what it expects differs between them.
  */
-const HAND_WRITTEN = [{ id: "otohome-capture-hold", cls: "CaptureHold", from: "./CaptureHold" }];
+const UI_WANTED = ["C8"];
+const GUIDE_WANTED = ["C9"];
+
+/**
+ * Scenarios written by hand that LEAF must still list: the captures, which hold
+ * a frame for a screenshot, and the Stop control, which design-brief.md asks
+ * for and the control set does not cover. The generator owns LeafIndex.ts, so
+ * anything registered there has to be named here too.
+ */
+const HAND_WRITTEN = [
+  { id: "otohome-stop-control", cls: "StopControlScenario", from: "./StopControlScenario" },
+  { id: "otohome-capture-hold", cls: "CaptureHold", from: "./CaptureHold" },
+  { id: "otohome-capture-ceiling", cls: "CaptureCeiling", from: "./CaptureCeiling" },
+  { id: "otohome-capture-floor", cls: "CaptureFloor", from: "./CaptureFloor" },
+  { id: "otohome-capture-replay-step-4", cls: "CaptureReplayStep4", from: "./CaptureReplayStep4" },
+  { id: "otohome-capture-safety-screen", cls: "CaptureSafetyScreen", from: "./CaptureSafetyScreen" },
+  { id: "otohome-capture-record", cls: "CaptureRecord", from: "./CaptureRecord" },
+  { id: "otohome-capture-stop-control", cls: "CaptureStopControl", from: "./CaptureStopControl" },
+  {
+    id: "otohome-capture-next-session-guide",
+    cls: "CaptureNextSessionGuide",
+    from: "./CaptureNextSessionGuide",
+  },
+];
 
 const MODES = [
   { key: "head_aware", slug: "head-aware", camel: "HeadAware", upper: "HEAD_AWARE" },
@@ -131,7 +156,7 @@ function header(version) {
 
 // ---------------------------------------------------------------- the data file
 
-function controlSetFile(cs, scenarios) {
+function controlSetFile(cs, scenarios, uiScenarios, guideScenarios) {
   const parts = [];
   parts.push(
     header(cs.version) +
@@ -155,6 +180,40 @@ export interface TimerAt {
   tS: number;
   lo: number;
   hi: number;
+}
+
+/**
+ * C8: a scenario about what the Lens shows, with no planted path. Its two
+ * expectations are prose in the control set, so what is checked is written in
+ * Assets/Scripts/Leaf/UiRunner.ts and the prose is printed beside the result.
+ */
+export interface UiScenarioRun {
+  id: string;
+  leafId: string;
+  title: string;
+  side: string;
+  mode: string;
+  expects: string;
+}
+
+/**
+ * C9: the next session's extra guide (hold rule 8). It replays the path of the
+ * scenario it follows, so the drift it guides on is one the Lens measured, not
+ * one typed in. guideStep 0 means no guide is expected.
+ */
+export interface GuideScenarioRun {
+  id: string;
+  leafId: string;
+  title: string;
+  side: string;
+  mode: string;
+  headAware: boolean;
+  /** The scenario whose session is run first, such as "C5". */
+  after: string;
+  keyframes: number[][];
+  endS: number;
+  guideStep: number;
+  guideDeg: number;
 }
 
 /** One scenario run: a planted path, a mode, and what is expected of it. */
@@ -260,7 +319,54 @@ ${timerAtRows(e.timer_at || [])}
 `);
     }
   }
+  for (const sc of uiScenarios) {
+    parts.push(`
+export const ${constName(sc.id)}_UI: UiScenarioRun = {
+  id: ${JSON.stringify(sc.id)},
+  leafId: ${JSON.stringify(uiLeafId(sc.id))},
+  title: ${JSON.stringify(sc.title)},
+  side: ${JSON.stringify(sc.side)},
+  mode: ${JSON.stringify("both-modes")},
+  expects: ${JSON.stringify(sc.expect.head_aware)},
+};
+`);
+  }
+
+  for (const sc of guideScenarios) {
+    const after = sc.after;
+    for (const mode of MODES) {
+      const g = sc.expect[mode.key].guide;
+      parts.push(`
+export const ${constName(sc.id)}_${mode.upper}: GuideScenarioRun = {
+  id: ${JSON.stringify(sc.id)},
+  leafId: ${JSON.stringify(leafId(sc.id, mode))},
+  title: ${JSON.stringify(sc.title)},
+  side: ${JSON.stringify(sc.side)},
+  mode: ${JSON.stringify(mode.slug)},
+  headAware: ${mode.key === "head_aware"},
+  after: ${JSON.stringify(after)},
+  keyframes: ${constName(after)}_KEYFRAMES,
+  endS: ${num(scenarioById(cs, after).keyframes[scenarioById(cs, after).keyframes.length - 1][0])},
+  guideStep: ${g === null ? 0 : g.step},
+  guideDeg: ${g === null ? 0 : g.drift_deg},
+};
+`);
+    }
+  }
+
   return parts.join("\n").replace(/\n{3,}/g, "\n\n") + "\n";
+}
+
+function scenarioById(cs, id) {
+  const sc = cs.scenarios.find((s) => s.id === id);
+  if (!sc) {
+    throw new Error("no scenario " + id + " in " + CONTROL_SET);
+  }
+  return sc;
+}
+
+function uiLeafId(id) {
+  return "otohome-" + id.toLowerCase() + "-ui";
 }
 
 /** C6a becomes C6A, so the constant reads as a constant. */
@@ -270,6 +376,10 @@ function constName(id) {
 
 function className(id, mode) {
   return "Otohome" + id.charAt(0).toUpperCase() + id.slice(1) + mode.camel + "Scenario";
+}
+
+function uiClassName(id) {
+  return "Otohome" + id.charAt(0).toUpperCase() + id.slice(1) + "SafetyScenario";
 }
 
 function leafId(id, mode) {
@@ -300,7 +410,55 @@ export class ${className(sc.id, mode)} extends Scenario {
   );
 }
 
-function indexFile(cs, scenarios) {
+function uiScenarioFile(cs, sc) {
+  return (
+    header(cs.version) +
+    `
+//
+// ${sc.id}, both modes: ${sc.title}
+// Expected: ${sc.expect.head_aware}
+// What is checked is in Assets/Scripts/Leaf/UiRunner.ts.
+
+import { Scenario } from "Leaf.lspkg/Scenarios/scenario/Scenario";
+import { ${constName(sc.id)}_UI } from "../OtohomeControlSet";
+import { runSafetyStopScenario } from "../UiRunner";
+
+@component
+export class ${uiClassName(sc.id)} extends Scenario {
+  async run(): Promise<void> {
+    await runSafetyStopScenario(${constName(sc.id)}_UI);
+  }
+}
+`
+  );
+}
+
+function guideScenarioFile(cs, sc, mode) {
+  const g = sc.expect[mode.key].guide;
+  return (
+    header(cs.version) +
+    `
+//
+// ${sc.id}, ${mode.slug}: ${sc.title}
+// Session 1 replays ${sc.after}; the guide expected in session 2 is ${
+      g === null ? "none" : "step " + g.step + " at " + g.drift_deg + " degrees"
+    }.
+
+import { Scenario } from "Leaf.lspkg/Scenarios/scenario/Scenario";
+import { ${constName(sc.id)}_${mode.upper} } from "../OtohomeControlSet";
+import { runNextSessionScenario } from "../UiRunner";
+
+@component
+export class ${className(sc.id, mode)} extends Scenario {
+  async run(): Promise<void> {
+    await runNextSessionScenario(${constName(sc.id)}_${mode.upper});
+  }
+}
+`
+  );
+}
+
+function indexFile(cs, scenarios, uiScenarios, guideScenarios) {
   const imports = [];
   const rows = [];
   const row = (id, cls) =>
@@ -316,6 +474,18 @@ function indexFile(cs, scenarios) {
       rows.push(row(leafId(sc.id, mode), cls));
     }
   }
+  for (const sc of uiScenarios) {
+    const cls = uiClassName(sc.id);
+    imports.push('import { ' + cls + ' } from "./Scenarios/' + cls + '";');
+    rows.push(row(uiLeafId(sc.id), cls));
+  }
+  for (const sc of guideScenarios) {
+    for (const mode of MODES) {
+      const cls = className(sc.id, mode);
+      imports.push('import { ' + cls + ' } from "./Scenarios/' + cls + '";');
+      rows.push(row(leafId(sc.id, mode), cls));
+    }
+  }
   for (const hand of HAND_WRITTEN) {
     imports.push("import { " + hand.cls + ' } from "' + hand.from + '";');
     rows.push(row(hand.id, hand.cls));
@@ -324,10 +494,9 @@ function indexFile(cs, scenarios) {
     header(cs.version) +
     `
 //
-// Every path scenario of the control set, in both modes, and the hand-written
-// scenarios that hold a frame for a screenshot. C8 (the safety check), C9 (the
-// next session) and C10 (my recorded session) are not path scenarios and are not
-// here.
+// Every path scenario of the control set, in both modes; C8 (the safety stop)
+// and C9 (the next session's extra guide); and the hand-written scenarios that
+// hold a frame for a screenshot. C10 (my recorded session) is not here.
 
 import { scenariosIndex } from "Leaf.lspkg/Scenarios/decorator/ScenarioIndexDecorator";
 import { ScenarioMetadata } from "Leaf.lspkg/Scenarios/scenario/ScenarioMetadata";
@@ -348,24 +517,57 @@ ${rows.join("\n")}
 
 const cs = JSON.parse(readFileSync(CONTROL_SET, "utf8"));
 const scenarios = WANTED.map((id) => {
-  const sc = cs.scenarios.find((s) => s.id === id);
-  if (!sc) {
-    throw new Error("no scenario " + id + " in " + CONTROL_SET);
-  }
+  const sc = scenarioById(cs, id);
   if (sc.kind !== "path") {
     throw new Error(id + " is kind '" + sc.kind + "', not a path");
   }
   return sc;
 });
 
+const uiScenarios = UI_WANTED.map((id) => {
+  const sc = scenarioById(cs, id);
+  if (sc.kind !== "ui") {
+    throw new Error(id + " is kind '" + sc.kind + "', not ui");
+  }
+  return sc;
+});
+
+const guideScenarios = GUIDE_WANTED.map((id) => {
+  const sc = scenarioById(cs, id);
+  if (sc.kind !== "next_session") {
+    throw new Error(id + " is kind '" + sc.kind + "', not next_session");
+  }
+  if (WANTED.indexOf(sc.after) < 0) {
+    throw new Error(id + " follows " + sc.after + ", which is not a generated path scenario");
+  }
+  return sc;
+});
+
 const files = new Map();
-files.set(join(LEAF_DIR, "OtohomeControlSet.ts"), controlSetFile(cs, scenarios));
-files.set(join(LEAF_DIR, "LeafIndex.ts"), indexFile(cs, scenarios));
+files.set(
+  join(LEAF_DIR, "OtohomeControlSet.ts"),
+  controlSetFile(cs, scenarios, uiScenarios, guideScenarios),
+);
+files.set(
+  join(LEAF_DIR, "LeafIndex.ts"),
+  indexFile(cs, scenarios, uiScenarios, guideScenarios),
+);
 for (const sc of scenarios) {
   for (const mode of MODES) {
     files.set(
       join(SCENARIO_DIR, className(sc.id, mode) + ".ts"),
       scenarioFile(cs, sc, mode),
+    );
+  }
+}
+for (const sc of uiScenarios) {
+  files.set(join(SCENARIO_DIR, uiClassName(sc.id) + ".ts"), uiScenarioFile(cs, sc));
+}
+for (const sc of guideScenarios) {
+  for (const mode of MODES) {
+    files.set(
+      join(SCENARIO_DIR, className(sc.id, mode) + ".ts"),
+      guideScenarioFile(cs, sc, mode),
     );
   }
 }
@@ -387,7 +589,13 @@ for (const [path, text] of files) {
 // A scenario file left behind by an earlier run is still compiled by Lens
 // Studio, and still imports names the generator has moved or renamed, so it
 // goes. Only files whose name ends in Scenario.ts are ever swept, and in the
-// Scenarios directory, which the generator owns outright, every file is.
+// Scenarios directory, which the generator owns outright, every file is. A
+// hand-written scenario the generator registers is never swept, whatever it is
+// called: the generator knowing about a file is the opposite of it being left
+// over.
+const keep = new Set(
+  HAND_WRITTEN.map((h) => join(LEAF_DIR, h.from.replace(/^\.\//, "") + ".ts")),
+);
 const orphans = [];
 for (const dir of [LEAF_DIR, SCENARIO_DIR]) {
   if (!existsSync(dir)) {
@@ -399,6 +607,9 @@ for (const dir of [LEAF_DIR, SCENARIO_DIR]) {
       continue;
     }
     if (dir === LEAF_DIR && !base.endsWith("Scenario.ts")) {
+      continue;
+    }
+    if (keep.has(join(dir, base))) {
       continue;
     }
     if (!files.has(join(dir, base))) {

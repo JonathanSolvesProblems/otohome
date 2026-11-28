@@ -18,7 +18,19 @@ import { Frame, HoldRule, Step, StepLog, stepsFromRows } from "./Logic/HoldRule"
 import { HOLD_RULE, stepRowsForSide } from "./Logic/Targets";
 import { GRAIN_LENGTH, GRAIN_SPOTS, INNER_RADIUS_OVER_OUTER } from "./Logic/GrainLayout";
 import { SessionClock } from "./Logic/SessionClock";
-import { HeadPose, MODE_DEVICE, MODE_REPLAY } from "./HeadPose";
+import { BedFrame, HeadPose, MODE_DEVICE, MODE_REPLAY } from "./HeadPose";
+import { CALCEIN, STONE, buildQuad, textSize } from "./Draw";
+import {
+  LINE_DONE,
+  LINE_GUIDE,
+  LINE_HOLD_STILL,
+  LINE_MOVED,
+  instructionsFor,
+  secondsLeftLine,
+} from "./Logic/Words";
+import { SessionRecord } from "./Logic/Memory";
+import { Sound } from "./Sound";
+import { Cards } from "./Cards";
 
 const DEG = Math.PI / 180;
 
@@ -45,7 +57,7 @@ const GRAIN_QUAD_W_CM = GRAIN_LEN_CM / GRAIN_TEX_SPAN;
 const GRAIN_QUAD_H_CM = GRAIN_QUAD_W_CM / 2;
 
 /** 24 dmm, which is 3.6 cm of em square at 1.5 m. */
-const TEXT_SIZE = 158;
+const TEXT_SIZE = textSize(24, RING_DISTANCE_CM / 100);
 /** The line sits this far below the centre of the view. */
 const TEXT_BELOW_DEG = 9;
 /** The gap sits this far from the room's up, toward the ear being treated. */
@@ -61,9 +73,8 @@ const GRAIN_SETTLE_CM = 0.4;
 const TRAIL_DEG = [3, 5.5, 8];
 /** Off target after the count began: the one dimmed state. */
 const MOVED_OPACITY = 0.5;
-
-const CALCEIN = new vec3(0.5765, 0.9098, 0.4);
-const STONE = new vec3(0.902, 0.9098, 0.8627);
+/** Below this a quad is not drawn at all, rather than drawn with no light. */
+const MIN_ALPHA = 0.01;
 
 // ---------------------------------------------------------------- words
 
@@ -73,48 +84,15 @@ const STATE_COUNTING = "Counting";
 const STATE_MOVED = "Moved";
 const STATE_DONE = "Done";
 
-const INSTRUCTION_RIGHT = [
-  "Turn your head right.",
-  "Lie back. Find the ring.",
-  "Turn your head left.",
-  "Roll onto your left side.",
-  "Sit up slowly.",
-];
-
-const INSTRUCTION_LEFT = [
-  "Turn your head left.",
-  "Lie back. Find the ring.",
-  "Turn your head right.",
-  "Roll onto your right side.",
-  "Sit up slowly.",
-];
-
-// ---------------------------------------------------------------- the quad
-
 /**
- * One unit quad in XY, face along +Z. The plane mesh preset lies in XZ and its UV
- * frame is turned against its axes, so the Lens builds its own and leaves nothing
- * to guess. Checked in the preview: v runs bottom to top, so the texture's top
- * edge is v = 1 and the ring's gap, drawn gap-up, comes out up.
+ * The Stop control beside the ring (design-brief.md's default): an outlined
+ * button about 14 cm wide with a Stone label, just below the ring at the ring's
+ * own 1.5 m. It hangs below the one line of text rather than across it: the
+ * line is fixed to the view 9 degrees down, which at 1.5 m is 23.8 cm, and the
+ * ring's own lower edge is 16 cm down.
  */
-function buildQuad(): RenderMesh {
-  const builder = new MeshBuilder([
-    { name: "position", components: 3 },
-    { name: "normal", components: 3 },
-    { name: "texture0", components: 2 },
-  ]);
-  builder.topology = MeshTopology.Triangles;
-  builder.indexType = MeshIndexType.UInt16;
-  builder.appendVerticesInterleaved([
-    -0.5, -0.5, 0, 0, 0, 1, 0, 0,
-    0.5, -0.5, 0, 0, 0, 1, 1, 0,
-    -0.5, 0.5, 0, 0, 0, 1, 0, 1,
-    0.5, 0.5, 0, 0, 0, 1, 1, 1,
-  ]);
-  builder.appendIndices([0, 1, 2, 2, 1, 3]);
-  builder.updateMesh();
-  return builder.getMesh();
-}
+const STOP_WIDTH_CM = 14;
+const STOP_BELOW_CM = 33;
 
 // ---------------------------------------------------------------- the session
 
@@ -179,7 +157,7 @@ export class Session extends BaseScriptComponent {
   private clock: SessionClock | null = null;
   private mode = MODE_DEVICE;
   private steps: Step[] = [];
-  private instructions: string[] = INSTRUCTION_RIGHT;
+  private instructions: string[] = instructionsFor("right");
 
   private ringRoot!: SceneObject;
   private ringOpen!: SceneObject;
@@ -218,6 +196,29 @@ export class Session extends BaseScriptComponent {
 
   private stateLog: StateMark[] = [];
   private probes: TimerProbe[] = [];
+
+  /** The sounds, and the Stop control, both handed in by the flow. */
+  private sound: Sound | null = null;
+  private stopCards: Cards | null = null;
+  private onStopPressed: (() => void) | null = null;
+  private stopShown = false;
+  /** Grains already ticked for, so one tick is played per grain and no more. */
+  private ticked = 0;
+
+  /**
+   * Hold rule 8: the step that drifted most last session, and by how much. On
+   * that step the trail is shown from the moment the step begins and the line
+   * reads "Last time you drifted here." until the face is on the ring.
+   */
+  private guideStep = 0;
+  private guideDeg = 0;
+  private guideDone = false;
+
+  /** Which bed frame the session is running in, for the log. */
+  private calibration = "at-start";
+
+  /** Where the ring is this frame, for the tick and the Stop control. */
+  private ringCentreNow = vec3.zero();
 
   // ------------------------------------------------------------ lifecycle
 
@@ -321,6 +322,15 @@ export class Session extends BaseScriptComponent {
     tint.m.mainPass.baseColor = tint.c;
   }
 
+  /**
+   * The one line, written by the flow between sessions. It is the same Text in
+   * the same place as during a hold, which is what "in the same place in every
+   * state" means for the calibration line too.
+   */
+  showLine(text: string): void {
+    this.setLine(text);
+  }
+
   private setLine(text: string): void {
     if (text === this.lastLine) {
       return;
@@ -352,9 +362,38 @@ export class Session extends BaseScriptComponent {
 
   // ------------------------------------------------------------ starting
 
-  /** The camera stands in for the head. */
-  startSession(side: string, startStep: number, headAware: boolean): void {
-    this.begin(side, startStep, headAware, MODE_DEVICE, null, 0, 1, -1);
+  /**
+   * The camera stands in for the head.
+   *
+   * `bedFrame` is the frame the calibration step measured, and is how a real
+   * session runs: the person sat looking along the bed once, and every step's
+   * target is turned by that one frame. Left out, the session takes the frame
+   * from wherever the head is pointing as it starts, which is what the preview's
+   * direct start at a step for a test needs and what a run on the glasses must
+   * not do.
+   *
+   * `guide` is hold rule 8: the step that drifted most last session and by how
+   * much, or null for a first session.
+   */
+  startSession(
+    side: string,
+    startStep: number,
+    headAware: boolean,
+    bedFrame?: BedFrame | null,
+    guide?: { step: number; drift_deg: number } | null,
+  ): void {
+    this.begin(
+      side,
+      startStep,
+      headAware,
+      MODE_DEVICE,
+      null,
+      0,
+      1,
+      -1,
+      bedFrame === undefined ? null : bedFrame,
+      guide === undefined ? null : guide,
+    );
   }
 
   /**
@@ -371,6 +410,7 @@ export class Session extends BaseScriptComponent {
     headAware: boolean,
     speed?: number,
     freezeAtS?: number,
+    guide?: { step: number; drift_deg: number } | null,
   ): void {
     this.begin(
       side,
@@ -381,6 +421,8 @@ export class Session extends BaseScriptComponent {
       startS,
       speed === undefined ? this.replaySpeed : speed,
       freezeAtS === undefined ? this.freezeAtS : freezeAtS,
+      null,
+      guide === undefined ? null : guide,
     );
   }
 
@@ -393,11 +435,13 @@ export class Session extends BaseScriptComponent {
     startS: number,
     speed: number,
     freezeAtS: number,
+    bedFrame: BedFrame | null,
+    guide: { step: number; drift_deg: number } | null,
   ): void {
     this.side = side;
     this.headAware = headAware;
     this.mode = mode;
-    this.instructions = side === "left" ? INSTRUCTION_LEFT : INSTRUCTION_RIGHT;
+    this.instructions = instructionsFor(side);
     this.steps = stepsFromRows(stepRowsForSide(side));
 
     // A step outside the list is clamped and said so, rather than thrown: a
@@ -420,8 +464,26 @@ export class Session extends BaseScriptComponent {
     if (mode === MODE_REPLAY && keyframes !== null) {
       this.headPose.setReplay(keyframes, startS);
     }
-    this.headPose.calibrate();
+    // Which bed frame the targets are turned by. A replay's paths are written in
+    // the bed frame itself, so it uses the identity; a real session uses the
+    // frame the calibration step measured; only a test's direct start at a step
+    // takes it from wherever the head is pointing now.
+    if (mode === MODE_REPLAY) {
+      this.headPose.calibrate();
+      this.calibration = "replay-identity";
+    } else if (bedFrame !== null) {
+      this.headPose.setBedFrame(bedFrame);
+      this.calibration = "look-along-bed";
+    } else {
+      this.headPose.calibrate();
+      this.calibration = "at-start";
+    }
     this.clock = new SessionClock(mode === MODE_REPLAY, getTime(), speed, freezeAtS);
+
+    this.guideStep = guide === null ? 0 : guide.step;
+    this.guideDeg = guide === null ? 0 : guide.drift_deg;
+    this.guideDone = false;
+    this.ticked = 0;
 
     this.shownIndex = this.indexOfStep(step);
     this.shownSinceS = 0;
@@ -452,7 +514,38 @@ export class Session extends BaseScriptComponent {
         " speed=" +
         fmt(mode === MODE_REPLAY ? speed : 1, 2) +
         " freeze=" +
-        (mode === MODE_REPLAY && freezeAtS >= 0 ? fmt(freezeAtS, 2) : "off"),
+        (mode === MODE_REPLAY && freezeAtS >= 0 ? fmt(freezeAtS, 2) : "off") +
+        " calibration=" +
+        this.calibration +
+        " guide=" +
+        (this.guideStep > 0 ? "step" + this.guideStep + "@" + fmt(this.guideDeg, 0) + "deg" : "none"),
+    );
+  }
+
+  /**
+   * Stop pressed beside the ring, or the flow taking the session down. The ring,
+   * its grains and the line go at once, and nothing is recorded: a session that
+   * was stopped is not a session that was held.
+   */
+  stop(): void {
+    if (!this.running) {
+      return;
+    }
+    this.running = false;
+    this.closedAtS = null;
+    this.hideAll();
+    this.setLine("");
+    this.hideStopControl();
+    if (this.sound !== null) {
+      this.sound.silence();
+    }
+    if (this.mode === MODE_REPLAY) {
+      this.headPose.endReplay();
+    }
+    print(
+      "[otohome] t=" +
+        fmt(this.clock === null ? 0 : this.clock.timeS, 2) +
+        " session stopped by the Stop control",
     );
   }
 
@@ -472,6 +565,93 @@ export class Session extends BaseScriptComponent {
       this.grainShown[i] = false;
       this.grains[i].enabled = false;
     }
+    this.ticked = 0;
+  }
+
+  // ------------------------------------------------------------ calibration
+
+  /**
+   * A head pose for the calibration step, before a session begins. The flow
+   * samples it while the line reads "Look straight along the bed.", and once the
+   * head has been still for a second it measures the bed frame off it and hands
+   * that to startSession. begin() makes its own, so this one is only ever used
+   * for the measuring.
+   */
+  beginCalibration(): HeadPose {
+    const pose = new HeadPose(this.cameraObject, MODE_DEVICE);
+    pose.forgetSamples();
+    return pose;
+  }
+
+  // ------------------------------------------------------------ the flow's parts
+
+  /**
+   * The sounds and the Stop control, both built by the flow. A session run from
+   * a LEAF scenario is handed neither, and runs silently with no Stop control.
+   */
+  attach(sound: Sound | null, stopCards: Cards | null, onStopPressed: (() => void) | null): void {
+    this.sound = sound;
+    this.stopCards = stopCards;
+    this.onStopPressed = onStopPressed;
+  }
+
+  /**
+   * Put the Stop control beside the ring: an outlined button 14 cm wide with a
+   * Stone label, just below the ring at the ring's own 1.5 m, pressed with the
+   * SIK far-field pinch.
+   */
+  showStopControl(label: string): void {
+    if (this.stopCards === null) {
+      return;
+    }
+    this.stopCards.showStopControl(
+      "stop-control",
+      label,
+      this.ringCentreNow,
+      this.ringFacing,
+      STOP_BELOW_CM,
+      STOP_WIDTH_CM,
+      RING_DISTANCE_CM / 100,
+    );
+    this.stopShown = true;
+  }
+
+  hideStopControl(): void {
+    if (this.stopCards !== null) {
+      this.stopCards.hide();
+    }
+    this.stopShown = false;
+  }
+
+  /** The Stop control was pressed: end the session and tell the flow. */
+  stopPressed(): void {
+    this.stop();
+    if (this.onStopPressed !== null) {
+      this.onStopPressed();
+    }
+  }
+
+  /**
+   * What the record card draws and the memory keeps: which of the four positions
+   * held, and the session's largest drift. Step 5 is the sit-up, not a position.
+   */
+  sessionRecord(): SessionRecord {
+    const held = [false, false, false, false];
+    let driftPosition = 0;
+    let driftDeg = 0;
+    const logs = this.getLogs();
+    for (let i = 0; i < logs.length; i += 1) {
+      const log = logs[i];
+      if (log.step >= 1 && log.step <= 4 && log.completedS !== null) {
+        held[log.step - 1] = true;
+      }
+      const d = log.largestDriftDeg;
+      if (d !== null && d > driftDeg && log.step >= 1 && log.step <= 4) {
+        driftDeg = d;
+        driftPosition = log.step;
+      }
+    }
+    return { held: held, driftPosition: driftPosition, driftDeg: driftDeg };
   }
 
   // ------------------------------------------------------------ each frame
@@ -549,6 +729,9 @@ export class Session extends BaseScriptComponent {
       // was on screen before: a close cut short must not leave the wrong ring.
       this.shownIndex = index;
       this.closedAtS = t;
+      if (this.sound !== null) {
+        this.sound.chime();
+      }
     }
   }
 
@@ -595,10 +778,17 @@ export class Session extends BaseScriptComponent {
     // trail is what points the way back, so it stays at full strength.
     const dim = state === STATE_MOVED ? MOVED_OPACITY : 1;
 
+    // The extra guide ends the moment the face reaches the ring, and does not
+    // come back for that step.
+    if (this.guideStep === step.step && state !== STATE_FIND) {
+      this.guideDone = true;
+    }
+    const guiding = this.guideStep === step.step && !this.guideDone && !closing;
+
     const timer = closing ? step.holdS : frame.timer_s === null ? 0 : frame.timer_s;
     this.placeRing(step, state, alpha * dim, t, timer);
-    const trailOn = this.placeTrail(step, state, alpha);
-    this.setLine(this.lineFor(step, state, timer, t));
+    const trailOn = this.placeTrail(step, state, alpha, guiding);
+    this.setLine(guiding ? LINE_GUIDE : this.lineFor(step, state, timer, t));
 
     if (state !== this.lastState) {
       print(
@@ -626,6 +816,10 @@ export class Session extends BaseScriptComponent {
       this.hideAll();
       this.setLine("");
       this.running = false;
+      this.hideStopControl();
+      if (this.sound !== null) {
+        this.sound.silence();
+      }
       // The replay turned device tracking off to drive the camera itself. It
       // goes back on here, or the next device session would have a dead camera.
       const tracking = this.mode === MODE_REPLAY ? this.headPose.endReplay() : true;
@@ -645,7 +839,7 @@ export class Session extends BaseScriptComponent {
     const opacity = this.closingAlpha(t);
     this.placeRing(step, STATE_DONE, opacity, t, step.holdS);
     this.placeTrail(step, STATE_DONE, 0);
-    this.setLine(t - this.closedAtS < DONE_HOLD_S ? "Done." : "");
+    this.setLine(t - this.closedAtS < DONE_HOLD_S ? LINE_DONE : "");
   }
 
   private closingAlpha(t: number): number {
@@ -703,10 +897,18 @@ export class Session extends BaseScriptComponent {
 
     const centre = this.headPose.headPosition().add(this.ringOffset);
     const closed = state === STATE_DONE;
-    this.setQuad(this.ringOpen, centre, this.ringRolled, !closed && opacity > 0);
-    this.setQuad(this.ringClosed, centre, this.ringRolled, closed && opacity > 0);
+    const lit = opacity > MIN_ALPHA;
+    this.setQuad(this.ringOpen, centre, this.ringRolled, !closed && lit);
+    this.setQuad(this.ringClosed, centre, this.ringRolled, closed && lit);
     this.setTint(this.ringOpenTint, opacity);
     this.setTint(this.ringClosedTint, opacity);
+    this.ringCentreNow = centre;
+
+    // The Stop control rides with the ring, just below it at the ring's own
+    // distance, so it is in reach of a far-field pinch wherever the head is.
+    if (this.stopCards !== null && this.stopShown) {
+      this.stopCards.moveTo(centre, this.ringFacing);
+    }
 
     // The grains keep the room's up as their y axis, so the pile lies level.
     const gt = this.grainsRoot.getTransform();
@@ -726,11 +928,23 @@ export class Session extends BaseScriptComponent {
       if (this.grainAppearS[i] < 0) {
         this.grainAppearS[i] = t;
       }
-      if (this.grainShown[i] !== on) {
-        this.grains[i].enabled = on;
-        this.grainShown[i] = on;
+      // One soft tick per grain, from the ring's place. Nothing sounds while the
+      // count waits, because no new grain settles then.
+      if (i >= this.ticked) {
+        this.ticked = i + 1;
+        if (this.sound !== null && opacity > 0) {
+          this.sound.tick(centre);
+        }
       }
       const p = Math.max(0, Math.min(1, (t - this.grainAppearS[i]) / GRAIN_FADE_S));
+      // A grain is not on screen until it has some light in it. Enabled at an
+      // alpha of zero it draws as a dark shape for the first frame of its fade,
+      // which on an additive display is a hole in the room.
+      const visible = on && opacity * p > MIN_ALPHA;
+      if (this.grainShown[i] !== visible) {
+        this.grains[i].enabled = visible;
+        this.grainShown[i] = visible;
+      }
       // A grain settles once and then stays put: no transform write per frame.
       if (!this.grainSettled[i]) {
         const spot = GRAIN_SPOTS[i];
@@ -753,26 +967,57 @@ export class Session extends BaseScriptComponent {
    * Three grains in a short straight trail from the centre of the view toward the
    * ring, fixed to the view. Only while the face is off the ring, never while the
    * count runs. Returns whether the trail is on screen.
+   *
+   * `guiding` is hold rule 8's extra guide on the step that drifted most last
+   * session: the trail is shown from the moment that step begins, and it leads
+   * from where the previous ring was toward this one rather than from the centre
+   * of the view (visual-spec.md 6).
    */
-  private placeTrail(step: Step, state: string, opacity: number): boolean {
-    const show = (state === STATE_FIND || state === STATE_MOVED) && opacity > 0;
+  private placeTrail(
+    step: Step,
+    state: string,
+    opacity: number,
+    guiding?: boolean,
+  ): boolean {
+    const guide = guiding === true;
+    const show = (guide || state === STATE_FIND || state === STATE_MOVED) && opacity > MIN_ALPHA;
     if (!show) {
       return this.hideTrail();
     }
+    const camRot = this.cameraObject.getTransform().getWorldRotation().invert();
     const dirWorld = this.headPose.bedToWorld(step.faceDir).normalize();
-    const camRot = this.cameraObject.getTransform().getWorldRotation();
-    const dirCam = camRot.invert().multiplyVec3(dirWorld);
-    const len = Math.sqrt(dirCam.x * dirCam.x + dirCam.y * dirCam.y);
+    const dirCam = camRot.multiplyVec3(dirWorld);
+
+    // Where the trail starts: the centre of the view normally, and the previous
+    // ring's place while the extra guide is up.
+    let fromX = 0;
+    let fromY = 0;
+    if (guide) {
+      const before = this.steps[Math.max(0, this.indexOfStep(step.step) - 1)];
+      const fromCam = camRot.multiplyVec3(
+        this.headPose.bedToWorld(before.faceDir).normalize(),
+      );
+      const fromLen = Math.sqrt(fromCam.x * fromCam.x + fromCam.y * fromCam.y);
+      if (fromLen > 1e-4 && before.step !== step.step) {
+        const r = RING_DISTANCE_CM * Math.tan(TRAIL_DEG[0] * DEG);
+        fromX = (fromCam.x / fromLen) * r;
+        fromY = (fromCam.y / fromLen) * r;
+      }
+    }
+
+    const len = Math.sqrt(
+      (dirCam.x - fromX) * (dirCam.x - fromX) + (dirCam.y - fromY) * (dirCam.y - fromY),
+    );
     if (len < 1e-4) {
       return this.hideTrail(); // the ring is dead ahead: there is no way to point
     }
-    const nx = dirCam.x / len;
-    const ny = dirCam.y / len;
+    const nx = (dirCam.x - fromX) / len;
+    const ny = (dirCam.y - fromY) / len;
     for (let i = 0; i < this.trail.length; i += 1) {
       const r = RING_DISTANCE_CM * Math.tan(TRAIL_DEG[i] * DEG);
       this.trail[i]
         .getTransform()
-        .setLocalPosition(new vec3(nx * r, ny * r, -RING_DISTANCE_CM));
+        .setLocalPosition(new vec3(fromX + nx * r, fromY + ny * r, -RING_DISTANCE_CM));
       this.setTint(this.trailTint[i], opacity);
     }
     if (!this.trailShown) {
@@ -807,20 +1052,20 @@ export class Session extends BaseScriptComponent {
   private lineFor(step: Step, state: string, timerS: number, t: number): string {
     if (state === STATE_DONE) {
       if (this.closedAtS !== null && t - this.closedAtS < DONE_HOLD_S) {
-        return "Done.";
+        return LINE_DONE;
       }
       const next = this.rule === null ? null : this.rule.current;
       return next === null ? "" : this.instructionFor(next);
     }
     if (state === STATE_COUNTING) {
       const left = Math.max(1, Math.ceil(step.holdS - timerS));
-      return left === 1 ? "1 second left." : left + " seconds left.";
+      return secondsLeftLine(step.holdS - timerS);
     }
     if (state === STATE_HOLD_STILL) {
-      return "Hold still.";
+      return LINE_HOLD_STILL;
     }
     if (state === STATE_MOVED) {
-      return "You moved. The count has waited.";
+      return LINE_MOVED;
     }
     return this.instructionFor(step);
   }
@@ -844,6 +1089,34 @@ export class Session extends BaseScriptComponent {
 
   isRunning(): boolean {
     return this.running;
+  }
+
+  /** The one line as it reads now. */
+  getLine(): string {
+    return this.lastLine;
+  }
+
+  isTrailShown(): boolean {
+    return this.trailShown;
+  }
+
+  /** The step whose ring is on screen, which lags the rule while a ring closes. */
+  shownStep(): number {
+    return this.shownIndex < this.steps.length ? this.steps[this.shownIndex].step : 0;
+  }
+
+  /** True while any part of the ring is drawn. */
+  ringVisible(): boolean {
+    return this.ringOpen.enabled || this.ringClosed.enabled;
+  }
+
+  /** Hold rule 8's extra guide for this session, or null where there is none. */
+  guideNow(): { step: number; drift_deg: number } | null {
+    return this.guideStep > 0 ? { step: this.guideStep, drift_deg: this.guideDeg } : null;
+  }
+
+  whichCalibration(): string {
+    return this.calibration;
   }
 
   isComplete(): boolean {

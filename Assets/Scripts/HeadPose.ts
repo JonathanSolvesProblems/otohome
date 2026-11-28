@@ -29,6 +29,20 @@ export const MODE_REPLAY = "replay";
 
 const DEG = Math.PI / 180;
 
+/**
+ * The bed frame, as the calibration step measured it: the person sits looking
+ * straight along the bed, +y comes from the gravity-aligned up of device
+ * tracking and +z from the face direction flattened to horizontal
+ * (clinical-spec.md 4.1). Measured once and handed to the session, so every
+ * step's target is turned by the same frame however the head is pointing when a
+ * step begins.
+ */
+export interface BedFrame {
+  right: vec3;
+  up: vec3;
+  forward: vec3;
+}
+
 export class HeadPose {
   readonly mode: string;
 
@@ -42,6 +56,9 @@ export class HeadPose {
   private bedForward = new vec3(0, 0, -1);
 
   private faceBed: Vec3 = [0, 0, 1];
+
+  /** Where the head pointed over the last couple of seconds, for stillFor(). */
+  private recent: { t: number; d: vec3 }[] = [];
 
   constructor(cameraObject: SceneObject, mode: string) {
     this.cameraObject = cameraObject;
@@ -81,22 +98,95 @@ export class HeadPose {
     return true;
   }
 
-  /** Fix the bed frame to where the head points now. Called when the session starts. */
+  /**
+   * Fix the bed frame to where the head points now. This is the fall-back the
+   * preview uses when a session is started straight at a step for a test: on the
+   * glasses it would turn every target by whatever yaw the head happened to have
+   * at that moment, which is why a real session calls measureBedFrame() once at
+   * the calibration step instead and hands the result to setBedFrame().
+   */
   calibrate(): void {
     if (this.mode === MODE_REPLAY) {
+      // The planted paths are written in the bed frame itself, so the frame is
+      // the identity and the replay is not at the mercy of the preview camera.
       this.bedRight = new vec3(1, 0, 0);
       this.bedUp = new vec3(0, 1, 0);
       this.bedForward = new vec3(0, 0, -1);
       return;
     }
+    this.setBedFrame(this.measureBedFrame());
+  }
+
+  /**
+   * The bed frame from where the head points now: +y the gravity-aligned up of
+   * device tracking, +z the face direction flattened to horizontal. Called at
+   * the calibration step, once the head has been still.
+   */
+  measureBedFrame(): BedFrame {
     const look = this.lookDirection();
     let flat = new vec3(look.x, 0, look.z);
     if (flat.length < 1e-4) {
       flat = new vec3(0, 0, -1); // looking straight up or down: keep the default
     }
-    this.bedForward = flat.normalize();
-    this.bedUp = new vec3(0, 1, 0);
-    this.bedRight = this.bedForward.cross(this.bedUp);
+    const forward = flat.normalize();
+    const up = new vec3(0, 1, 0);
+    return { right: forward.cross(up), up: up, forward: forward };
+  }
+
+  setBedFrame(frame: BedFrame): void {
+    this.bedRight = frame.right;
+    this.bedUp = frame.up;
+    this.bedForward = frame.forward;
+  }
+
+  getBedFrame(): BedFrame {
+    return { right: this.bedRight, up: this.bedUp, forward: this.bedForward };
+  }
+
+  /**
+   * How far the head has turned over the last `windowS` seconds, in degrees, from
+   * the readings the calibration step keeps. Below the hold rule's own stillness
+   * threshold means the head is still.
+   */
+  movedSinceDeg(windowS: number): number {
+    const now = this.lookDirection();
+    let worst = 0;
+    const cutoff = getTime() - windowS;
+    for (let i = 0; i < this.recent.length; i += 1) {
+      if (this.recent[i].t < cutoff) {
+        continue;
+      }
+      const a = angleBetween(this.recent[i].d, now);
+      if (a > worst) {
+        worst = a;
+      }
+    }
+    return worst;
+  }
+
+  /** Keep one reading of where the head points, for movedSinceDeg. */
+  sample(): void {
+    const cutoff = getTime() - 2;
+    this.recent.push({ t: getTime(), d: this.lookDirection() });
+    while (this.recent.length > 0 && this.recent[0].t < cutoff) {
+      this.recent.shift();
+    }
+  }
+
+  /** Throw away the readings, so a new calibration does not see the old head. */
+  forgetSamples(): void {
+    this.recent = [];
+  }
+
+  /** True once the head has been within `deg` for the whole of `windowS`. */
+  stillFor(windowS: number, deg: number): boolean {
+    if (this.recent.length === 0) {
+      return false;
+    }
+    if (getTime() - this.recent[0].t < windowS) {
+      return false;
+    }
+    return this.movedSinceDeg(windowS) < deg;
   }
 
   /**
@@ -164,4 +254,10 @@ export class HeadPose {
     const pitch = quat.angleAxis(ae[1] * DEG, new vec3(1, 0, 0));
     this.cameraTransform.setWorldRotation(yaw.multiply(pitch));
   }
+}
+
+/** Angle between two world directions, degrees. */
+function angleBetween(a: vec3, b: vec3): number {
+  const dot = Math.max(-1, Math.min(1, a.normalize().dot(b.normalize())));
+  return Math.acos(dot) / DEG;
 }

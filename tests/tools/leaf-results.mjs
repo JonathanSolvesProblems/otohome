@@ -87,10 +87,18 @@ function readRun(run) {
     capped_s: null,
     checks_run: 0,
     problems: [],
+    checks: [],
     steps: [],
     timer_at: [],
   };
   for (const body of run.lines) {
+    // C8 and C9 have no planted path of their own, so their first line is the
+    // title. It carries the same scenario and mode as a path run's "path" line.
+    const titled = /\[otohome-leaf\] (\S+) (\S+): /.exec(body);
+    if (titled !== null && out.scenario === null) {
+      out.scenario = titled[1];
+      out.mode = titled[2];
+    }
     const path = /\[otohome-leaf\] (\S+) (\S+) path /.exec(body);
     if (path !== null) {
       out.scenario = path[1];
@@ -140,8 +148,10 @@ function readRun(run) {
       });
       continue;
     }
-    if (/\[otohome-leaf\] /.test(body) && /  (ok|FAILED)$/.test(body)) {
+    const check = /\[otohome-leaf\] \S+ \S+ (.*)  (ok|FAILED)$/.exec(body);
+    if (check !== null) {
       out.checks_run += 1;
+      out.checks.push({ text: check[1], ok: check[2] === "ok" });
       continue;
     }
     const problem = /\[otohome-leaf\] \S+ \S+ PROBLEM \d+: (.*)$/.exec(body);
@@ -169,11 +179,28 @@ function stepOf(run, step) {
 function addExpectations(run) {
   const sc = scenarioById.get(run.scenario);
   if (sc === undefined) {
-    throw new Error("the log mentions scenario " + run.scenario + ", which the control set does not");
+    // A scenario the control set does not carry: the Stop control, which
+    // design-brief.md asks for and control-set.md does not cover. It is
+    // reported by the checks it ran.
+    run.title = "Stop beside the ring ends the session and records nothing";
+    run.side = "right";
+    run.kind = "beyond the control set";
+    run.expected = "design-brief.md, \"Hands and input\": a large Stop near each ring";
+    run.expected_session_complete = null;
+    return;
   }
-  const e = sc.expect[MODE_KEY[run.mode]];
   run.title = sc.title;
   run.side = sc.side;
+  run.kind = sc.kind;
+  if (sc.kind !== "path") {
+    // C8's expectation is one sentence in both modes; C9's is a guide or null.
+    const key = MODE_KEY[run.mode];
+    const own = key === undefined ? sc.expect.head_aware : sc.expect[key];
+    run.expected = typeof own === "string" ? own : JSON.stringify(own);
+    run.expected_session_complete = null;
+    return;
+  }
+  const e = sc.expect[MODE_KEY[run.mode]];
   run.expected_session_complete = e.session_complete === undefined ? null : e.session_complete;
 
   const put = (obj, key) => {
@@ -202,7 +229,9 @@ function addExpectations(run) {
 // ---------------------------------------------------------------- building
 
 const lines = readLines(logFile);
-const all = runsIn(lines).filter((r) => r.verdict !== null && /^otohome-c/.test(r.leafId));
+const all = runsIn(lines).filter(
+  (r) => r.verdict !== null && /^otohome-(c\d|stop-control)/.test(r.leafId),
+);
 if (all.length === 0) {
   throw new Error("no finished otohome LEAF run in " + logFile);
 }
@@ -229,7 +258,15 @@ function order(run) {
   return i < 0 ? 999 : i;
 }
 
-const speeds = new Set(runs.map((r) => r.replay_speed));
+/** Scenarios about what the Lens shows, rather than what the rule measured. */
+function isShown(run) {
+  return run.kind !== "path";
+}
+
+// Only a planted path has a replay speed; C8 and C9 drive the flow instead.
+const speeds = new Set(
+  runs.filter((r) => r.replay_speed !== null).map((r) => r.replay_speed),
+);
 
 // ---------------------------------------------------------------- the ablation
 
@@ -454,6 +491,9 @@ md.push("| Scenario | Path | Head-aware | Timer-only |");
 md.push("|---|---|---|---|");
 const byScenario = new Map();
 for (const r of runs) {
+  if (r.kind !== "path") {
+    continue;
+  }
   if (!byScenario.has(r.scenario)) {
     byScenario.set(r.scenario, {});
   }
@@ -491,6 +531,28 @@ for (const [id, pair] of byScenario) {
   );
 }
 md.push("");
+const shown = runs.filter(isShown);
+if (shown.length > 0) {
+  md.push("## The safety stop and the next session");
+  md.push("");
+  md.push(
+    "C8 and C9 are not planted paths: they are about what the Lens shows and what a pinch does.",
+    "Their buttons are pressed through LEAF's own interactor, which goes through the interaction",
+    "kit, the Interactable on the button and the UI Kit's state machine, the same path a far-field",
+    "pinch takes on the glasses. Every check each one ran:",
+    "",
+  );
+  for (const r of shown) {
+    md.push("**" + r.scenario + ", " + r.mode + "**: " + r.title);
+    md.push("");
+    md.push("Expected: " + r.expected);
+    md.push("");
+    for (const c of r.checks) {
+      md.push("- " + (c.ok ? "ok" : "**FAILED**") + ": " + c.text);
+    }
+    md.push("");
+  }
+}
 md.push("## The frozen frame");
 md.push("");
 md.push(
