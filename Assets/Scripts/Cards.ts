@@ -113,8 +113,10 @@ const RECORD_GAP = 2.4;
 /** The key's marks, drawn as the record draws them, and the gaps around them. */
 const KEY_MARK_CM = 1.1;
 const KEY_MARK_STROKE_CM = 0.6;
-const KEY_MARK_GAP = 0.35;
-const KEY_ITEM_GAP = 0.9;
+/** About one character's width, so a mark never touches the word beside it. */
+const KEY_MARK_GAP = 1.0;
+/** Clearly wider than KEY_MARK_GAP, so the three items read apart. */
+const KEY_ITEM_GAP = 2.0;
 
 /**
  * Lexend's average advance for the key's words, which are Regular. CHAR_CM is
@@ -444,8 +446,14 @@ export class Cards {
         recordCy - drawing.span / 2 - BODY_LINE,
       );
 
-      // The right column: the count, its subtitle, then the rows.
+      // The right column: the count, its subtitle, then the rows. The key's
+      // own width can push this column wider than the ring, which leaves the
+      // subtitle and the labels less room than before, so each is measured
+      // for its own wrap rather than assumed to take one line (as `lines()`
+      // already does for the card's own title block), or a wrapped one would
+      // run into the row below it.
       const textLeft = left + column + RECORD_GAP;
+      const textWidth = right - textLeft;
       let y = top;
       this.line(
         parent,
@@ -456,11 +464,11 @@ export class Cards {
         STONE,
         textLeft,
         y - 4.2,
-        right - textLeft,
+        textWidth,
         8.6,
       );
       y -= 8.6;
-      this.line(
+      y -= this.recordRowLine(
         parent,
         "Held subtitle",
         subtitle,
@@ -468,14 +476,13 @@ export class Cards {
         WEIGHT_REGULAR,
         STONE,
         textLeft,
-        y - BODY_LINE / 2,
-        right - textLeft,
-        BODY_LINE,
+        y,
+        textWidth,
       );
-      y -= BODY_LINE + BLOCK_GAP;
+      y -= BLOCK_GAP;
 
       for (let r = 0; r < rows.length; r += 1) {
-        this.line(
+        y -= this.recordRowLine(
           parent,
           "Row label " + r,
           rows[r].label,
@@ -483,12 +490,10 @@ export class Cards {
           WEIGHT_LIGHT,
           STONE,
           textLeft,
-          y - BODY_LINE / 2,
-          right - textLeft,
-          BODY_LINE,
+          y,
+          textWidth,
         );
-        y -= BODY_LINE;
-        this.rowValue(parent, r, rows[r], textLeft, y - BODY_LINE / 2, right - textLeft);
+        this.rowValue(parent, r, rows[r], textLeft, y - BODY_LINE / 2, textWidth);
         y -= BODY_LINE + ROW_GAP;
       }
       return Math.min(y, recordCy - drawing.span / 2 - BODY_LINE * 2);
@@ -540,6 +545,42 @@ export class Cards {
       widthCm - nameWidth,
       BODY_LINE,
     );
+  }
+
+  /**
+   * One line of the record's right column, measured for its own wrap first
+   * (as `lines()` measures the card's own title block), so a subtitle or
+   * label that runs to two lines is centred over both of them and returns the
+   * height it actually took, rather than the one line a fixed row gap
+   * assumes. Returns the height to clear before the next row.
+   */
+  private recordRowLine(
+    parent: SceneObject,
+    name: string,
+    text: string,
+    dmm: number,
+    weight: number,
+    colour: vec3,
+    x: number,
+    top: number,
+    widthCm: number,
+  ): number {
+    const t = makeText(
+      parent,
+      name,
+      this.font,
+      textSize(dmm, 1),
+      weight,
+      colour,
+      HorizontalAlignment.Left,
+      ORDER_TEXT,
+    );
+    t.text = text;
+    const taken = wrappedLines(t, text, widthCm, dmm);
+    t.horizontalOverflow = HorizontalOverflow.Wrap;
+    t.layoutRect = layoutFrom(widthCm, BODY_LINE);
+    t.getSceneObject().getTransform().setLocalPosition(new vec3(x, top - (BODY_LINE * taken) / 2, 0));
+    return BODY_LINE * taken;
   }
 
   /** How wide the key's one line is, marks, words and gaps together. */

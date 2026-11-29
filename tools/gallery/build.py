@@ -427,10 +427,10 @@ slide_safety = capture(
     crop=(0.10, 0.33, 0.90, 0.95))
 slide_record = capture(
     "record-card.png", "After the session, a record a physio can read", "the record card",
-    "The record after a session in which every position was held: one quarter of the ring per position, placed where "
-    "that position's ring was in the room, joined into one line; the drift row, which names the position and the "
-    "degrees when the head drifted mid-hold; and when the next session is due. The record is kept between sessions.",
-    crop=(0.08, 0.31, 0.88, 0.97))
+    "The record after a session with one drift: one quarter of the ring per position, placed where that position's "
+    "ring was in the room, with position 4 broken and in red where the head drifted 30 degrees mid-hold before holding "
+    "again; four of four positions held, and when the next session is due. The record is kept between sessions.",
+    crop=(0.08, 0.27, 0.89, 1.0))
 slide_next = capture(
     "next-session-guide.png", "Next time, a guide where you drifted last time", "session 2, position 3",
     "Session 2 at position 3, the position where the head drifted most in session 1 (planted path C5). From the moment the "

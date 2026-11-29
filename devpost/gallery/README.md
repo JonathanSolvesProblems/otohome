@@ -48,7 +48,7 @@ Before every session Otohome asks the questions the guideline and the clinical s
 
 ## 13-record.png
 
-The record after a session in which every position was held: one quarter of the ring per position, placed where that position's ring was in the room, joined into one line; the drift row, which names the position and the degrees when the head drifted mid-hold; and when the next session is due. The record is kept between sessions.
+The record after a session with one drift: one quarter of the ring per position, placed where that position's ring was in the room, with position 4 broken and in red where the head drifted 30 degrees mid-hold before holding again; four of four positions held, and when the next session is due. The record is kept between sessions.
 
 ## 14-next-session.png
 

@@ -4,7 +4,7 @@
 import { Scenario } from "Leaf.lspkg/Scenarios/scenario/Scenario";
 import { sleep } from "Leaf.lspkg/Utils/common/Utils";
 import { Report, answerTheScreens, findFlow } from "./UiRunner";
-import { CAPTURE_SPEED, DRIFT_AT_4, HOLD_MS, SCENARIO_DAY } from "./CaptureCommon";
+import { CAPTURE_SPEED, DRIFT_AT_4, SCENARIO_DAY, holdFrame } from "./CaptureCommon";
 
 /** The record card after a session whose one drift was at step 4. */
 @component
@@ -21,6 +21,6 @@ export class CaptureRecord extends Scenario {
       await sleep(200);
     }
     print("[otohome-leaf] capture record: card=" + flow.cardsNow.shownId);
-    await sleep(HOLD_MS);
+    await holdFrame();
   }
 }

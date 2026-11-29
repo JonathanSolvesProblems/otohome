@@ -9,7 +9,7 @@
 import { Scenario } from "Leaf.lspkg/Scenarios/scenario/Scenario";
 import { sleep } from "Leaf.lspkg/Utils/common/Utils";
 import { Report, findFlow, pinch } from "./UiRunner";
-import { HOLD_MS, SCENARIO_DAY } from "./CaptureCommon";
+import { SCENARIO_DAY, holdFrame } from "./CaptureCommon";
 
 @component
 export class CaptureSetup extends Scenario {
@@ -30,6 +30,6 @@ export class CaptureSetup extends Scenario {
         " sessions_a_day=" +
         flow.storeNow.current.sessionsADay,
     );
-    await sleep(HOLD_MS);
+    await holdFrame();
   }
 }

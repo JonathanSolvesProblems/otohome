@@ -11,6 +11,7 @@
 // is staged by a fixture and nothing skips the flow.
 
 import { sleep } from "Leaf.lspkg/Utils/common/Utils";
+import { SIK } from "SpectaclesInteractionKit.lspkg/SIK";
 import { findSession } from "./ScenarioRunner";
 import { Report, answerTheScreens, findFlow } from "./UiRunner";
 
@@ -45,6 +46,23 @@ export const DRIFT_AT_4: number[][] = [
   [119.401, 0.0, 0.0],
   [151.401, 0.0, 0.0],
 ];
+
+/**
+ * Hold the frozen frame for a screenshot, with the Interaction Kit's cursor
+ * hidden only for this: it still has to work for a press on a button before
+ * and after the hold, in the preview and on the glasses, so it is hidden here
+ * and shown again once the hold ends rather than disabled for good.
+ */
+export async function holdFrame(): Promise<void> {
+  const cursors = SIK.CursorController.getAllCursors();
+  for (let i = 0; i < cursors.length; i += 1) {
+    cursors[i].hide(0);
+  }
+  await sleep(HOLD_MS);
+  for (let i = 0; i < cursors.length; i += 1) {
+    cursors[i].show(0);
+  }
+}
 
 export function say(what: string, atS: number): void {
   const session = findSession();
@@ -90,5 +108,5 @@ export async function freezeAt(
     await sleep(100);
   }
   say(what, atS);
-  await sleep(HOLD_MS);
+  await holdFrame();
 }

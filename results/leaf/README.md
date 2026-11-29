@@ -6,7 +6,7 @@ timer-only ablation of `control-set.md` "Ablation", where the on-target, margin 
 checks are off and each step's timer runs from the moment the step appears. Both modes replay the
 same planted head paths through the same Lens.
 
-Written by `node tests/tools/leaf-results.mjs` from the Lens Studio log of the runs (`LensStudioLog-2026-11-27-20-30-54-988-44407.txt`) and from the control set. Nothing in this file is typed by hand. The verdict in each row is
+Written by `node tests/tools/leaf-results.mjs` from the Lens Studio log of the runs (`LensStudioLog-2026-11-29-00-21-22-542-da82e.txt`) and from the control set. Nothing in this file is typed by hand. The verdict in each row is
 the LEAF scenario manager's own line, which is the verdict even when the MCP call that started the
 run times out at the transport.
 
@@ -18,35 +18,35 @@ what brings a 205 s scenario inside a 60 s call.
 
 | Scenario | Mode | Verdict | Manager's line | Real s | Session s |
 |---|---|---|---|---|---|
-| C1 | head-aware | PASSED | `[ 25.748s][otohome-c1-head-aware] PASSED` | 25.7 | 142.4 |
-| C1 | timer-only | PASSED | `[ 23.164s][otohome-c1-timer-only] PASSED` | 23.2 | 127.0 |
-| C1b | head-aware | PASSED | `[ 25.564s][otohome-c1b-head-aware] PASSED` | 25.6 | 141.3 |
-| C1b | timer-only | PASSED | `[ 23.111s][otohome-c1b-timer-only] PASSED` | 23.1 | 127.0 |
-| C2 | head-aware | PASSED | `[ 36.273s][otohome-c2-head-aware] PASSED` | 36.3 | 205.3 |
-| C2 | timer-only | PASSED | `[ 23.155s][otohome-c2-timer-only] PASSED` | 23.2 | 126.9 |
-| C3 | head-aware | PASSED | `[ 32.449s][otohome-c3-head-aware] PASSED` | 32.4 | 182.4 |
-| C3 | timer-only | PASSED | `[ 23.124s][otohome-c3-timer-only] PASSED` | 23.1 | 127.0 |
-| C4 | head-aware | PASSED | `[ 11.353s][otohome-c4-head-aware] PASSED` | 11.4 | 54.3 |
-| C4 | timer-only | PASSED | `[ 11.352s][otohome-c4-timer-only] PASSED` | 11.4 | 54.3 |
-| C5 | head-aware | PASSED | `[ 27.238s][otohome-c5-head-aware] PASSED` | 27.2 | 151.4 |
-| C5 | timer-only | PASSED | `[ 23.137s][otohome-c5-timer-only] PASSED` | 23.1 | 126.9 |
-| C6a | head-aware | PASSED | `[ 20.925s][otohome-c6a-head-aware] PASSED` | 20.9 | 111.6 |
-| C6a | timer-only | PASSED | `[ 20.813s][otohome-c6a-timer-only] PASSED` | 20.8 | 111.6 |
-| C6b | head-aware | PASSED | `[ 20.915s][otohome-c6b-head-aware] PASSED` | 20.9 | 111.5 |
-| C6b | timer-only | PASSED | `[ 20.894s][otohome-c6b-timer-only] PASSED` | 20.9 | 111.5 |
-| C6c | head-aware | PASSED | `[ 20.941s][otohome-c6c-head-aware] PASSED` | 20.9 | 111.7 |
-| C6c | timer-only | PASSED | `[ 20.881s][otohome-c6c-timer-only] PASSED` | 20.9 | 111.7 |
-| C7 | head-aware | PASSED | `[ 25.803s][otohome-c7-head-aware] PASSED` | 25.8 | 142.4 |
-| C7 | timer-only | PASSED | `[ 23.051s][otohome-c7-timer-only] PASSED` | 23.1 | 127.0 |
-| C8 | both-modes | PASSED | `[  3.303s][otohome-c8-ui] PASSED` | 3.3 | - |
-| C9 | head-aware | PASSED | `[ 42.511s][otohome-c9-head-aware] PASSED` | 42.5 | - |
-| C9 | timer-only | PASSED | `[ 40.013s][otohome-c9-timer-only] PASSED` | 40.0 | - |
-| Stop | both-modes | PASSED | `[  9.184s][otohome-stop-control] PASSED` | 9.2 | - |
-| safety-2-yes | both-modes | PASSED | `[  4.379s][otohome-safety-2-yes] PASSED` | 4.4 | - |
-| flat-yes | both-modes | PASSED | `[  6.316s][otohome-flat-yes] PASSED` | 6.3 | - |
-| double-pinch | both-modes | PASSED | `[  3.515s][otohome-double-pinch] PASSED` | 3.5 | - |
-| clinician-setup | both-modes | PASSED | `[ 19.600s][otohome-clinician-setup] PASSED` | 19.6 | - |
-| calibration | both-modes | PASSED | `[ 10.571s][otohome-calibration] PASSED` | 10.6 | - |
+| C1 | head-aware | PASSED | `[ 25.758s][otohome-c1-head-aware] PASSED` | 25.8 | 142.4 |
+| C1 | timer-only | PASSED | `[ 23.109s][otohome-c1-timer-only] PASSED` | 23.1 | 127.1 |
+| C1b | head-aware | PASSED | `[ 25.549s][otohome-c1b-head-aware] PASSED` | 25.5 | 141.3 |
+| C1b | timer-only | PASSED | `[ 23.159s][otohome-c1b-timer-only] PASSED` | 23.2 | 127.0 |
+| C2 | head-aware | PASSED | `[ 36.238s][otohome-c2-head-aware] PASSED` | 36.2 | 205.3 |
+| C2 | timer-only | PASSED | `[ 23.082s][otohome-c2-timer-only] PASSED` | 23.1 | 126.9 |
+| C3 | head-aware | PASSED | `[ 32.406s][otohome-c3-head-aware] PASSED` | 32.4 | 182.4 |
+| C3 | timer-only | PASSED | `[ 23.114s][otohome-c3-timer-only] PASSED` | 23.1 | 127.0 |
+| C4 | head-aware | PASSED | `[ 11.276s][otohome-c4-head-aware] PASSED` | 11.3 | 54.3 |
+| C4 | timer-only | PASSED | `[ 11.349s][otohome-c4-timer-only] PASSED` | 11.3 | 54.3 |
+| C5 | head-aware | PASSED | `[ 27.198s][otohome-c5-head-aware] PASSED` | 27.2 | 151.4 |
+| C5 | timer-only | PASSED | `[ 23.120s][otohome-c5-timer-only] PASSED` | 23.1 | 126.9 |
+| C6a | head-aware | PASSED | `[ 20.901s][otohome-c6a-head-aware] PASSED` | 20.9 | 111.6 |
+| C6a | timer-only | PASSED | `[ 20.851s][otohome-c6a-timer-only] PASSED` | 20.9 | 111.6 |
+| C6b | head-aware | PASSED | `[ 20.865s][otohome-c6b-head-aware] PASSED` | 20.9 | 111.5 |
+| C6b | timer-only | PASSED | `[ 20.843s][otohome-c6b-timer-only] PASSED` | 20.8 | 111.5 |
+| C6c | head-aware | PASSED | `[ 20.891s][otohome-c6c-head-aware] PASSED` | 20.9 | 111.7 |
+| C6c | timer-only | PASSED | `[ 20.918s][otohome-c6c-timer-only] PASSED` | 20.9 | 111.7 |
+| C7 | head-aware | PASSED | `[ 25.792s][otohome-c7-head-aware] PASSED` | 25.8 | 142.4 |
+| C7 | timer-only | PASSED | `[ 23.138s][otohome-c7-timer-only] PASSED` | 23.1 | 126.9 |
+| C8 | both-modes | PASSED | `[  3.320s][otohome-c8-ui] PASSED` | 3.3 | - |
+| C9 | head-aware | PASSED | `[ 43.210s][otohome-c9-head-aware] PASSED` | 43.2 | - |
+| C9 | timer-only | PASSED | `[ 40.196s][otohome-c9-timer-only] PASSED` | 40.2 | - |
+| Stop | both-modes | PASSED | `[  9.513s][otohome-stop-control] PASSED` | 9.5 | - |
+| safety-2-yes | both-modes | PASSED | `[  4.435s][otohome-safety-2-yes] PASSED` | 4.4 | - |
+| flat-yes | both-modes | PASSED | `[  6.446s][otohome-flat-yes] PASSED` | 6.4 | - |
+| double-pinch | both-modes | PASSED | `[  3.575s][otohome-double-pinch] PASSED` | 3.6 | - |
+| clinician-setup | both-modes | PASSED | `[ 19.786s][otohome-clinician-setup] PASSED` | 19.8 | - |
+| calibration | both-modes | PASSED | `[ 10.589s][otohome-calibration] PASSED` | 10.6 | - |
 
 ## Measured against expected
 
@@ -278,7 +278,7 @@ Expected: design-brief.md, "Hands and input": a large Stop near each ring. The s
 - ok: the one line is cleared = "", expected ""
 - ok: no grain is left in a ring that is gone = "0", expected "0"
 - ok: the Stop control went with the ring: ""
-- ok: the session clock stopped where Stop was pressed = "4.20", expected "4.20"
+- ok: the session clock stopped where Stop was pressed = "4.43", expected "4.43"
 - ok: and no grain was added after it = "0", expected "0"
 - ok: the stage after Stop = "stopped", expected "stopped"
 - ok: the card after Stop = "stopped", expected "stopped"

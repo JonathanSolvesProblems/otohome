@@ -6,7 +6,7 @@ import { sleep } from "Leaf.lspkg/Utils/common/Utils";
 import { C5_HEAD_AWARE } from "./OtohomeControlSet";
 import { Report, answerTheScreens, findFlow, pinch } from "./UiRunner";
 import { findSession } from "./ScenarioRunner";
-import { HOLD_MS, SCENARIO_DAY, say } from "./CaptureCommon";
+import { SCENARIO_DAY, holdFrame, say } from "./CaptureCommon";
 
 /**
  * Session 2 at the step that drifted last time, with the trail of grains and
@@ -40,6 +40,6 @@ export class CaptureNextSessionGuide extends Scenario {
       await sleep(100);
     }
     say("next session guide", 42.6);
-    await sleep(HOLD_MS);
+    await holdFrame();
   }
 }

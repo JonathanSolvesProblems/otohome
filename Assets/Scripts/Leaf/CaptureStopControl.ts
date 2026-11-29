@@ -6,7 +6,7 @@ import { sleep } from "Leaf.lspkg/Utils/common/Utils";
 import { C1_HEAD_AWARE } from "./OtohomeControlSet";
 import { Report, answerTheScreens, findFlow } from "./UiRunner";
 import { findSession } from "./ScenarioRunner";
-import { HOLD_MS, SCENARIO_DAY, say } from "./CaptureCommon";
+import { SCENARIO_DAY, holdFrame, say } from "./CaptureCommon";
 
 /**
  * The Stop control beside the ring, during step 2's hold. It only exists while
@@ -29,6 +29,6 @@ export class CaptureStopControl extends Scenario {
       await sleep(100);
     }
     say("stop control", 28.9);
-    await sleep(HOLD_MS);
+    await holdFrame();
   }
 }

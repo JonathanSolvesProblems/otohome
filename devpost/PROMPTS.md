@@ -448,3 +448,51 @@ Keep every existing scenario passing. Re-run the whole suite at the end (call `l
 4. Every difference from the brief or the spec, and why.
 5. Anything you found that should change the plan, stated plainly.
 ```
+
+## 29 November: Build: the record card, finished
+
+```text
+You are finishing the build of Otohome in this Lens Studio project, with CLAD and the Lens Studio MCP. The Lens is complete and tested: 29 LEAF scenarios pass (results/leaf/), three Node tests pass, and the README's preview steps are written. This is a short polish session with three fixes and one capture. Start by reading Assets/Scripts/Cards.ts, Assets/Scripts/Logic/RecordRing.ts, Assets/Scripts/Leaf/CaptureCommon.ts and the capture scenarios beside it, then run the three Node tests (`node tests/unit/holdrule.test.mjs`, `sessionclock.test.mjs`, `words.test.mjs`) and `node tests/tools/gen-controlset.mjs --check`. Stop and report if any fails before you change anything.
+
+devpost/visual-spec.md section 10 (the ring record) and section 9 (the record card) are the authority for how the record looks.
+
+## The three fixes
+
+1. **The record card's key is cramped.** Under the ring it reads "held drifted missed" with each mark touching its word. Keep it on one line, with a clear gap between each mark and its word (about the width of one character) and a wider gap between the three items. The marks stay as they are: a short Stone line for held, a broken Alizarin mark for drifted, dim dots for missed.
+2. **A grey dot shows in the captures.** It is the Interaction Kit's cursor for the preview's pointer (it sits at the left of the record card in devpost/shots/record-card.png). Hide the interaction cursor while a capture scenario holds its frame, and only then; it must still work for pressing buttons in the preview and on the glasses.
+3. **The record capture has no drift.** devpost/shots/record-card.png shows a session in which every position was held, so the drift row reads "No drift". Retake it after a session with one drift at position 4 (CaptureCommon's `DRIFT_AT_4` path exists for this), so the ring's lower-left quarter is the broken Alizarin mark and the drift row names position 4 and its degrees, with only the position's name in Alizarin.
+
+## The capture
+
+- With the preview on the "Evening Room" scene, take `devpost/shots/record-card.png` with the Preview panel's screenshot action. Last session that action once ignored its output path and left the old file in place: after saving, check that the file's modification time changed, then look at the image before keeping it.
+- The LEAF overlay only clears when a run ends; let the capture scenario finish its hold before you capture, as last session found.
+- The frame must show: the ring record with the drift quarter, the numerals 1 to 4, the key on one line with its marks spaced, "4 of 4" and "positions held this session", the three rows, and both buttons. No grey dot.
+
+## Tests
+
+- After the fixes, run the record-related scenarios first (`otohome-c9-head-aware`, `otohome-c9-timer-only`, the capture scenario you use), then the whole suite. Call `list_leaf_scenarios` before every `run_leaf_scenario` (the bridge sometimes drops a dispatch), use replay speed 6, and take each verdict from the scenario manager's own log line. Rewrite results/leaf/ with `node tests/tools/leaf-results.mjs`.
+- Keep the three Node tests and `gen-controlset.mjs --check` passing.
+
+## How to drive the preview
+
+- Before the Lens refreshes, reset the preview camera: calibration happens at session start from wherever the camera points.
+- Every camera move is one batched call: `reset`, then one absolute `rotate`.
+- LEAF 2.1.0 matches Interaction Kit 2.0.0. Do not install, upgrade or remove any package.
+- Do not use `asset-graphql`'s `duplicateAsset`; it renamed the source instead of copying it.
+
+## Rules for this session
+
+- Never call QueryRuntimeSceneTool or PreviewInteractTool.
+- Save the scene through the Editor API after every milestone.
+- If a dialog appears in Lens Studio, it blocks the MCP. Do not answer it and do not trust a plugin. Report it and stop.
+- Nothing dark: the display adds light.
+- Do not initialise git, commit or push. Do not edit devpost/design-brief.md, devpost/control-set.md, devpost/control-set.json, devpost/epley-targets.json, devpost/clinical-spec.md or anything under tools/.
+- Write no comments or text that name the coding tools' vendor, and no long dashes in any document.
+
+## Report
+
+1. Each fix: what you changed, with paths.
+2. The capture: its path and what it shows.
+3. The Node tests and every LEAF scenario with pass or fail.
+4. Anything you found that should change the plan, stated plainly.
+```
