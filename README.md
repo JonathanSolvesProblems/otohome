@@ -6,6 +6,16 @@ Someone diagnosed with posterior-canal BPPV is sent home to repeat the Epley man
 
 It is a guide for a manoeuvre a clinician has already prescribed. It does not diagnose BPPV and it never says whether the crystals moved.
 
+![Position 2 in the Lens Studio preview: the ring on the ceiling, 18 grains held, 12 seconds left](devpost/gallery/01-cover.png)
+
+| Before every session | The plain timer against the ring | After the session |
+|---|---|---|
+| ![The first safety screen](devpost/gallery/12-safety.png) | ![A plain timer passed 7 holds out of position, Otohome none](devpost/gallery/09-timer-passes-wrong-holds.png) | ![The record card](devpost/gallery/13-record.png) |
+
+**The result so far.** On ten planted head paths, committed before any Lens code, a plain timer called 7 of its 44 holds done with the face out of position. Otohome called 0 of 42. Both run inside the Lens, in the Lens Studio preview, as LEAF tests ([results/leaf](results/leaf/README.md)), and the Python reference gives the same counts, case for case.
+
+**What it is not, yet.** Everything runs in the Lens Studio preview, which turns the view by yaw and pitch only, so lying down and the head's roll need the glasses. The planted paths are written by me, not recorded from patients; my own recorded session, replayed through the Lens, is the next test.
+
 ## How to run it
 
 ### The Lens
