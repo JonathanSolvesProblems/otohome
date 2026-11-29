@@ -30,8 +30,10 @@ VENDOR = re.compile("|".join(["cla" + "ude", "anthro" + "pic", "n2" + r"\.help"]
 LOCAL_PATH = re.compile(r"[A-Za-z]:[\\/]+Users[\\/]|/c/Users/|One" + r"Drive", re.IGNORECASE)
 DUPLICATE = re.compile(r" 2(\.[^/\\]+)?$")
 SECRETS = re.compile(r"(^|/)(\.mcp\.json|[^/]*\.pem|settings\.local\.json|\.env)$")
-# Files written by other tools whose own text names them; checked for secrets and paths only.
-VENDOR_EXEMPT = {".gitignore", "AGENTS.md", "skills-lock.json"}
+# Files written by Lens Studio are kept out of git; .gitignore and .gitattributes are checked too,
+# because Lens Studio rewrites its own block in them each time it opens the project.
+DOTFILES = {".gitignore", ".gitattributes"}
+VENDOR_EXEMPT = {"skills-lock.json"}
 
 
 def tracked():
@@ -58,7 +60,7 @@ def main():
         if head.startswith(b"version https://git-lfs.github.com/spec"):
             problems.append(f"{rel}: Git LFS pointer instead of the file")
             continue
-        if path.suffix.lower() not in TEXT:
+        if path.suffix.lower() not in TEXT and name not in DOTFILES:
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
         if LOCAL_PATH.search(text) and rel != "tools/check_repo.py":
