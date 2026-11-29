@@ -89,7 +89,8 @@ def main():
     final = "--final" in sys.argv
     for rel in files:
         path = ROOT / rel
-        if path.suffix == ".md" and path.is_file() and "AFTER_THE_BUILD" in path.read_text(encoding="utf-8", errors="replace"):
+        # PROMPTS.md quotes the build prompts word for word, which name the placeholder.
+        if rel != "devpost/PROMPTS.md" and path.suffix == ".md" and path.is_file() and "AFTER_THE_BUILD" in path.read_text(encoding="utf-8", errors="replace"):
             msg = f"{rel}: a placeholder for after the build is still there"
             (problems.append if final else print)(msg if final else "note: " + msg)
 
