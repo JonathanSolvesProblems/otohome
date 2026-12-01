@@ -41,6 +41,8 @@ import { CalibrationScenario } from "./CalibrationScenario";
 import { CaptureHold } from "./CaptureHold";
 import { CaptureCeiling } from "./CaptureCeiling";
 import { CaptureFloor } from "./CaptureFloor";
+import { CaptureDone } from "./CaptureDone";
+import { CaptureEdge } from "./CaptureEdge";
 import { CaptureReplayStep4 } from "./CaptureReplayStep4";
 import { CaptureSafetyScreen } from "./CaptureSafetyScreen";
 import { CaptureSetup } from "./CaptureSetup";
@@ -179,6 +181,14 @@ export class LeafIndex extends BaseScriptComponent {
     {
       id: "otohome-capture-floor",
       typename: CaptureFloor.getTypeName(),
+    },
+    {
+      id: "otohome-capture-done",
+      typename: CaptureDone.getTypeName(),
+    },
+    {
+      id: "otohome-capture-edge",
+      typename: CaptureEdge.getTypeName(),
     },
     {
       id: "otohome-capture-replay-step-4",

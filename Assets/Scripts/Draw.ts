@@ -1,5 +1,6 @@
 // What the ring, the cards and the record all draw with: the unit quad, a mesh
-// built from stroked polylines, text at a size in dmm, and the colours.
+// built from stroked polylines, the solid forms of the ring and the grain, text
+// at a size in dmm, and the colours.
 //
 // Settled in the preview before anything was built on it, and kept here so one
 // reading covers every surface:
@@ -9,6 +10,8 @@
 //    and its own UVs. v runs bottom to top.
 //  - a Text at world scale is `size / 43.886` cm per em, so a size in dmm at a
 //    distance is dmm / 10 * metres * 43.886.
+
+import { RAMP_STEPS, SolidForm, rampBytes } from "./Logic/Solid";
 
 const DEG = Math.PI / 180;
 
@@ -50,6 +53,67 @@ export function buildQuad(): RenderMesh {
   builder.appendIndices([0, 1, 2, 2, 1, 3]);
   builder.updateMesh();
   return builder.getMesh();
+}
+
+/**
+ * A mesh from one of the solid forms of Logic/Solid.ts, in the quad's own
+ * layout so the same material draws either. Built once at startup and never
+ * touched again: a form does not change, it is only shown, hidden and faded.
+ */
+export function buildSolid(form: SolidForm): RenderMesh {
+  const builder = new MeshBuilder([
+    { name: "position", components: 3 },
+    { name: "normal", components: 3 },
+    { name: "texture0", components: 2 },
+  ]);
+  builder.topology = MeshTopology.Triangles;
+  builder.indexType = MeshIndexType.UInt16;
+  builder.appendVerticesInterleaved(form.vertices);
+  builder.appendIndices(form.indices);
+  builder.updateMesh();
+  return builder.getMesh();
+}
+
+/** Rows of a ramp texture. They are all the same, so which one is up is no matter. */
+const RAMP_ROWS = 2;
+
+/**
+ * The ramp of one colour as a texture: every brightness a solid form of that
+ * colour can show, from its underside to its brightest facet, in one row. A
+ * form's vertices each carry a place along it (Logic/Solid.ts), which is how a
+ * form is shaded with no light in the scene. Made once at startup.
+ */
+export function buildRamp(rgb: vec3): Texture {
+  const row = rampBytes([rgb.x, rgb.y, rgb.z]);
+  const data = new Uint8Array(RAMP_STEPS * RAMP_ROWS * 4);
+  for (let r = 0; r < RAMP_ROWS; r += 1) {
+    data.set(row, r * RAMP_STEPS * 4);
+  }
+  const texture = ProceduralTextureProvider.createWithFormat(
+    RAMP_STEPS,
+    RAMP_ROWS,
+    TextureFormat.RGBA8Unorm,
+  );
+  (texture.control as ProceduralTextureProvider).setPixels(0, 0, RAMP_STEPS, RAMP_ROWS, data);
+  return texture;
+}
+
+/**
+ * Turn a flat form's material into a solid form's: the ramp in place of the
+ * drawing, and one side only, so the far side of a form is never drawn through
+ * its near side. The material keeps its depth test off, as the flat forms have
+ * it, so the room in the preview can never hide the ring. That is safe for
+ * these forms because the ring always faces the head: seen from on or near its
+ * axis, no surface facing the eye lies in front of another, which
+ * tests/unit/solid.test.mjs counts from the head and from each eye.
+ */
+export function useRamp(material: Material, ramp: Texture): void {
+  const pass = material.mainPass;
+  pass.baseTex = ramp;
+  pass.twoSided = false;
+  pass.cullMode = CullMode.Back;
+  pass.depthTest = false;
+  pass.depthWrite = false;
 }
 
 /** A polyline to be drawn as a stroke of one width, in centimetres, in XY. */

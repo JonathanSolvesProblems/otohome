@@ -1,8 +1,8 @@
 {
  "about": "Every path scenario of devpost/control-set.json run in the Lens Studio preview as a LEAF test, in both modes: the head-aware hold rule, and the timer-only ablation of control-set.md \"Ablation\" on the same recorded paths. Measured numbers are read out of the Lens Studio log of the runs; expected numbers are devpost/control-set.json's own. The verdict is the LEAF scenario manager's line, not the plugin's.",
- "written": "2026-11-29",
+ "written": "2026-12-01",
  "control_set": "control-set-v1",
- "log": "LensStudioLog-2026-11-29-00-21-22-542-da82e.txt",
+ "log": "LensStudioLog-2026-12-01-07-59-42-744-92ddd.txt",
  "replay_speed": 6,
  "fixed_step_s": 0.03333333333333333,
  "scenarios": 29,
@@ -69,11 +69,11 @@
    "leaf_id": "otohome-c1-head-aware",
    "scenario": "C1",
    "mode": "head-aware",
-   "ran_at": "00:56:32.191",
+   "ran_at": "08:52:56.865",
    "verdict": "PASSED",
-   "wall_s": 25.758,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.758s][otohome-c1-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=142.40 calibration=replay-identity guide=none",
+   "wall_s": 25.725,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.725s][otohome-c1-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=142.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
    "session_s": 142.4,
@@ -173,23 +173,23 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.20 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.30 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.63 s, counting from 10.47 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.77 s, counting from 10.40 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 44.00 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.20 s, counting from 43.87 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.67 s, counting from 77.37 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.67 s, counting from 77.50 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 109.67 s, counting from 110.83 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 109.73 s, counting from 110.93 s)",
      "ok": true
     }
    ],
@@ -315,14 +315,14 @@
    "leaf_id": "otohome-c1-timer-only",
    "scenario": "C1",
    "mode": "timer-only",
-   "ran_at": "00:57:23.677",
+   "ran_at": "08:53:32.813",
    "verdict": "PASSED",
-   "wall_s": 23.109,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.109s][otohome-c1-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=142.40 calibration=replay-identity guide=none",
+   "wall_s": 23.081,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.081s][otohome-c1-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=142.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
-   "session_s": 127.07,
+   "session_s": 126.93,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
@@ -516,11 +516,11 @@
    "leaf_id": "otohome-c1b-head-aware",
    "scenario": "C1b",
    "mode": "head-aware",
-   "ran_at": "00:57:52.424",
+   "ran_at": "08:54:05.845",
    "verdict": "PASSED",
-   "wall_s": 25.549,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.549s][otohome-c1b-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=141.32 calibration=replay-identity guide=none",
+   "wall_s": 25.568,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.568s][otohome-c1b-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=141.32 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 141.32,
    "session_s": 141.3,
@@ -620,23 +620,23 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.60 s, counting from 2.20 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.33 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.70 s, counting from 10.37 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.87 s, counting from 10.43 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.10 s, counting from 43.97 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.10 s, counting from 43.87 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.63 s, counting from 77.47 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.70 s, counting from 77.37 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 109.27 s, counting from 109.97 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 109.17 s, counting from 109.77 s)",
      "ok": true
     }
    ],
@@ -762,14 +762,14 @@
    "leaf_id": "otohome-c1b-timer-only",
    "scenario": "C1b",
    "mode": "timer-only",
-   "ran_at": "00:58:24.298",
+   "ran_at": "08:54:41.869",
    "verdict": "PASSED",
-   "wall_s": 23.159,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.159s][otohome-c1b-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=141.32 calibration=replay-identity guide=none",
+   "wall_s": 23.133,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.133s][otohome-c1b-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=141.32 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 141.32,
-   "session_s": 126.97,
+   "session_s": 127,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
@@ -963,11 +963,11 @@
    "leaf_id": "otohome-c2-head-aware",
    "scenario": "C2",
    "mode": "head-aware",
-   "ran_at": "00:58:53.090",
+   "ran_at": "08:55:15.122",
    "verdict": "PASSED",
-   "wall_s": 36.238,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 36.238s][otohome-c2-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=205.34 calibration=replay-identity guide=none",
+   "wall_s": 36.234,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 36.234s][otohome-c2-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=205.34 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 205.34,
    "session_s": 205.33,
@@ -1075,23 +1075,23 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.67 s, counting from 2.30 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.27 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.63 s, counting from 10.37 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 10.40 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.20 s, counting from 43.93 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.10 s, counting from 43.93 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 136.70 s, counting from 137.33 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 136.70 s, counting from 137.37 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 172.57 s, counting from 173.90 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 172.57 s, counting from 173.80 s)",
      "ok": true
     }
    ],
@@ -1222,11 +1222,11 @@
    "leaf_id": "otohome-c2-timer-only",
    "scenario": "C2",
    "mode": "timer-only",
-   "ran_at": "00:59:34.412",
+   "ran_at": "08:56:02.422",
    "verdict": "PASSED",
-   "wall_s": 23.082,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.082s][otohome-c2-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=205.34 calibration=replay-identity guide=none",
+   "wall_s": 23.13,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.130s][otohome-c2-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=205.34 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 205.34,
    "session_s": 126.93,
@@ -1431,11 +1431,11 @@
    "leaf_id": "otohome-c3-head-aware",
    "scenario": "C3",
    "mode": "head-aware",
-   "ran_at": "01:00:02.836",
+   "ran_at": "08:56:36.199",
    "verdict": "PASSED",
-   "wall_s": 32.406,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 32.406s][otohome-c3-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=182.37 calibration=replay-identity guide=none",
+   "wall_s": 32.471,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 32.471s][otohome-c3-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=182.37 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 182.37,
    "session_s": 182.37,
@@ -1539,23 +1539,23 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.60 s, counting from 2.40 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.30 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.83 s, counting from 50.23 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.73 s, counting from 50.20 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 83.17 s, counting from 83.90 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 83.07 s, counting from 83.90 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 116.70 s, counting from 117.40 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 116.80 s, counting from 117.37 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 149.70 s, counting from 150.93 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 149.67 s, counting from 151.00 s)",
      "ok": true
     }
    ],
@@ -1682,14 +1682,14 @@
    "leaf_id": "otohome-c3-timer-only",
    "scenario": "C3",
    "mode": "timer-only",
-   "ran_at": "01:00:40.311",
+   "ran_at": "08:57:19.608",
    "verdict": "PASSED",
-   "wall_s": 23.114,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.114s][otohome-c3-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=182.37 calibration=replay-identity guide=none",
+   "wall_s": 23.087,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.087s][otohome-c3-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=182.37 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 182.37,
-   "session_s": 127,
+   "session_s": 127.03,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
@@ -1888,11 +1888,11 @@
    "leaf_id": "otohome-c4-head-aware",
    "scenario": "C4",
    "mode": "head-aware",
-   "ran_at": "01:01:08.106",
+   "ran_at": "08:57:56.242",
    "verdict": "PASSED",
-   "wall_s": 11.276,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.276s][otohome-c4-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=54.35 calibration=replay-identity guide=none",
+   "wall_s": 11.31,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.310s][otohome-c4-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=54.35 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 54.35,
    "session_s": 54.33,
@@ -1936,7 +1936,7 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.67 s, counting from 2.27 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.23 s)",
      "ok": true
     }
    ],
@@ -1991,11 +1991,11 @@
    "leaf_id": "otohome-c4-timer-only",
    "scenario": "C4",
    "mode": "timer-only",
-   "ran_at": "01:01:24.041",
+   "ran_at": "08:58:18.484",
    "verdict": "PASSED",
-   "wall_s": 11.349,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.349s][otohome-c4-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=54.35 calibration=replay-identity guide=none",
+   "wall_s": 11.323,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.323s][otohome-c4-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=54.35 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 54.35,
    "session_s": 54.33,
@@ -2126,11 +2126,11 @@
    "leaf_id": "otohome-c5-head-aware",
    "scenario": "C5",
    "mode": "head-aware",
-   "ran_at": "01:01:40.014",
+   "ran_at": "08:58:42.467",
    "verdict": "PASSED",
-   "wall_s": 27.198,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 27.198s][otohome-c5-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=151.40 calibration=replay-identity guide=none",
+   "wall_s": 27.222,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 27.222s][otohome-c5-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=151.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 151.4,
    "session_s": 151.4,
@@ -2234,23 +2234,23 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.30 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.67 s, counting from 2.33 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.63 s, counting from 10.40 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.67 s, counting from 10.50 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.10 s, counting from 43.87 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.23 s, counting from 44.00 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 85.73 s, counting from 86.43 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 85.63 s, counting from 86.43 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 118.73 s, counting from 119.93 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 118.70 s, counting from 119.83 s)",
      "ok": true
     }
    ],
@@ -2390,14 +2390,14 @@
    "leaf_id": "otohome-c5-timer-only",
    "scenario": "C5",
    "mode": "timer-only",
-   "ran_at": "01:02:12.037",
+   "ran_at": "08:59:21.834",
    "verdict": "PASSED",
-   "wall_s": 23.12,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.120s][otohome-c5-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=151.40 calibration=replay-identity guide=none",
+   "wall_s": 23.053,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.053s][otohome-c5-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=151.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 151.4,
-   "session_s": 126.93,
+   "session_s": 126.97,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
@@ -2591,11 +2591,11 @@
    "leaf_id": "otohome-c6a-head-aware",
    "scenario": "C6a",
    "mode": "head-aware",
-   "ran_at": "01:02:39.785",
+   "ran_at": "08:59:55.510",
    "verdict": "PASSED",
-   "wall_s": 20.901,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.901s][otohome-c6a-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.58 calibration=replay-identity guide=none",
+   "wall_s": 20.951,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.951s][otohome-c6a-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.58 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 111.58,
    "session_s": 111.57,
@@ -2667,11 +2667,11 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.57 s, counting from 2.23 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.33 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.70 s, counting from 10.37 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.73 s, counting from 10.37 s)",
      "ok": true
     },
     {
@@ -2679,7 +2679,7 @@
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.60 s, counting from 77.13 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.63 s, counting from 77.10 s)",
      "ok": true
     }
    ],
@@ -2794,11 +2794,11 @@
    "leaf_id": "otohome-c6a-timer-only",
    "scenario": "C6a",
    "mode": "timer-only",
-   "ran_at": "01:03:06.262",
+   "ran_at": "09:00:28.858",
    "verdict": "PASSED",
-   "wall_s": 20.851,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.851s][otohome-c6a-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.58 calibration=replay-identity guide=none",
+   "wall_s": 20.916,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.916s][otohome-c6a-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.58 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 111.58,
    "session_s": 111.57,
@@ -2989,11 +2989,11 @@
    "leaf_id": "otohome-c6b-head-aware",
    "scenario": "C6b",
    "mode": "head-aware",
-   "ran_at": "01:03:31.950",
+   "ran_at": "09:01:01.540",
    "verdict": "PASSED",
-   "wall_s": 20.865,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.865s][otohome-c6b-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.55 calibration=replay-identity guide=none",
+   "wall_s": 20.892,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.892s][otohome-c6b-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.55 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 111.55,
    "session_s": 111.53,
@@ -3061,15 +3061,15 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.27 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.60 s, counting from 2.30 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.70 s, counting from 10.37 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 10.37 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.13 s, counting from 43.97 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.10 s, counting from 43.87 s)",
      "ok": true
     }
    ],
@@ -3166,11 +3166,11 @@
    "leaf_id": "otohome-c6b-timer-only",
    "scenario": "C6b",
    "mode": "timer-only",
-   "ran_at": "01:03:58.519",
+   "ran_at": "09:02:23.536",
    "verdict": "PASSED",
-   "wall_s": 20.843,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.843s][otohome-c6b-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.55 calibration=replay-identity guide=none",
+   "wall_s": 20.894,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.894s][otohome-c6b-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.55 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 111.55,
    "session_s": 111.53,
@@ -3361,11 +3361,11 @@
    "leaf_id": "otohome-c6c-head-aware",
    "scenario": "C6c",
    "mode": "head-aware",
-   "ran_at": "01:04:25.864",
+   "ran_at": "09:02:58.487",
    "verdict": "PASSED",
-   "wall_s": 20.891,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.891s][otohome-c6c-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.68 calibration=replay-identity guide=none",
+   "wall_s": 20.949,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.949s][otohome-c6c-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.68 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 111.68,
    "session_s": 111.67,
@@ -3441,19 +3441,19 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.20 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.67 s, counting from 2.23 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 10.40 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.70 s, counting from 10.47 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.87 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.10 s, counting from 43.97 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.63 s, counting from 77.10 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.70 s, counting from 77.20 s)",
      "ok": true
     }
    ],
@@ -3569,11 +3569,11 @@
    "leaf_id": "otohome-c6c-timer-only",
    "scenario": "C6c",
    "mode": "timer-only",
-   "ran_at": "01:04:52.412",
+   "ran_at": "09:03:32.519",
    "verdict": "PASSED",
-   "wall_s": 20.918,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.918s][otohome-c6c-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.68 calibration=replay-identity guide=none",
+   "wall_s": 20.979,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.979s][otohome-c6c-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.68 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 111.68,
    "session_s": 111.67,
@@ -3756,11 +3756,11 @@
    "leaf_id": "otohome-c7-head-aware",
    "scenario": "C7",
    "mode": "head-aware",
-   "ran_at": "01:05:19.244",
+   "ran_at": "09:04:06.516",
    "verdict": "PASSED",
-   "wall_s": 25.792,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.792s][otohome-c7-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=head-aware speed=6.00 freeze=142.40 calibration=replay-identity guide=none",
+   "wall_s": 25.724,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.724s][otohome-c7-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=head-aware speed=6.00 freeze=142.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
    "session_s": 142.4,
@@ -3860,23 +3860,23 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.23 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.30 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.67 s, counting from 10.40 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.63 s, counting from 10.63 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.87 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.27 s, counting from 44.00 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.90 s, counting from 77.43 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.63 s, counting from 77.40 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 109.73 s, counting from 110.83 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 109.90 s, counting from 111.03 s)",
      "ok": true
     }
    ],
@@ -4002,14 +4002,14 @@
    "leaf_id": "otohome-c7-timer-only",
    "scenario": "C7",
    "mode": "timer-only",
-   "ran_at": "01:05:51.129",
+   "ran_at": "09:04:46.371",
    "verdict": "PASSED",
-   "wall_s": 23.138,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.138s][otohome-c7-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=timer-only speed=6.00 freeze=142.40 calibration=replay-identity guide=none",
+   "wall_s": 23.097,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.097s][otohome-c7-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=timer-only speed=6.00 freeze=142.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
-   "session_s": 126.87,
+   "session_s": 126.97,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
@@ -4203,10 +4203,10 @@
    "leaf_id": "otohome-c8-ui",
    "scenario": "C8",
    "mode": "both-modes",
-   "ran_at": "01:06:20.271",
+   "ran_at": "09:05:22.555",
    "verdict": "PASSED",
-   "wall_s": 3.32,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [  3.320s][otohome-c8-ui] PASSED",
+   "wall_s": 3.288,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  3.288s][otohome-c8-ui] PASSED",
    "session_start_line": null,
    "replay_speed": null,
    "path_end_s": null,
@@ -4299,11 +4299,11 @@
    "leaf_id": "otohome-c9-head-aware",
    "scenario": "C9",
    "mode": "head-aware",
-   "ran_at": "01:06:30.169",
+   "ran_at": "09:05:38.810",
    "verdict": "PASSED",
-   "wall_s": 43.21,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 43.210s][otohome-c9-head-aware] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=3.00 freeze=50.00 calibration=replay-identity guide=step3@30deg",
+   "wall_s": 42.758,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 42.758s][otohome-c9-head-aware] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=3.00 freeze=50.00 calibration=replay-identity depth=on guide=step3@30deg",
    "replay_speed": null,
    "path_end_s": null,
    "session_s": null,
@@ -4391,11 +4391,11 @@
    "leaf_id": "otohome-c9-timer-only",
    "scenario": "C9",
    "mode": "timer-only",
-   "ran_at": "01:07:23.314",
+   "ran_at": "09:06:34.185",
    "verdict": "PASSED",
-   "wall_s": 40.196,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 40.196s][otohome-c9-timer-only] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=3.00 freeze=50.00 calibration=replay-identity guide=none",
+   "wall_s": 39.993,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 39.993s][otohome-c9-timer-only] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=3.00 freeze=50.00 calibration=replay-identity depth=on guide=none",
    "replay_speed": null,
    "path_end_s": null,
    "session_s": null,
@@ -4475,11 +4475,11 @@
    "leaf_id": "otohome-stop-control",
    "scenario": "Stop",
    "mode": "both-modes",
-   "ran_at": "01:08:11.927",
+   "ran_at": "09:07:26.231",
    "verdict": "PASSED",
-   "wall_s": 9.513,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [  9.513s][otohome-stop-control] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=4.00 freeze=142.40 calibration=replay-identity guide=none",
+   "wall_s": 9.38,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  9.380s][otohome-stop-control] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=4.00 freeze=142.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": null,
    "path_end_s": null,
    "session_s": null,
@@ -4539,7 +4539,7 @@
      "ok": true
     },
     {
-     "text": "the session clock stopped where Stop was pressed = \"4.43\", expected \"4.43\"",
+     "text": "the session clock stopped where Stop was pressed = \"4.23\", expected \"4.23\"",
      "ok": true
     },
     {
@@ -4579,10 +4579,10 @@
    "leaf_id": "otohome-safety-2-yes",
    "scenario": "safety-2-yes",
    "mode": "both-modes",
-   "ran_at": "01:08:28.442",
+   "ran_at": "09:07:48.017",
    "verdict": "PASSED",
-   "wall_s": 4.435,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [  4.435s][otohome-safety-2-yes] PASSED",
+   "wall_s": 4.54,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  4.540s][otohome-safety-2-yes] PASSED",
    "session_start_line": null,
    "replay_speed": null,
    "path_end_s": null,
@@ -4683,10 +4683,10 @@
    "leaf_id": "otohome-flat-yes",
    "scenario": "flat-yes",
    "mode": "both-modes",
-   "ran_at": "01:08:38.817",
+   "ran_at": "09:08:07.245",
    "verdict": "PASSED",
-   "wall_s": 6.446,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [  6.446s][otohome-flat-yes] PASSED",
+   "wall_s": 6.741,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  6.741s][otohome-flat-yes] PASSED",
    "session_start_line": null,
    "replay_speed": null,
    "path_end_s": null,
@@ -4779,10 +4779,10 @@
    "leaf_id": "otohome-double-pinch",
    "scenario": "double-pinch",
    "mode": "both-modes",
-   "ran_at": "01:08:51.259",
+   "ran_at": "09:08:41.103",
    "verdict": "PASSED",
-   "wall_s": 3.575,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [  3.575s][otohome-double-pinch] PASSED",
+   "wall_s": 3.761,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  3.761s][otohome-double-pinch] PASSED",
    "session_start_line": "[otohome-leaf] double-pinch both-modes no session started on a screen nobody read  ok",
    "replay_speed": null,
    "path_end_s": null,
@@ -4799,7 +4799,7 @@
      "ok": true
     },
     {
-     "text": "the second pinch reached the new screen 0.05 s after it appeared",
+     "text": "the second pinch reached the new screen 0.06 s after it appeared",
      "ok": true
     },
     {
@@ -4831,11 +4831,11 @@
    "leaf_id": "otohome-clinician-setup",
    "scenario": "clinician-setup",
    "mode": "both-modes",
-   "ran_at": "01:09:02.211",
+   "ran_at": "09:09:09.139",
    "verdict": "PASSED",
-   "wall_s": 19.786,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 19.786s][otohome-clinician-setup] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=head-aware speed=12.00 freeze=146.40 calibration=replay-identity guide=none",
+   "wall_s": 20.941,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.941s][otohome-clinician-setup] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=head-aware speed=12.00 freeze=146.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": null,
    "path_end_s": null,
    "session_s": null,
@@ -4923,11 +4923,11 @@
    "leaf_id": "otohome-calibration",
    "scenario": "calibration",
    "mode": "both-modes",
-   "ran_at": "01:09:28.332",
+   "ran_at": "09:10:33.776",
    "verdict": "PASSED",
-   "wall_s": 10.589,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 10.589s][otohome-calibration] PASSED",
-   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=device rule=head-aware speed=1.00 freeze=off calibration=look-along-bed guide=none",
+   "wall_s": 11.864,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.864s][otohome-calibration] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=device rule=head-aware speed=1.00 freeze=off calibration=look-along-bed depth=on guide=none",
    "replay_speed": null,
    "path_end_s": null,
    "session_s": null,

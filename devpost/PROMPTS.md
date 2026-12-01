@@ -496,3 +496,86 @@ devpost/visual-spec.md section 10 (the ring record) and section 9 (the record ca
 3. The Node tests and every LEAF scenario with pass or fail.
 4. Anything you found that should change the plan, stated plainly.
 ```
+
+## 01 December: Build: depth for the ring and the grains
+
+```text
+You are continuing the build of Otohome in this Lens Studio project, with CLAD and the Lens Studio MCP. The Lens is complete and tested: 29 LEAF scenarios pass (results/leaf/), three Node tests pass, and the flow runs from the clinician setup to the record card. Start by reading Assets/Scripts/Session.ts (the ring, the grains, the trail and their draw path), Assets/Scripts/Draw.ts, Assets/Scripts/Logic/GrainLayout.ts, .design/brand/CHARTER.md and devpost/visual-spec.md sections 4 to 6. Then run the three Node tests (`node tests/unit/holdrule.test.mjs`, `sessionclock.test.mjs`, `words.test.mjs`), `node tests/tools/gen-controlset.mjs --check`, and LEAF `otohome-c1-head-aware`. Stop and report if any fails before you change anything.
+
+## This session's goal: give the ring and the grains real depth
+
+Today the ring and every grain are flat textures on quads. On a pair of glasses with two eyes, and in the video the judges watch, they read as stickers. This session makes them solid objects, in a way the charter's own reasons support: a semicircular canal is a tube with one way out, and an ear crystal is a six-sided barrel with pointed ends. Nothing about what the Lens decides changes. Only the form of three things changes: the ring, the green grains, and the three stone grains of the trail.
+
+### The ring becomes the canal: a tube
+
+- A torus section with exactly the flat ring's footprint: 32 cm across, the tube 6.4 cm thick (the old stroke), the inner opening 19.2 cm across, the gap 6.4 cm wide with flat cut ends, 45 degrees from the room's up toward the ear being treated. Seen straight on, its outline must match `ring-open.png` to within a pixel or two. When the hold is done the tube is whole (the outline of `ring-closed.png`).
+- It is 6.4 cm deep, centred on the plane the flat ring sat in. Still 1.5 m from the head along the step's direction, still facing the head, still placed every frame the way it is now.
+
+### The grains become ear crystals
+
+- One mesh: a six-sided barrel lying on its side with a six-sided point at each end. Seen from the front its outline is the same long hexagon as `grain.png`, 2:1, 2.93 cm long, with a flat facet facing the viewer, so three body facets show.
+- Each lies level in the room, at its place in GrainLayout.ts, in the ring's plane. The clear gap between neighbours stays, so they can still be counted at a glance. The three trail grains use the same mesh in Stone.
+- They appear as they do now: a 200 ms fade while settling 4 mm. No other movement.
+
+### How they are lit: by the room's up, baked, never moving
+
+- No scene lights and nothing dark: the display adds light. Shade each surface with a brightness baked into the mesh (vertex colours or a tiny ramp), from where the surface faces: surfaces facing the room's up and the wearer are brightest, the underside is dimmest, and the dimmest is never below 60% of the full colour. The shading is fixed to the object, not to the view, so nothing shimmers or slides when the head turns.
+- Colour stays the charter's: Calcein for the ring and its grains, Stone for the trail. The brightest facets may lift toward white by at most 15%. No highlights that read as gloss, no transparency tricks, no outlines.
+- The Moved state still dims the ring and its grains to 50%, and only then. The closing, the fades and every timing stay as they are.
+
+### What must not happen (the charter's laws 3, 9, 13 and 26)
+
+- No spin, tumble, pulse, bob, sparkle or glint. The person's room has just been spinning; the ring is the one fixed thing they look at. A grain settles 4 mm as it appears, and that is the only movement.
+- Nothing dark, no shadows, no outline meant to read as black.
+- No sorting faults: at every step's direction, with the ring in the centre of the view and at its edge, no back face may show through a front face and no grain may flicker in front of or behind the tube. The room in the preview must still never hide the ring.
+- No mesh is rebuilt after startup. Say how many triangles the Lens now draws at most.
+
+### A switch, so the two can be compared
+
+- One input on Session, `depth`, on by default. Off draws exactly what the Lens draws today, from the same textures. Both must work for a whole session.
+
+Use CLAD's skills for runtime meshes and for materials (the mesh-builder and materials skills) rather than guessing the API.
+
+## Compare them in the preview
+
+With the preview on the "Evening Room" scene, take each of these twice, once with `depth` off into `tmp/ab/flat/` and once with it on into `tmp/ab/depth/`, with the same file names and the same framing as the existing capture scenarios use (so a pair lines up pixel for pixel apart from the form):
+
+- `cover-ceiling.png` (step 2, about 18 grains, "12 seconds left."),
+- `floor-step-4.png` (step 4 counting),
+- `step4-done.png` (the whole tube with all 30 grains, "Done."),
+- `replay-step-4.png` (the three stone grains of the trail),
+- `stop-control.png`,
+- and one more pair, `edge.png`: step 2 counting with the face 18 degrees off the target, so the ring sits at the edge of the view.
+
+Do not write into devpost/shots/ this session; the choice between the two looks is made after you report. Look at every image before you keep it. If an image shows a fault from the list above, fix it and take the pair again. A capture must not carry the LEAF status banner or the interaction cursor; if the banner cannot be kept out, keep it to a strip at the very top and say so.
+
+## Tests
+
+- With `depth` on: the whole LEAF suite (29 scenarios). Call `list_leaf_scenarios` before every `run_leaf_scenario` (the bridge sometimes drops a dispatch), use replay speed 6, and take each verdict from the scenario manager's own log line. Rewrite results/leaf/ with `node tests/tools/leaf-results.mjs`.
+- With `depth` off: `otohome-c1-head-aware`, `otohome-c2-head-aware` and `otohome-c9-head-aware`.
+- Keep the three Node tests and `gen-controlset.mjs --check` passing. Leave `depth` on at the end and save the scene.
+
+## How to drive the preview
+
+- Before the Lens refreshes, reset the preview camera: calibration happens at session start from wherever the camera points.
+- Every camera move is one batched call: `reset`, then one absolute `rotate`.
+- A replay turns the Lens's camera but not the preview's room; after freezing a frame, turn the preview camera to the same direction so the room behind matches, as the existing captures did.
+- The Preview panel's screenshot action once ignored its output path: after saving, check the file's modification time, then look at the image.
+- LEAF 2.1.0 matches Interaction Kit 2.0.0. Do not install, upgrade or remove any package. Do not use `asset-graphql`'s `duplicateAsset`.
+
+## Rules for this session
+
+- Never call QueryRuntimeSceneTool or PreviewInteractTool.
+- Save the scene through the Editor API after every milestone.
+- If a dialog appears in Lens Studio, it blocks the MCP. Do not answer it and do not trust a plugin. Report it and stop.
+- Do not initialise git, commit or push. Do not edit devpost/design-brief.md, devpost/visual-spec.md, devpost/control-set.md, devpost/control-set.json, devpost/epley-targets.json, devpost/clinical-spec.md, .design/ or anything under tools/.
+- Write no comments or text that name the coding tools' vendor, and no long dashes in any document.
+
+## Report
+
+1. What you built: the meshes, the shading, the switch, with paths, and the most triangles drawn at once.
+2. The six pairs: for each, the two paths and what differs, in one line. Then your own plain judgement: which look is better for a person lying in bed with vertigo, and which reads better in a small video, and why. If the flat one is better anywhere, say so.
+3. The Node tests and every LEAF scenario with pass or fail, in both settings as asked.
+4. Every difference from the charter or the spec, and why.
+5. Anything you found that should change the plan, stated plainly.
+```

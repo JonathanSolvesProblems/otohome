@@ -10,7 +10,7 @@
 // by the same calibration, and only then is the planted path replayed. Nothing
 // is staged by a fixture and nothing skips the flow.
 
-import { sleep } from "Leaf.lspkg/Utils/common/Utils";
+import { findSceneObjectByName, sleep } from "Leaf.lspkg/Utils/common/Utils";
 import { SIK } from "SpectaclesInteractionKit.lspkg/SIK";
 import { findSession } from "./ScenarioRunner";
 import { Report, answerTheScreens, findFlow } from "./UiRunner";
@@ -48,17 +48,33 @@ export const DRIFT_AT_4: number[][] = [
 ];
 
 /**
+ * The object LEAF draws its status line with: a strip across the top of the
+ * view with the scenario's last log line in it. It is LEAF's own, made the
+ * first time LEAF logs to the screen, which is before any scenario's body runs.
+ */
+const LEAF_STATUS_OBJECT = "LeafDebugUICamera";
+
+/**
  * Hold the frozen frame for a screenshot, with the Interaction Kit's cursor
  * hidden only for this: it still has to work for a press on a button before
  * and after the hold, in the preview and on the glasses, so it is hidden here
- * and shown again once the hold ends rather than disabled for good.
+ * and shown again once the hold ends rather than disabled for good. LEAF's
+ * status line goes the same way: it is not part of the Lens, so it is off for
+ * the hold and back on after it, where the verdict is written.
  */
 export async function holdFrame(): Promise<void> {
   const cursors = SIK.CursorController.getAllCursors();
   for (let i = 0; i < cursors.length; i += 1) {
     cursors[i].hide(0);
   }
+  const status = findSceneObjectByName(LEAF_STATUS_OBJECT);
+  if (status) {
+    status.enabled = false;
+  }
   await sleep(HOLD_MS);
+  if (status) {
+    status.enabled = true;
+  }
   for (let i = 0; i < cursors.length; i += 1) {
     cursors[i].show(0);
   }

@@ -39,7 +39,8 @@ Sentence case everywhere. No full stop or comma in a title. The line always ends
 
 ## 4. The ring
 
-- Texture: `ring-open.png` while a hold is open, `ring-closed.png` when it is done. Both are white on transparent; tint them Calcein.
+- Form (added 1 December, after the brief): a tube, like the canal it stands for. A torus section with the flat ring's footprint, 6.4 cm thick and 6.4 cm deep, with flat cut ends at the gap; whole when the hold is done. Seen straight on, its outline is the outline of `ring-open.png` and `ring-closed.png`. It is shaded by brightness baked into the mesh from where each surface faces (up in the room and toward the wearer is brightest), in Calcein only, never darker than the floor set in `Assets/Scripts/Logic/Solid.ts`, with no lights, no gloss and nothing that changes as the head turns. A blind comparison of the two forms on six paired captures chose this one (8 against 3 for reading as an object in the room).
+- The flat form is kept behind one switch (`depth` off on the Session component): `ring-open.png` while a hold is open, `ring-closed.png` when it is done, both white on transparent, tinted Calcein.
 - Size and place: 32 cm across, 1.5 m from the head along the step's target direction (`epley-targets.json`), facing the head. That is 12.2 degrees across, about 38% of the glasses' view width, so a grain is still readable in compressed video. Stroke 6.4 cm, inner radius 9.6 cm, gap 6.4 cm. Keep these real sizes in the preview whatever its field of view.
 - The gap sits 45 degrees from the room's up, toward the ear being treated: upper right for a right ear, upper left for a left ear. The textures are drawn gap-up, so turn the ring's quad 45 degrees about its own axis (clockwise as seen by the wearer for a right ear). "Up" is world up projected onto the ring's plane, whatever the head's roll; in the preview there is no roll.
 - The grains are not turned with the ring. Their layout's y axis is the room's up, so the pile lies level.
@@ -63,7 +64,8 @@ Near the edge of the tolerance the ring sits near the edge of the view: with the
 
 ## 5. The grains
 
-- Texture: `grain.png`, white on transparent, 2:1. Tint Calcein. Every grain is the same clean shape and lies level.
+- Form (added 1 December): an ear crystal, a six-sided barrel lying on its side with a six-sided point at each end, 24 triangles. Seen from the front its outline is the long hexagon of `grain.png`, 2:1, with a flat facet toward the wearer, so three facets show as three even steps of brightness. Calcein in the ring, Stone in the trail. Every grain is the same shape and lies level.
+- With `depth` off: `grain.png`, white on transparent, 2:1, tinted Calcein.
 - Where each one settles: `grain-layout.json` gives 30 grains as x, y (in units of the ring's inner radius, origin at the ring's centre, y up in the room). Its rotation and texture number are always 0. Grain length is 0.305 of the inner radius, 2.9 cm. The grains sit on a staggered lattice with a clear gap all round, so they can be counted, and the rows follow the ring's inner curve.
 - Grain i appears when the hold timer passes i seconds, and stays. The layout fills each row from the middle outward, so a row never shows a hole. A 30 s hold shows 30 grains; the 5 s settle at step 1 shows 5.
 - Appearing: fade in over 200 ms while settling 4 mm downward. No other movement.
@@ -144,6 +146,33 @@ Cards are drawn as light, like everything else: Stone text (Regular, nothing und
 - Title: "4 of 4" very large, then "positions held this session" under it
 - Rows, each a light label over a SemiBold value: "The outer ring is this session" over "Session 2 of 3 today"; "Drifted once, then held" over "Position 4, 12 degrees" (the position name in Alizarin; with no drift the row reads "No drift" over "All four held steady"); "Next session" over "2:00 p.m."
 - Buttons: Done for now / Skip ahead to 2:00 p.m. The second button exists only in the preview build, where it stands in for the clock, and its label says what it does.
+
+**The programme's end** (`clinical-spec.md` 2.5; added 1 December, after the brief)
+
+The home sessions are a programme with an end: three sessions a day until 24 hours pass without positional vertigo (Radtke 2004), a return to the clinician if a week of sessions has not cleared it, and a reassessment within a month (AAO-HNS 2017, KAS 7a). The Lens keeps the day the first session was done and asks one question a day.
+
+**Once a day from the second day, before the day's first session and before the safety screens**
+- Title: A day without spinning
+- Body: In the last 24 hours, has lying down, rolling over or looking up set off spinning?
+- Buttons: Yes, it has / No, not once (equal weight)
+- "Yes, it has" goes on (to the week card when it is due, then the safety screens).
+- "No, not once" leads to the end card. This is the one place the Lens takes the person's word about the vertigo itself.
+
+**The sessions end** (an ordinary card, no frame: it is not a stop for danger)
+- Title: You can stop the sessions
+- Body: 24 hours without positional spinning is where the home sessions end. Tell your clinician at your follow-up visit, by 27 December. If the spinning comes back, contact them before you start again.
+- Button: Close
+- After it, the Lens offers no session: starting it shows this card again, until the clinician's setup is done again (the same way the lying-flat stop is lifted). The record stays.
+- The date is one month after the day of the first session, written as a day and a month.
+
+**After a week** (from the eighth day after the first session, once a day, after "Yes, it has")
+- Title: A week of sessions
+- Body: In one trial 95% of people were clear of spinning within a week. Contact your clinician now: another canal or another cause may need checking.
+- Button: OK (goes on to the safety screens; it is a prompt, not a stop)
+
+**The record card** gains one row when it fits the display area with nothing under 22 dmm and nothing clipped: "Follow-up visit" over "By 27 December". If it does not fit, leave the record as it is and say so.
+
+Neither card says the vertigo is cured or that the crystals moved (`voice.md`). The end card reports the person's own answer and the protocol's rule.
 
 The sources for each sign and question are in `clinical-spec.md` Part 2. The grouping into two screens is a design choice explained there.
 

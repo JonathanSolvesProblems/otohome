@@ -52,6 +52,8 @@ const HAND_WRITTEN = [
   { id: "otohome-capture-hold", cls: "CaptureHold", from: "./CaptureHold" },
   { id: "otohome-capture-ceiling", cls: "CaptureCeiling", from: "./CaptureCeiling" },
   { id: "otohome-capture-floor", cls: "CaptureFloor", from: "./CaptureFloor" },
+  { id: "otohome-capture-done", cls: "CaptureDone", from: "./CaptureDone" },
+  { id: "otohome-capture-edge", cls: "CaptureEdge", from: "./CaptureEdge" },
   { id: "otohome-capture-replay-step-4", cls: "CaptureReplayStep4", from: "./CaptureReplayStep4" },
   { id: "otohome-capture-safety-screen", cls: "CaptureSafetyScreen", from: "./CaptureSafetyScreen" },
   { id: "otohome-capture-setup", cls: "CaptureSetup", from: "./CaptureSetup" },

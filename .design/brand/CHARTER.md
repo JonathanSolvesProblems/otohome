@@ -14,7 +14,7 @@ The laws every surface obeys: the Lens, the cards, the gallery slides, the video
 
 6. **A green grain is a second.** One settles in the ring for each second the hold counts, 30 for a 30 second hold. A green grain never appears for any other reason. Because the grain is the count (details 7, 8). The same outline in stone white marks the way to the ring and the items of a list, and never sits inside the ring.
 7. **Grains stay.** When the count pauses the grains wait where they are. None is ever removed within a hold. Because the count never resets.
-8. **A grain is a long hexagon,** the outline of an ear crystal (detail 7): one clean shape, lying level, with a clear gap to its neighbours so the grains can be counted. Never a circle, a dot or a square.
+8. **A grain is a long hexagon,** the outline of an ear crystal (detail 7): one clean shape, lying level, with a clear gap to its neighbours so the grains can be counted. Never a circle, a dot or a square. In the Lens it has the crystal's depth too: a six-sided barrel with pointed ends whose outline is that hexagon, as the ring there is a tube with the eye chart's outline. Depth is form only: it is lit by the room's up, baked in, and it never turns, glints or moves.
 9. **The way to the ring is three grains of one size,** evenly spaced from where the face points toward the ring. Never an arrow with a head, never a line that animates, and no ramp in size or brightness, which would read as movement.
 
 ## Colour

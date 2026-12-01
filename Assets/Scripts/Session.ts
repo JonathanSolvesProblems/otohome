@@ -7,6 +7,11 @@
 // the next step when the rule says a hold is done. Sizes, colours and wording are
 // devpost/visual-spec.md sections 4 to 8.
 //
+// The ring and the grains have two forms, chosen by the `depth` input. Off, they
+// are the flat textures of visual-spec.md. On, the ring is a tube and each grain
+// a six-sided crystal (Logic/Solid.ts), with the same footprint, the same
+// places, the same fades and the same timings. Only the form differs.
+//
 // Settled in the preview before anything was built on it:
 //  - quat.lookAt(forward, up) turns the object's local +Z onto `forward`.
 //  - the plane mesh preset lies in its own XZ plane, so the quad here is built
@@ -16,10 +21,16 @@
 
 import { Frame, HoldRule, Step, StepLog, nextSessionGuide, stepsFromRows } from "./Logic/HoldRule";
 import { HOLD_RULE, stepRowsForSide } from "./Logic/Targets";
-import { GRAIN_LENGTH, GRAIN_SPOTS, INNER_RADIUS_OVER_OUTER } from "./Logic/GrainLayout";
+import {
+  GRAIN_LENGTH,
+  GRAIN_SPOTS,
+  INNER_RADIUS_OVER_OUTER,
+  STROKE_OVER_DIAMETER,
+} from "./Logic/GrainLayout";
+import { crystalForm, triangleCount, tubeForm } from "./Logic/Solid";
 import { SessionClock } from "./Logic/SessionClock";
 import { BedFrame, HeadPose, MODE_DEVICE, MODE_REPLAY } from "./HeadPose";
-import { CALCEIN, STONE, buildQuad, textSize } from "./Draw";
+import { CALCEIN, STONE, buildQuad, buildRamp, buildSolid, textSize, useRamp } from "./Draw";
 import {
   LINE_DONE,
   LINE_GUIDE,
@@ -38,6 +49,8 @@ const DEG = Math.PI / 180;
 const WORLD_UP = new vec3(0, 1, 0);
 const QUAD_FACE = new vec3(0, 0, 1);
 const UNIT_SCALE = new vec3(1, 1, 1);
+/** A solid form's colour is in its ramp, so its material is tinted with none. */
+const NO_TINT = new vec3(1, 1, 1);
 
 // ---------------------------------------------------------------- sizes
 
@@ -55,6 +68,19 @@ const INNER_RADIUS_CM = (RING_OUTER_CM / 2) * INNER_RADIUS_OVER_OUTER;
 const GRAIN_LEN_CM = GRAIN_LENGTH * INNER_RADIUS_CM;
 const GRAIN_QUAD_W_CM = GRAIN_LEN_CM / GRAIN_TEX_SPAN;
 const GRAIN_QUAD_H_CM = GRAIN_QUAD_W_CM / 2;
+
+// The solid forms, from the same sizes. The tube is as thick as the flat ring's
+// stroke and its slot as wide, and the crystal fills the flat grain's outline.
+const STROKE_CM = RING_OUTER_CM * STROKE_OVER_DIAMETER;
+const TUBE_RADIUS_CM = STROKE_CM / 2;
+const TUBE_CENTRE_CM = RING_OUTER_CM / 2 - TUBE_RADIUS_CM;
+/** Stations round the whole ring, and sides of the tube's own section. */
+const TUBE_AROUND = 64;
+const TUBE_SIDES = 16;
+/** The flat top edge of the drawn grain spans this much of its length, off the png. */
+const GRAIN_FLAT_OVER_LENGTH = 0.492;
+/** A flat grain sits just in front of the flat ring. A crystal sits in its plane. */
+const FLAT_GRAIN_FORWARD_CM = 0.5;
 
 /** 24 dmm, which is 3.6 cm of em square at 1.5 m. */
 const TEXT_SIZE = textSize(24, RING_DISTANCE_CM / 100);
@@ -151,7 +177,16 @@ export class Session extends BaseScriptComponent {
   @hint("Replay only: stop the clock at this session time for a capture. Negative is off")
   freezeAtS: number = -1;
 
-  private quad!: RenderMesh;
+  @input
+  @hint("On draws the ring as a tube and the grains as crystals. Off draws the flat textures")
+  depth: boolean = true;
+
+  /** The right and the left ear's open tube, when `depth` is on. */
+  private tubeRight: RenderMesh | null = null;
+  private tubeLeft: RenderMesh | null = null;
+  private ringOpenVisual!: RenderMeshVisual;
+  /** How far in front of the ring's plane a grain sits. */
+  private grainForwardCm = FLAT_GRAIN_FORWARD_CM;
   private headPose!: HeadPose;
   private rule: HoldRule | null = null;
   private clock: SessionClock | null = null;
@@ -223,7 +258,6 @@ export class Session extends BaseScriptComponent {
   // ------------------------------------------------------------ lifecycle
 
   onAwake(): void {
-    this.quad = buildQuad();
     this.build();
     this.createEvent("OnStartEvent").bind(() => {
       if (this.autoStart) {
@@ -236,12 +270,89 @@ export class Session extends BaseScriptComponent {
   // ------------------------------------------------------------ building
 
   private build(): void {
+    // The meshes, the ramps and the scales of whichever form `depth` chose.
+    // Every mesh the session will ever draw is made here, once.
+    let ringOpenMesh: RenderMesh;
+    let ringClosedMesh: RenderMesh;
+    let grainMesh: RenderMesh;
+    let ringScale = UNIT_SCALE;
+    let grainScale = UNIT_SCALE;
+    let calcein: Texture | null = null;
+    let stone: Texture | null = null;
+    if (this.depth) {
+      const openRight = tubeForm(
+        TUBE_CENTRE_CM,
+        TUBE_RADIUS_CM,
+        TUBE_RADIUS_CM,
+        GAP_FROM_UP_DEG,
+        TUBE_AROUND,
+        TUBE_SIDES,
+      );
+      const openLeft = tubeForm(
+        TUBE_CENTRE_CM,
+        TUBE_RADIUS_CM,
+        TUBE_RADIUS_CM,
+        -GAP_FROM_UP_DEG,
+        TUBE_AROUND,
+        TUBE_SIDES,
+      );
+      const whole = tubeForm(TUBE_CENTRE_CM, TUBE_RADIUS_CM, 0, 0, TUBE_AROUND, TUBE_SIDES);
+      const crystal = crystalForm(
+        GRAIN_LEN_CM,
+        GRAIN_QUAD_H_CM,
+        GRAIN_LEN_CM * GRAIN_FLAT_OVER_LENGTH,
+      );
+      this.tubeRight = buildSolid(openRight);
+      this.tubeLeft = buildSolid(openLeft);
+      ringOpenMesh = this.tubeRight;
+      ringClosedMesh = buildSolid(whole);
+      grainMesh = buildSolid(crystal);
+      calcein = buildRamp(CALCEIN);
+      stone = buildRamp(STONE);
+      this.grainForwardCm = 0;
+      print(
+        "[otohome] forms depth=on triangles ring_open=" +
+          triangleCount(openRight) +
+          " ring_whole=" +
+          triangleCount(whole) +
+          " grain=" +
+          triangleCount(crystal),
+      );
+    } else {
+      const quad = buildQuad();
+      ringOpenMesh = quad;
+      ringClosedMesh = quad;
+      grainMesh = quad;
+      ringScale = new vec3(RING_QUAD_CM, RING_QUAD_CM, 1);
+      grainScale = new vec3(GRAIN_QUAD_W_CM, GRAIN_QUAD_H_CM, 1);
+      this.grainForwardCm = FLAT_GRAIN_FORWARD_CM;
+      print("[otohome] forms depth=off triangles ring_open=2 ring_whole=2 grain=2");
+    }
+    const ringColour = this.depth ? NO_TINT : CALCEIN;
+    const trailColour = this.depth ? NO_TINT : STONE;
+
     this.ringRoot = global.scene.createSceneObject("Otohome Ring");
-    this.ringOpen = this.quadObject("Ring open", this.ringRoot, this.ringOpenMat, 10);
-    this.ringOpenTint = this.addTint(this.materialOf(this.ringOpen), CALCEIN);
-    this.ringClosed = this.quadObject("Ring closed", this.ringRoot, this.ringClosedMat, 10);
-    this.ringClosedTint = this.addTint(this.materialOf(this.ringClosed), CALCEIN);
-    const ringScale = new vec3(RING_QUAD_CM, RING_QUAD_CM, 1);
+    this.ringOpen = this.formObject(
+      "Ring open",
+      this.ringRoot,
+      ringOpenMesh,
+      this.ringOpenMat,
+      10,
+      calcein,
+    );
+    this.ringOpenVisual = this.ringOpen.getComponent(
+      "Component.RenderMeshVisual",
+    ) as RenderMeshVisual;
+    this.ringOpenTint = this.addTint(this.materialOf(this.ringOpen), ringColour);
+    this.ringClosed = this.formObject(
+      "Ring closed",
+      this.ringRoot,
+      ringClosedMesh,
+      this.ringClosedMat,
+      10,
+      calcein,
+    );
+    this.ringClosedTint = this.addTint(this.materialOf(this.ringClosed), ringColour);
     this.ringOpen.getTransform().setLocalScale(ringScale);
     this.ringClosed.getTransform().setLocalScale(ringScale);
 
@@ -249,14 +360,20 @@ export class Session extends BaseScriptComponent {
     // room's up as its y axis, so the pile lies level.
     this.grainsRoot = global.scene.createSceneObject("Otohome Grains");
     this.grainsRoot.getTransform().setWorldScale(UNIT_SCALE);
-    const grainScale = new vec3(GRAIN_QUAD_W_CM, GRAIN_QUAD_H_CM, 1);
     for (let i = 0; i < GRAIN_SPOTS.length; i += 1) {
-      const g = this.quadObject("Grain " + (i + 1), this.grainsRoot, this.grainMat, 11);
+      const g = this.formObject(
+        "Grain " + (i + 1),
+        this.grainsRoot,
+        grainMesh,
+        this.grainMat,
+        11,
+        calcein,
+      );
       const gt = g.getTransform();
       gt.setLocalScale(grainScale);
       gt.setLocalRotation(quat.quatIdentity());
       this.grains.push(g);
-      this.grainTint.push(this.addTint(this.materialOf(g), CALCEIN));
+      this.grainTint.push(this.addTint(this.materialOf(g), ringColour));
       this.grainAppearS.push(-1);
       this.grainShown.push(false);
       this.grainSettled.push(false);
@@ -287,14 +404,15 @@ export class Session extends BaseScriptComponent {
     this.line.textFill.color = new vec4(STONE.x, STONE.y, STONE.z, 1);
     this.line.renderOrder = 13;
 
-    const trailScale = new vec3(GRAIN_QUAD_W_CM, GRAIN_QUAD_H_CM, 1);
+    // The trail is the same form as the grains, in Stone, upright to the view
+    // it is fixed to.
     for (let i = 0; i < TRAIL_DEG.length; i += 1) {
-      const g = this.quadObject("Trail " + (i + 1), view, this.trailMat, 12);
+      const g = this.formObject("Trail " + (i + 1), view, grainMesh, this.trailMat, 12, stone);
       const tt = g.getTransform();
-      tt.setLocalScale(trailScale);
+      tt.setLocalScale(grainScale);
       tt.setLocalRotation(quat.quatIdentity());
       this.trail.push(g);
-      this.trailTint.push(this.addTint(this.materialOf(g), STONE));
+      this.trailTint.push(this.addTint(this.materialOf(g), trailColour));
     }
 
     this.hideAll();
@@ -339,19 +457,30 @@ export class Session extends BaseScriptComponent {
     this.line.text = text;
   }
 
-  private quadObject(
+  /**
+   * One drawn thing: a mesh with its own copy of a material. With a ramp it is
+   * a solid form, shaded by the ramp; without one it is a flat form, drawn from
+   * the material's own texture.
+   */
+  private formObject(
     name: string,
     parent: SceneObject,
+    mesh: RenderMesh,
     material: Material,
     order: number,
+    ramp: Texture | null,
   ): SceneObject {
     const o = global.scene.createSceneObject(name);
     o.setParent(parent);
     const v = o.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
-    v.mesh = this.quad;
+    v.mesh = mesh;
     v.clearMaterials();
     // Its own copy, so one grain can fade without taking the rest with it.
-    v.addMaterial(material.clone());
+    const own = material.clone();
+    if (ramp !== null) {
+      useRamp(own, ramp);
+    }
+    v.addMaterial(own);
     v.renderOrder = order;
     return o;
   }
@@ -485,6 +614,12 @@ export class Session extends BaseScriptComponent {
     this.guideDone = false;
     this.ticked = 0;
 
+    // The tube for the ear being treated. Both were built at startup: this only
+    // chooses which one is shown.
+    if (this.depth && this.tubeRight !== null && this.tubeLeft !== null) {
+      this.ringOpenVisual.mesh = side === "left" ? this.tubeLeft : this.tubeRight;
+    }
+
     this.shownIndex = this.indexOfStep(step);
     this.shownSinceS = 0;
     this.closedAtS = null;
@@ -517,6 +652,8 @@ export class Session extends BaseScriptComponent {
         (mode === MODE_REPLAY && freezeAtS >= 0 ? fmt(freezeAtS, 2) : "off") +
         " calibration=" +
         this.calibration +
+        " depth=" +
+        (this.depth ? "on" : "off") +
         " guide=" +
         (this.guideStep > 0 ? "step" + this.guideStep + "@" + fmt(this.guideDeg, 0) + "deg" : "none"),
     );
@@ -903,11 +1040,17 @@ export class Session extends BaseScriptComponent {
       this.ringFacing = quat.lookAt(dir.uniformScale(-1), WORLD_UP);
       // The gap turns 45 degrees from the room's up toward the ear being treated:
       // clockwise as the wearer sees it for a right ear, which is negative about
-      // the quad's own +Z because that axis points back at the head.
-      const gapSign = this.side === "left" ? 1 : -1;
-      this.ringRolled = this.ringFacing.multiply(
-        quat.angleAxis(gapSign * GAP_FROM_UP_DEG * DEG, QUAD_FACE),
-      );
+      // the quad's own +Z because that axis points back at the head. A tube is
+      // not turned here: its gap is built into it at that angle (Logic/Solid.ts),
+      // so that it is lit by the room's up and does not carry its light round.
+      if (this.depth) {
+        this.ringRolled = this.ringFacing;
+      } else {
+        const gapSign = this.side === "left" ? 1 : -1;
+        this.ringRolled = this.ringFacing.multiply(
+          quat.angleAxis(gapSign * GAP_FROM_UP_DEG * DEG, QUAD_FACE),
+        );
+      }
       this.ringStep = step.step;
     }
 
@@ -970,7 +1113,7 @@ export class Session extends BaseScriptComponent {
             new vec3(
               spot.x * INNER_RADIUS_CM,
               spot.y * INNER_RADIUS_CM + GRAIN_SETTLE_CM * (1 - p),
-              0.5,
+              this.grainForwardCm,
             ),
           );
         this.grainSettled[i] = p >= 1;

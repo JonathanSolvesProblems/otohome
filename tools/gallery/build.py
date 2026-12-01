@@ -355,17 +355,19 @@ def slide_timer():
         body.append(f'<circle cx="{x + 8}" cy="{y - 8}" r="8" fill="{C["alizarin"]}"/>'
                     f'<text x="{x + 28}" y="{y}" class="lab">{esc(c["scenario"])} · position {c["step"]} · '
                     f'{c["error_deg"]:.0f}° off <tspan class="dim">(limit {c["tolerance_deg"]:.0f}°)</tspan></text>')
-    n_paths = len({run.get("scenario", run.get("id")) for run in r["runs"]})
-    return (f"A plain timer passed {to['holds_outside_tolerance']} holds out of position. "
-            f"Otohome passed {'none' if ha['holds_outside_tolerance'] == 0 else ha['holds_outside_tolerance']}",
-            f"results/leaf · {r['passed']} of {r['scenarios']} LEAF tests passing in the Lens Studio preview",
+    kinds = {sc["id"]: sc["kind"] for sc in json.loads(cp.control_set_file().read_text(encoding="utf-8"))["scenarios"]}
+    n_paths = len({run["scenario"] for run in r["runs"] if kinds.get(run["scenario"]) == "path"})
+    ran_on = sum(1 for c in wrong if c["scenario"] == "C3")
+    return (f"Tested as a plain timer, it passed {to['holds_outside_tolerance']} holds out of position. "
+            f"As Otohome, {'none' if ha['holds_outside_tolerance'] == 0 else ha['holds_outside_tolerance']}",
+            f"A test of the rule · results/leaf · {r['passed']} of {r['scenarios']} LEAF tests passing in the preview",
             svg("".join(body)),
-            f"The {n_paths} planted head paths of the control set (committed before any Lens code), each replayed through the Lens "
-            "twice in the Lens Studio preview with LEAF: once with Otohome's hold rule, once as a plain timer that counts from the "
-            "moment a step appears. A hold is out of position when the face is outside the step's tolerance from the guideline "
-            "target at the moment the hold is called done. The timer's largest misses (path C3) are steps it ran through while "
-            "the head was still at the step before, which is what a printed sheet does. The Python reference gives the same "
-            "counts, case for case.")
+            f"A test of the hold rule, not evidence from patients. The {n_paths} head paths of the control set were written "
+            "and committed before any Lens code. Each is replayed through the Lens twice in the Lens Studio preview with "
+            "LEAF: once with Otohome's rule, once as a plain timer that counts from the moment a position appears, the way a "
+            "printed sheet or a timer app does. A hold is out of position when the face is outside the position's tolerance "
+            f"at the moment the hold is called done. {ran_on} of the timer's misses (path C3) are positions it ran through "
+            "while the head was still in the one before. A separate reference of the rule gives the same counts.")
 
 
 SHOTS = DEVPOST / "shots"
@@ -403,8 +405,8 @@ def capture(file, headline, badge, caption, focus="50% 50%", crop=None):
 
 
 slide_cover = capture(
-    "cover-ceiling.png", "The count waits until your face is where a physio would put it", "position 2",
-    "Otohome in the Lens Studio preview: position 2 of the Epley for the right ear. The ring sits on the ceiling where the "
+    "cover-ceiling.png", "The seconds count only while your face is on the ring", "position 2",
+    "Otohome in the Lens Studio preview: position 2 of the Epley for the right ear, lying back. The ring is overhead, where the "
     "face must point, its gap toward the ear being treated; 18 grains have settled, one for each second the face was on "
     "the ring and the head was still, and 12 seconds are left.", "50% 56%")
 slide_floor = capture(
@@ -426,7 +428,7 @@ slide_safety = capture(
     "Epley (devpost/clinical-spec.md, Part 2). A yes ends the session with the reason; no ring appears.",
     crop=(0.10, 0.33, 0.90, 0.95))
 slide_record = capture(
-    "record-card.png", "After the session, a record a physio can read", "the record card",
+    "record-card.png", "After the session, a record for the follow-up visit", "the record card",
     "The record after a session with one drift: one quarter of the ring per position, placed where that position's "
     "ring was in the room, with position 4 broken and in red where the head drifted 30 degrees mid-hold before holding "
     "again; four of four positions held, and when the next session is due. The record is kept between sessions.",
@@ -436,6 +438,164 @@ slide_next = capture(
     "Session 2 at position 3, the position where the head drifted most in session 1 (planted path C5). From the moment the "
     "position begins, a trail of grains leads toward its ring with the line \"Last time you drifted here.\" until the face "
     "is on the ring. The tolerances never change.", "50% 56%")
+
+
+# ---------------------------------------------------------------- slide: the bed, the head and the five rings
+# The head's places are typical ones (sitting 80 cm above the mattress, lying 16 cm above it); the directions
+# are the guideline's, from devpost/epley-targets.json.
+
+# ---- the scene, in the bed's own frame: x the person's right, y up, z toward the foot of the bed (metres)
+FLOOR_Y = -0.50
+SIT_HEAD = (0.0, 0.80, -0.30)
+LIE_HEAD = (0.0, 0.16, -0.95)
+SIDE_HEAD = (-0.10, 0.16, -0.95)
+HIPS = (0.0, 0.06, -0.30)
+FEET = (0.0, 0.06, 0.70)
+HEAD_R = 0.11
+RING_M = 1.5           # the Lens draws each ring this far along the step's direction
+RING_OUT, RING_IN = 0.16, 0.096
+GAP_HALF_DEG = 14.5
+
+# ---- the view: from the person's left side, a little toward the foot, looking across the bed and toward its head
+YAW, PITCH = math.radians(115), math.radians(20)
+F = (math.sin(YAW) * math.cos(PITCH), -math.sin(PITCH), math.cos(YAW) * math.cos(PITCH))
+R = (math.cos(YAW), 0.0, -math.sin(YAW))
+U = (math.sin(YAW) * math.sin(PITCH), math.cos(PITCH), math.cos(YAW) * math.sin(PITCH))
+SCALE, OX, OY = 215.0, 352.0, 392.0
+
+
+def dot(a, b):
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def add(a, b, k=1.0):
+    return (a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k)
+
+
+def cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def unit(a):
+    n = math.sqrt(dot(a, a)) or 1.0
+    return (a[0] / n, a[1] / n, a[2] / n)
+
+
+def P(p):
+    """Bed-frame point to slide pixels (orthographic)."""
+    return (OX + dot(p, R) * SCALE, OY - dot(p, U) * SCALE)
+
+
+def depth(p):
+    return dot(p, F)
+
+
+def poly(points, fill, stroke="none", sw=0, opacity=1.0, dash=""):
+    d = " ".join(f"{x:.1f},{y:.1f}" for x, y in (P(p) for p in points))
+    da = f' stroke-dasharray="{dash}"' if dash else ""
+    return (f'<polygon points="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" '
+            f'stroke-linejoin="round" opacity="{opacity}"{da}/>')
+
+
+def line(a, b, stroke, sw, dash="", opacity=1.0, cap="round"):
+    (x1, y1), (x2, y2) = P(a), P(b)
+    da = f' stroke-dasharray="{dash}"' if dash else ""
+    return (f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{stroke}" stroke-width="{sw}" '
+            f'stroke-linecap="{cap}" opacity="{opacity}"{da}/>')
+
+
+def box(x0, x1, y0, y1, z0, z1, top, side, end):
+    """The three faces of a box this view can see: the person's-left side, the foot end, and the top."""
+    out = [poly([(x0, y0, z0), (x0, y1, z0), (x0, y1, z1), (x0, y0, z1)], side),
+           poly([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], end),
+           poly([(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], top)]
+    return "".join(out)
+
+
+def ring_at(head, face, treated_right=True, closed=False):
+    """The ring 1.5 m along a direction (or where that line meets the floor), facing the head."""
+    d = unit(face)
+    dist = RING_M
+    if d[1] < 0:                       # do not draw a ring under the floor
+        dist = min(dist, (FLOOR_Y + 0.02 - head[1]) / d[1])
+    k = dist / RING_M
+    centre = add(head, d, dist)
+    up = (0.0, 1.0, 0.0)
+    upp = unit(add(up, d, -dot(up, d)))          # the room's up, laid into the ring's plane
+    right = unit(cross(upp, d))                  # the wearer's right in that plane (left-handed frame)
+    gap = math.radians(45 if treated_right else -45)
+    half = math.radians(0 if closed else GAP_HALF_DEG)
+    pts_out, pts_in = [], []
+    n = 72
+    for i in range(n + 1):
+        a = gap + half + (2 * math.pi - 2 * half) * i / n
+        v = add((0, 0, 0), upp, math.cos(a))
+        v = add(v, right, math.sin(a))
+        pts_out.append(add(centre, v, RING_OUT * k))
+        pts_in.append(add(centre, v, RING_IN * k))
+    return centre, dist, poly(pts_out + pts_in[::-1], C["calcein"])
+
+
+def figure():
+    stone, dim = C["stone"], C["stone_dim"]
+    out = []
+    # sitting, as a ghost: positions 1 and 5
+    out.append(line(HIPS, (0, 0.64, -0.30), dim, 13, opacity=0.55))
+    (cx, cy) = P(SIT_HEAD)
+    out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{HEAD_R * SCALE:.1f}" fill="{C["felt"]}" stroke="{dim}" '
+               f'stroke-width="5" opacity="0.8"/>')
+    # lying: positions 2 to 4
+    out.append(line(HIPS, FEET, stone, 15))
+    out.append(line(HIPS, (0, 0.11, -0.76), stone, 17))
+    (cx, cy) = P(LIE_HEAD)
+    out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{HEAD_R * SCALE:.1f}" fill="{stone}"/>')
+    return "".join(out)
+
+
+NUM_AT = {1: (0, -58), 2: (-58, 0), 3: (56, 0), 4: (46, 6), 5: (-56, 0)}
+SHOWN = {1: "Turn your head right", 2: "Lie back", 3: "Turn your head left", 4: "Roll onto your left side", 5: "Sit up slowly"}
+
+
+def slide_overview():
+    targets = json.loads((DEVPOST / "epley-targets.json").read_text(encoding="utf-8"))
+    body = []
+    # the floor and the bed
+    body.append(poly([(-1.32, FLOOR_Y, -1.5), (1.15, FLOOR_Y, -1.5), (1.15, FLOOR_Y, 1.15), (-1.32, FLOOR_Y, 1.15)],
+                     C["felt_deep"], opacity=0.55))
+    body.append(box(-0.72, 0.72, FLOOR_Y, -0.24, -1.08, 1.02, "#2f3026", "#24251d", "#1f2019"))
+    body.append(box(-0.70, 0.70, -0.24, 0.0, -1.06, 1.00, "#55574a", "#3f4136", "#35372d"))
+    body.append(box(-0.36, 0.36, 0.0, 0.07, -1.02, -0.68, "#6b6d5e", "#55574a", "#4b4d41"))
+    body.append(figure())
+    heads = {1: SIT_HEAD, 2: LIE_HEAD, 3: LIE_HEAD, 4: SIDE_HEAD, 5: SIT_HEAD}
+    items = []
+    for s in targets["right"]:
+        head = heads[s["step"]]
+        centre, dist, ring = ring_at(head, s["face_dir"], closed=False)
+        start = add(head, unit(s["face_dir"]), HEAD_R + 0.03)
+        ray = line(start, add(head, unit(s["face_dir"]), dist - RING_OUT * dist / RING_M - 0.03), C["stone_dim"], 2.5, dash="2 9")
+        items.append((depth(centre), s, centre, ray + ring))
+    for _, s, centre, markup in sorted(items, key=lambda it: -it[0]):
+        body.append(markup)
+        (x, y) = P(centre)
+        dx, dy = NUM_AT[s["step"]]
+        body.append(f'<text x="{x + dx:.1f}" y="{y + dy + 10:.1f}" text-anchor="middle" class="big" font-size="30">{s["step"]}</text>')
+    # the list, on the right
+    lx, ly = 915, 120
+    for i, s in enumerate(targets["right"]):
+        y = ly + i * 78
+        hold = f'hold {s["hold_s"]} s' if s["step"] != 5 else f'stay {s["hold_s"]} s'
+        where = {1: "beside you, to the right", 2: "overhead, to the right", 3: "overhead, to the left",
+                 4: "down, to the left", 5: "straight ahead"}[s["step"]]
+        body.append(f'<text x="{lx}" y="{y}" class="big" font-size="34">{s["step"]}</text>'
+                    f'<text x="{lx + 44}" y="{y - 4}" class="lab" font-weight="600">{esc(SHOWN[s["step"]])}</text>'
+                    f'<text x="{lx + 44}" y="{y + 26}" class="lab dim">ring {where} · {hold}</text>')
+    return ("Four positions, then sit up. A ring marks where your face points in each",
+            "AAO-HNS guideline 2017 · right ear · devpost/epley-targets.json",
+            svg("".join(body)),
+            "The Epley manoeuvre for the right ear, seen from behind the head of the bed. Each ring is drawn 1.5 m along the "
+            "direction the guideline gives for the face at that position (devpost/epley-targets.json), from where the head is "
+            "then: sitting for positions 1 and 5, lying back for 2 and 3, on the left side for 4. The ring for position 4 is "
+            "drawn where its line meets the floor.")
 
 
 def find_session():
@@ -502,19 +662,24 @@ def slide_session():
 
 SLIDES = [
     ("01-cover", slide_cover),
-    ("02-the-miss", slide_errors),
-    ("03-where-to-look", slide_targets),
-    ("04-the-ring", slide_ring),
-    ("05-the-count-waits", slide_drift),
-    ("06-short-never-starts", slide_short),
-    ("07-broken-rules-caught", slide_breaks),
-    ("08-my-session", slide_session),
-    ("09-timer-passes-wrong-holds", slide_timer),
-    ("10-position-4", slide_floor),
-    ("11-short-replayed", slide_replay),
-    ("12-safety", slide_safety),
-    ("13-record", slide_record),
-    ("14-next-session", slide_next),
+    ("02-overview", slide_overview),
+    ("03-position-4", slide_floor),
+    ("04-safety", slide_safety),
+    ("05-record", slide_record),
+    ("06-next-session", slide_next),
+    ("07-timer-test", slide_timer),
+    ("08-the-miss", slide_errors),
+    ("09-my-session", slide_session),
+]
+# Method slides, off the project page since 1 December (a cold read found the gallery was mostly charts).
+# Each still builds when named: python tools/gallery/build.py x-count-waits
+EXTRA = [
+    ("x-count-waits", slide_drift),
+    ("x-short-never-starts", slide_short),
+    ("x-broken-rules-caught", slide_breaks),
+    ("x-where-to-look", slide_targets),
+    ("x-the-ring", slide_ring),
+    ("x-short-replayed", slide_replay),
 ]
 SESSION_DIR = None
 
@@ -528,10 +693,11 @@ def main(argv=None):
     if "--out" in argv:
         i = argv.index("--out"); OUT = Path(argv[i + 1]); del argv[i:i + 2]
     wanted = [s for s in SLIDES if not argv or any(s[0].startswith(a) for a in argv)]
+    wanted += [s for s in EXTRA if any(s[0].startswith(a) for a in argv)]
     OUT.mkdir(parents=True, exist_ok=True)
     captions = {}
     cap_file = OUT / "captions.json"
-    if cap_file.exists():
+    if cap_file.exists() and argv:
         captions = json.loads(cap_file.read_text(encoding="utf-8"))
     problems = []
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
