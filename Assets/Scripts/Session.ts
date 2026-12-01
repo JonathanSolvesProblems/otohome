@@ -28,6 +28,7 @@ import {
   STROKE_OVER_DIAMETER,
 } from "./Logic/GrainLayout";
 import { crystalForm, triangleCount, tubeForm } from "./Logic/Solid";
+import { LINE_BELOW_DEG, LINE_DMM, TRAIL_DEG, trailSpots } from "./Logic/Trail";
 import { SessionClock } from "./Logic/SessionClock";
 import { BedFrame, HeadPose, MODE_DEVICE, MODE_REPLAY } from "./HeadPose";
 import { CALCEIN, STONE, buildQuad, buildRamp, buildSolid, textSize, useRamp } from "./Draw";
@@ -36,6 +37,11 @@ import {
   LINE_GUIDE,
   LINE_HOLD_STILL,
   LINE_MOVED,
+  SAY_GUIDE,
+  SAY_HOLD_STILL,
+  SAY_MOVED,
+  SAY_TEN_SECONDS,
+  instructionSayId,
   instructionsFor,
   secondsLeftLine,
 } from "./Logic/Words";
@@ -83,9 +89,9 @@ const GRAIN_FLAT_OVER_LENGTH = 0.492;
 const FLAT_GRAIN_FORWARD_CM = 0.5;
 
 /** 24 dmm, which is 3.6 cm of em square at 1.5 m. */
-const TEXT_SIZE = textSize(24, RING_DISTANCE_CM / 100);
-/** The line sits this far below the centre of the view. */
-const TEXT_BELOW_DEG = 9;
+const TEXT_SIZE = textSize(LINE_DMM, RING_DISTANCE_CM / 100);
+/** The line sits this far below the centre of the view (Logic/Trail.ts). */
+const TEXT_BELOW_DEG = LINE_BELOW_DEG;
 /** The gap sits this far from the room's up, toward the ear being treated. */
 const GAP_FROM_UP_DEG = 45;
 
@@ -95,12 +101,16 @@ const FADE_S = 0.25;
 /** A grain fades in over this long while settling GRAIN_SETTLE_CM downward. */
 const GRAIN_FADE_S = 0.2;
 const GRAIN_SETTLE_CM = 0.4;
-/** The three trail grains, in degrees from the centre of the view. */
-const TRAIL_DEG = [3, 5.5, 8];
 /** Off target after the count began: the one dimmed state. */
 const MOVED_OPACITY = 0.5;
 /** Below this a quad is not drawn at all, rather than drawn with no light. */
 const MIN_ALPHA = 0.01;
+
+// The spoken lines (visual-spec.md 8, the Spoken column).
+/** "Hold still." is not said again within this long of the last time, in session seconds. */
+const HOLD_STILL_AGAIN_S = 4;
+/** "Ten seconds left." is said once, when a hold longer than this has this long left. */
+const TEN_LEFT_S = 10;
 
 // ---------------------------------------------------------------- words
 
@@ -135,6 +145,16 @@ export interface StateMark {
   step: number;
   state: string;
   trail: boolean;
+}
+
+/** A line the Lens said, for the scenarios to assert against. */
+export interface SaidMark {
+  /** Session time, or -1 for a line said while no session was running. */
+  tS: number;
+  /** The step it was said at, or 0 for a line that belongs to no step. */
+  step: number;
+  /** The line's id in Logic/Words.ts. */
+  id: string;
 }
 
 /** The hold timer read at one session time, for the control set's timer_at. */
@@ -217,10 +237,14 @@ export class Session extends BaseScriptComponent {
   private shownSinceS = 0;
   private closedAtS: number | null = null;
   private grainAppearS: number[] = [];
+  /** How far through its fade each grain was last drawn, 0 to 1. */
+  private grainFade: number[] = [];
   private grainShown: boolean[] = [];
   private grainSettled: boolean[] = [];
   private trailShown = false;
   private lastState = "";
+  /** The step the last state mark was written for. */
+  private lastMarkStep = 0;
   private lastLine = "";
 
   /** The ring's direction and roll, which only change when the step does. */
@@ -231,6 +255,18 @@ export class Session extends BaseScriptComponent {
 
   private stateLog: StateMark[] = [];
   private probes: TimerProbe[] = [];
+
+  /**
+   * Every line said since a scenario last cleared the list. It is not cleared
+   * when a session begins, because the calibration line is said before one.
+   */
+  private said: SaidMark[] = [];
+  /** The step whose own line has been said, so it is said once. */
+  private spokenStep = 0;
+  /** The step "Ten seconds left." has been said for. */
+  private tenSaidStep = 0;
+  /** When "Hold still." was last said, in session seconds, or -1. */
+  private holdStillSaidS = -1;
 
   /** The sounds, and the Stop control, both handed in by the flow. */
   private sound: Sound | null = null;
@@ -375,6 +411,7 @@ export class Session extends BaseScriptComponent {
       this.grains.push(g);
       this.grainTint.push(this.addTint(this.materialOf(g), ringColour));
       this.grainAppearS.push(-1);
+      this.grainFade.push(0);
       this.grainShown.push(false);
       this.grainSettled.push(false);
     }
@@ -613,6 +650,9 @@ export class Session extends BaseScriptComponent {
     this.guideDeg = guide === null ? 0 : guide.drift_deg;
     this.guideDone = false;
     this.ticked = 0;
+    this.spokenStep = 0;
+    this.tenSaidStep = 0;
+    this.holdStillSaidS = -1;
 
     // The tube for the ear being treated. Both were built at startup: this only
     // chooses which one is shown.
@@ -624,6 +664,7 @@ export class Session extends BaseScriptComponent {
     this.shownSinceS = 0;
     this.closedAtS = null;
     this.lastState = "";
+    this.lastMarkStep = 0;
     // The line and its cache start a session together, so the cache can never
     // hold back a write the Text actually needs.
     this.lastLine = "";
@@ -698,6 +739,7 @@ export class Session extends BaseScriptComponent {
   private resetGrains(): void {
     for (let i = 0; i < this.grainAppearS.length; i += 1) {
       this.grainAppearS[i] = -1;
+      this.grainFade[i] = 0;
       this.grainSettled[i] = false;
       this.grainShown[i] = false;
       this.grains[i].enabled = false;
@@ -942,8 +984,12 @@ export class Session extends BaseScriptComponent {
     this.placeRing(step, state, alpha * dim, t, timer);
     const trailOn = this.placeTrail(step, state, alpha, guiding);
     this.setLine(guiding ? LINE_GUIDE : this.lineFor(step, state, timer, t));
+    this.speak(step, state, guiding, timer, t);
 
-    if (state !== this.lastState) {
+    // A mark is a step and a state, so it is written when either changes. As a
+    // plain timer every step is Counting from its first frame, and a mark for
+    // the state alone would say nothing of steps 2 to 5 ever being shown.
+    if (state !== this.lastState || step.step !== this.lastMarkStep) {
       print(
         "[otohome] t=" +
           fmt(t, 2) +
@@ -960,6 +1006,7 @@ export class Session extends BaseScriptComponent {
       );
       this.stateLog.push({ tS: t, step: step.step, state: state, trail: trailOn });
       this.lastState = state;
+      this.lastMarkStep = step.step;
     }
   }
 
@@ -1085,7 +1132,19 @@ export class Session extends BaseScriptComponent {
         continue;
       }
       if (this.grainAppearS[i] < 0) {
-        this.grainAppearS[i] = t;
+        // A grain's fade runs from the session time its second passed, not
+        // from the frame that happened to draw it first: for a ring that is
+        // closing that is the moment the hold completed, and otherwise it is
+        // as long ago as the timer has run past the grain's own second. At one
+        // frame a sixtieth of a second apart the two are the same. A replay
+        // runs several seconds of session to the second, and there the frame
+        // could come most of a fade late, which left the newest grain of a
+        // frozen frame as faint as the frame rate happened to make it.
+        const since =
+          closed && this.closedAtS !== null
+            ? this.closedAtS
+            : t - Math.max(0, timerS - (i + 1));
+        this.grainAppearS[i] = Math.min(t, since);
       }
       // One soft tick per grain, from the ring's place. Nothing sounds while the
       // count waits, because no new grain settles then.
@@ -1096,6 +1155,7 @@ export class Session extends BaseScriptComponent {
         }
       }
       const p = Math.max(0, Math.min(1, (t - this.grainAppearS[i]) / GRAIN_FADE_S));
+      this.grainFade[i] = p;
       // A grain is not on screen until it has some light in it. Enabled at an
       // alpha of zero it draws as a dark shape for the first frame of its fade,
       // which on an additive display is a hole in the room.
@@ -1172,11 +1232,13 @@ export class Session extends BaseScriptComponent {
     }
     const nx = (dirCam.x - fromX) / len;
     const ny = (dirCam.y - fromY) / len;
+    // Shortened where the line of text is in the way, so the last grain never
+    // comes within a grain's height of it (Logic/Trail.ts).
+    const spots = trailSpots(fromX, fromY, nx, ny, RING_DISTANCE_CM, GRAIN_QUAD_H_CM);
     for (let i = 0; i < this.trail.length; i += 1) {
-      const r = RING_DISTANCE_CM * Math.tan(TRAIL_DEG[i] * DEG);
       this.trail[i]
         .getTransform()
-        .setLocalPosition(new vec3(fromX + nx * r, fromY + ny * r, -RING_DISTANCE_CM));
+        .setLocalPosition(new vec3(spots[i][0], spots[i][1], -RING_DISTANCE_CM));
       this.setTint(this.trailTint[i], opacity);
     }
     if (!this.trailShown) {
@@ -1244,7 +1306,101 @@ export class Session extends BaseScriptComponent {
     this.hideTrail();
   }
 
+  // ------------------------------------------------------------ speaking
+
+  /**
+   * Say one line: write it to the log, keep it for the scenarios, and play its
+   * clip where it has one. The log line is written whether or not there is a
+   * clip, or any sound at all, so what was said and in what order can be
+   * checked with no audio.
+   *
+   * `from` is where the line comes from. Null is straight ahead of the head,
+   * for a line said before there is a ring.
+   */
+  say(id: string, from: vec3 | null, step?: number): void {
+    const tS = this.running && this.clock !== null ? this.clock.timeS : -1;
+    this.said.push({ tS: tS, step: step === undefined ? 0 : step, id: id });
+    print("[otohome] say " + id);
+    if (this.sound !== null) {
+      this.sound.say(id, from === null ? this.aheadOfHead() : from);
+    }
+  }
+
+  /** A point 1.5 m straight ahead of the head, where the ring's distance is. */
+  private aheadOfHead(): vec3 {
+    const head = this.cameraObject.getTransform();
+    const forward = head.getWorldRotation().multiplyVec3(new vec3(0, 0, -1));
+    return head.getWorldPosition().add(forward.uniformScale(RING_DISTANCE_CM));
+  }
+
+  /**
+   * What is said this frame, if anything (visual-spec.md 8, the Spoken
+   * column). Every line comes from where the ring is, as the tick does, so it
+   * also says where the ring is.
+   *
+   *  - The step's own line, once, when its ring first shows. On the step that
+   *    drifted most last session the line on screen is the guide's, so the
+   *    guide's line is what is said, in place of the step's own.
+   *  - "Hold still." on entering Hold still, and not again within 4 seconds.
+   *  - "You moved. The count has waited for you." on entering Moved.
+   *  - "Ten seconds left." once, when a 30 second hold has 10 seconds left.
+   *    The 5 second settle at step 1 never has that long, so it is never said
+   *    there.
+   *
+   * A new line stops the one before it (Sound.ts), so these are simply said in
+   * the order they come due.
+   */
+  private speak(step: Step, state: string, guiding: boolean, timerS: number, t: number): void {
+    if (state !== STATE_DONE && this.spokenStep !== step.step) {
+      this.spokenStep = step.step;
+      this.say(
+        guiding ? SAY_GUIDE : instructionSayId(step.step, this.side),
+        this.ringCentreNow,
+        step.step,
+      );
+    }
+    if (state !== this.lastState) {
+      if (state === STATE_HOLD_STILL) {
+        if (this.holdStillSaidS < 0 || t - this.holdStillSaidS >= HOLD_STILL_AGAIN_S) {
+          this.holdStillSaidS = t;
+          this.say(SAY_HOLD_STILL, this.ringCentreNow, step.step);
+        }
+      } else if (state === STATE_MOVED) {
+        this.say(SAY_MOVED, this.ringCentreNow, step.step);
+      }
+    }
+    if (
+      state === STATE_COUNTING &&
+      step.holdS > TEN_LEFT_S &&
+      step.holdS - timerS <= TEN_LEFT_S &&
+      this.tenSaidStep !== step.step
+    ) {
+      this.tenSaidStep = step.step;
+      this.say(SAY_TEN_SECONDS, this.ringCentreNow, step.step);
+    }
+  }
+
   // ------------------------------------------------------------ for the tests
+
+  /** Every line said since the list was last cleared, in order. */
+  getSaid(): SaidMark[] {
+    return this.said;
+  }
+
+  /** Forget what has been said, so a scenario reads only its own session's lines. */
+  clearSaid(): void {
+    this.said = [];
+  }
+
+  /** How long a step's hold is, in seconds, or 0 for a step the session does not have. */
+  stepHoldS(step: number): number {
+    for (let i = 0; i < this.steps.length; i += 1) {
+      if (this.steps[i].step === step) {
+        return this.steps[i].holdS;
+      }
+    }
+    return 0;
+  }
 
   isRunning(): boolean {
     return this.running;
@@ -1278,6 +1434,30 @@ export class Session extends BaseScriptComponent {
       }
     }
     return n;
+  }
+
+  /**
+   * How far through its fade the faintest grain on screen is, 0 to 1, and 1
+   * where none is shown. A frame held for a capture says this, so a grain
+   * caught part-way in is seen in the log before it is seen in the picture.
+   */
+  faintestGrain(): number {
+    let least = 1;
+    for (let i = 0; i < this.grainShown.length; i += 1) {
+      if (this.grainShown[i] && this.grainFade[i] < least) {
+        least = this.grainFade[i];
+      }
+    }
+    return least;
+  }
+
+  /** Where the three trail grains sit in the view, for a capture's log line. */
+  trailLowestCm(): number {
+    let least = 0;
+    for (let i = 0; i < this.trail.length; i += 1) {
+      least = Math.min(least, this.trail[i].getTransform().getLocalPosition().y);
+    }
+    return least;
   }
 
   /** True while the Stop control is up beside the ring. */

@@ -68,6 +68,15 @@ export interface ScenarioRun {
   /** "head-aware" or "timer-only". */
   mode: string;
   headAware: boolean;
+  /**
+   * The file the path and its expectations were read from: the control set, or
+   * for C10 the recorded session's folder.
+   */
+  source: string;
+  /** True for a path that stands in for a recording and is not one. */
+  standIn: boolean;
+  /** The step the Lens starts at: 1, except for C10, which is replayed a step at a time. */
+  startStep: number;
   /** [seconds, azimuth, elevation] in the bed frame. */
   keyframes: number[][];
   /** The last keyframe's time: how long the replay lasts. */
@@ -79,6 +88,8 @@ export interface ScenarioRun {
   /** The step's timer must still be zero at this session time. */
   timerZeroUntilS: StepRange[];
   stillOffTargetS: StepRange[];
+  /** The seconds the hold timer counted for the step by the end of the path. */
+  timerS: StepRange[];
   drifts: StepRange[];
   largestDriftDeg: StepRange[];
   errorAtCompleteDeg: StepRange[];
@@ -111,6 +122,9 @@ export const C1_HEAD_AWARE: ScenarioRun = {
   side: "right",
   mode: "head-aware",
   headAware: true,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C1_KEYFRAMES,
   endS: 142.401,
   completes: [1, 2, 3, 4, 5],
@@ -127,6 +141,8 @@ export const C1_HEAD_AWARE: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
     {step: 1, lo: 0.0, hi: 0.0},
@@ -157,6 +173,9 @@ export const C1_TIMER_ONLY: ScenarioRun = {
   side: "right",
   mode: "timer-only",
   headAware: false,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C1_KEYFRAMES,
   endS: 142.401,
   completes: [1, 2, 3, 4, 5],
@@ -173,6 +192,8 @@ export const C1_TIMER_ONLY: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
 
@@ -214,6 +235,9 @@ export const C1B_HEAD_AWARE: ScenarioRun = {
   side: "right",
   mode: "head-aware",
   headAware: true,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C1B_KEYFRAMES,
   endS: 141.3177,
   completes: [1, 2, 3, 4, 5],
@@ -230,6 +254,8 @@ export const C1B_HEAD_AWARE: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
     {step: 1, lo: 0.0, hi: 0.0},
@@ -260,6 +286,9 @@ export const C1B_TIMER_ONLY: ScenarioRun = {
   side: "right",
   mode: "timer-only",
   headAware: false,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C1B_KEYFRAMES,
   endS: 141.3177,
   completes: [1, 2, 3, 4, 5],
@@ -276,6 +305,8 @@ export const C1B_TIMER_ONLY: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
 
@@ -319,6 +350,9 @@ export const C2_HEAD_AWARE: ScenarioRun = {
   side: "right",
   mode: "head-aware",
   headAware: true,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C2_KEYFRAMES,
   endS: 205.3378,
   completes: [1, 2, 3, 4, 5],
@@ -335,6 +369,8 @@ export const C2_HEAD_AWARE: ScenarioRun = {
   ],
   stillOffTargetS: [
     {step: 4, lo: 60.0, hi: 62.5},
+  ],
+  timerS: [
   ],
   drifts: [
     {step: 1, lo: 0.0, hi: 0.0},
@@ -365,6 +401,9 @@ export const C2_TIMER_ONLY: ScenarioRun = {
   side: "right",
   mode: "timer-only",
   headAware: false,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C2_KEYFRAMES,
   endS: 205.3378,
   completes: [1, 2, 3, 4, 5],
@@ -381,6 +420,8 @@ export const C2_TIMER_ONLY: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
 
@@ -822,6 +863,9 @@ export const C3_HEAD_AWARE: ScenarioRun = {
   side: "right",
   mode: "head-aware",
   headAware: true,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C3_KEYFRAMES,
   endS: 182.367,
   completes: [1, 2, 3, 4, 5],
@@ -838,6 +882,8 @@ export const C3_HEAD_AWARE: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
     {step: 1, lo: 0.0, hi: 0.0},
@@ -868,6 +914,9 @@ export const C3_TIMER_ONLY: ScenarioRun = {
   side: "right",
   mode: "timer-only",
   headAware: false,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C3_KEYFRAMES,
   endS: 182.367,
   completes: [1, 2, 3, 4, 5],
@@ -884,6 +933,8 @@ export const C3_TIMER_ONLY: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
 
@@ -919,6 +970,9 @@ export const C4_HEAD_AWARE: ScenarioRun = {
   side: "right",
   mode: "head-aware",
   headAware: true,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C4_KEYFRAMES,
   endS: 54.3465,
   completes: [1],
@@ -931,6 +985,8 @@ export const C4_HEAD_AWARE: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
 
@@ -957,6 +1013,9 @@ export const C4_TIMER_ONLY: ScenarioRun = {
   side: "right",
   mode: "timer-only",
   headAware: false,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C4_KEYFRAMES,
   endS: 54.3465,
   completes: [1, 2],
@@ -970,6 +1029,8 @@ export const C4_TIMER_ONLY: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
 
@@ -1015,6 +1076,9 @@ export const C5_HEAD_AWARE: ScenarioRun = {
   side: "right",
   mode: "head-aware",
   headAware: true,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C5_KEYFRAMES,
   endS: 151.401,
   completes: [1, 2, 3, 4, 5],
@@ -1031,6 +1095,8 @@ export const C5_HEAD_AWARE: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
     {step: 1, lo: 0.0, hi: 0.0},
@@ -1061,6 +1127,9 @@ export const C5_TIMER_ONLY: ScenarioRun = {
   side: "right",
   mode: "timer-only",
   headAware: false,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C5_KEYFRAMES,
   endS: 151.401,
   completes: [1, 2, 3, 4, 5],
@@ -1077,6 +1146,8 @@ export const C5_TIMER_ONLY: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
 
@@ -1116,6 +1187,9 @@ export const C6A_HEAD_AWARE: ScenarioRun = {
   side: "right",
   mode: "head-aware",
   headAware: true,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C6A_KEYFRAMES,
   endS: 111.5844,
   completes: [1, 2, 3, 4],
@@ -1131,6 +1205,8 @@ export const C6A_HEAD_AWARE: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
 
@@ -1157,6 +1233,9 @@ export const C6A_TIMER_ONLY: ScenarioRun = {
   side: "right",
   mode: "timer-only",
   headAware: false,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C6A_KEYFRAMES,
   endS: 111.5844,
   completes: [1, 2, 3, 4],
@@ -1172,6 +1251,8 @@ export const C6A_TIMER_ONLY: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
 
@@ -1211,6 +1292,9 @@ export const C6B_HEAD_AWARE: ScenarioRun = {
   side: "right",
   mode: "head-aware",
   headAware: true,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C6B_KEYFRAMES,
   endS: 111.551,
   completes: [1, 2, 3],
@@ -1225,6 +1309,8 @@ export const C6B_HEAD_AWARE: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
 
@@ -1251,6 +1337,9 @@ export const C6B_TIMER_ONLY: ScenarioRun = {
   side: "right",
   mode: "timer-only",
   headAware: false,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C6B_KEYFRAMES,
   endS: 111.551,
   completes: [1, 2, 3, 4],
@@ -1266,6 +1355,8 @@ export const C6B_TIMER_ONLY: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
 
@@ -1309,6 +1400,9 @@ export const C6C_HEAD_AWARE: ScenarioRun = {
   side: "right",
   mode: "head-aware",
   headAware: true,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C6C_KEYFRAMES,
   endS: 111.6844,
   completes: [1, 2, 3, 4],
@@ -1324,6 +1418,8 @@ export const C6C_HEAD_AWARE: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
     {step: 4, lo: 0.0, hi: 0.0},
@@ -1350,6 +1446,9 @@ export const C6C_TIMER_ONLY: ScenarioRun = {
   side: "right",
   mode: "timer-only",
   headAware: false,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C6C_KEYFRAMES,
   endS: 111.6844,
   completes: [1, 2, 3, 4],
@@ -1365,6 +1464,8 @@ export const C6C_TIMER_ONLY: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
 
@@ -1406,6 +1507,9 @@ export const C7_HEAD_AWARE: ScenarioRun = {
   side: "left",
   mode: "head-aware",
   headAware: true,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C7_KEYFRAMES,
   endS: 142.401,
   completes: [1, 2, 3, 4, 5],
@@ -1422,6 +1526,8 @@ export const C7_HEAD_AWARE: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
     {step: 1, lo: 0.0, hi: 0.0},
@@ -1452,6 +1558,9 @@ export const C7_TIMER_ONLY: ScenarioRun = {
   side: "left",
   mode: "timer-only",
   headAware: false,
+  source: "devpost/control-set.json",
+  standIn: false,
+  startStep: 1,
   keyframes: C7_KEYFRAMES,
   endS: 142.401,
   completes: [1, 2, 3, 4, 5],
@@ -1468,6 +1577,8 @@ export const C7_TIMER_ONLY: ScenarioRun = {
   ],
   stillOffTargetS: [
 
+  ],
+  timerS: [
   ],
   drifts: [
 

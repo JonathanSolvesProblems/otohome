@@ -60,6 +60,10 @@ export class StopControlScenario extends Scenario {
     }
     const grainsBefore = session.grainsShown();
     report.check(grainsBefore > 0, "grains were settling before Stop: " + grainsBefore);
+    report.check(
+      session.getSaid().length > 0,
+      "the session had been speaking before Stop: " + session.getSaid().length + " lines",
+    );
 
     if (await pinch(flow, "Stop", report, flow.stopCardsNow)) {
       report.check(!session.isRunning(), "the session stopped");
@@ -68,6 +72,7 @@ export class StopControlScenario extends Scenario {
 
       // The clock stops where it stopped, and no grain settles after it.
       const clockAt = session.getSessionTimeS();
+      const saidAtStop = session.getSaid().length;
       report.is(session.grainsShown() + "", "0", "no grain is left in a ring that is gone");
       report.check(
         !session.isStopControlShown() && flow.stopCardsNow.shownId === "",
@@ -80,6 +85,10 @@ export class StopControlScenario extends Scenario {
         "the session clock stopped where Stop was pressed",
       );
       report.is(session.grainsShown() + "", "0", "and no grain was added after it");
+      report.check(
+        session.getSaid().length === saidAtStop,
+        "nothing was said after Stop: " + (session.getSaid().length - saidAtStop) + " lines",
+      );
 
       report.is(flow.stageNow, "stopped", "the stage after Stop");
       report.is(flow.cardsNow.shownId, "stopped", "the card after Stop");

@@ -14,7 +14,7 @@ export class CaptureSafetyScreen extends Scenario {
     await sleep(1000);
     flow.restartForScenario("right", 3, SCENARIO_DAY);
     await sleep(500);
-    print("[otohome-leaf] capture safety screen: card=" + flow.cardsNow.shownId);
+    print("[otohome-leaf] capture safety screen holding: card=" + flow.cardsNow.shownId);
     await holdFrame();
   }
 }

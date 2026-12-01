@@ -54,6 +54,11 @@ export const ANSWER_START = "start";
 export const ANSWER_DONE = "done";
 export const ANSWER_SKIP = "skip";
 export const ANSWER_BACK = "back";
+/** "Yes, it has": the spinning is still there. */
+export const ANSWER_SPINNING = "spinning";
+/** "No, not once": a day has passed without it. */
+export const ANSWER_CLEAR = "clear";
+export const ANSWER_OK = "ok";
 
 /** The two equal-weight answers both safety screens carry. */
 const SAFETY_BUTTONS: ButtonText[] = [
@@ -153,6 +158,77 @@ export function stopCardById(id: string): CardText | null {
   return null;
 }
 
+// ---------------------------------------------------------------- the end
+
+/**
+ * Asked once a day from the second day, before the day's first session and
+ * before the safety screens (visual-spec.md 9, "The programme's end"). The one
+ * place the Lens takes the person's word about the vertigo itself.
+ */
+export const SPIN_QUESTION: CardText = card({
+  id: "spin-question",
+  title: "A day without spinning",
+  body: "In the last 24 hours, has lying down, rolling over or looking up set off spinning?",
+  buttons: [
+    { label: "Yes, it has", answer: ANSWER_SPINNING },
+    { label: "No, not once", answer: ANSWER_CLEAR },
+  ],
+});
+
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+/** A date as a day and a month: "27 December". Month is 1 to 12. */
+export function dayAndMonth(dayOfMonth: number, month: number): string {
+  const name = month >= 1 && month <= 12 ? MONTHS[month - 1] : "";
+  return name === "" ? "" : dayOfMonth + " " + name;
+}
+
+/**
+ * The sessions end. An ordinary card with no frame: it is not a stop for
+ * danger. It reports the person's own answer and the protocol's rule, and says
+ * nothing about a cure. The follow-up visit's date is given as a day and a
+ * month; where no first session is on record the sentence carries no date
+ * rather than a wrong one.
+ */
+export function sessionsEndCard(followUp: string): CardText {
+  return card({
+    id: "sessions-end",
+    title: "You can stop the sessions",
+    body:
+      "24 hours without positional spinning is where the home sessions end. Tell your clinician " +
+      "at your follow-up visit" +
+      (followUp === "" ? "" : ", by " + followUp) +
+      ". If the spinning comes back, contact them before you start again.",
+    buttons: CLOSE_BUTTON,
+  });
+}
+
+/**
+ * After a week. A prompt, not a stop: its one button goes on to the safety
+ * screens.
+ */
+export const WEEK_CARD: CardText = card({
+  id: "week-of-sessions",
+  title: "A week of sessions",
+  body:
+    "In one trial 95% of people were clear of spinning within a week. Contact your clinician " +
+    "now: another canal or another cause may need checking.",
+  buttons: [{ label: "OK", answer: ANSWER_OK }],
+});
+
 export const SETUP: CardText = card({
   id: "setup",
   title: "Set with your clinician",
@@ -211,6 +287,132 @@ export function instructionsFor(side: string): string[] {
 export function secondsLeftLine(secondsLeft: number): string {
   const n = Math.max(1, Math.ceil(secondsLeft));
   return n === 1 ? "1 second left." : n + " seconds left.";
+}
+
+// ---------------------------------------------------------------- the spoken lines
+
+// Everything shown is also spoken, because the eyes may be shut while the room
+// spins (.design/brand/CHARTER.md, law 17; visual-spec.md 7 and the Spoken
+// column of 8). The lines are recorded by a person, one clip a line. Each line
+// has a short id that does not change, and its clip is the audio asset of that
+// name. devpost/voice-lines.md is this list for the person recording it, and
+// tests/unit/voice.test.mjs holds the three together: the spec, this file and
+// that one.
+
+/** One line the Lens says. */
+export interface SpokenLine {
+  /** Short and stable: the name of the line's clip, and what the log prints. */
+  id: string;
+  /** The words, as visual-spec.md 8 gives them. */
+  text: string;
+  /** When it is said, for the person recording it. */
+  when: string;
+}
+
+export const SAY_CALIBRATE = "calibrate";
+export const SAY_STEP_5 = "step-5";
+export const SAY_HOLD_STILL = "hold-still";
+export const SAY_TEN_SECONDS = "ten-seconds";
+export const SAY_MOVED = "moved";
+export const SAY_GUIDE = "guide";
+
+/** Steps 1 to 4 as spoken, right ear. The left ear's are these with left and right swapped. */
+const SPOKEN_RIGHT = [
+  "Sit tall on the bed. Turn your head to the right until you find the ring.",
+  "Lie back quickly, shoulders on the pillow, head still turned. Find the ring, up and to your right.",
+  "Keep your head down. Turn it to the left until you find the ring.",
+  "Roll onto your left side and look down toward the floor. Find the ring.",
+];
+
+const SPOKEN_LEFT = [
+  "Sit tall on the bed. Turn your head to the left until you find the ring.",
+  "Lie back quickly, shoulders on the pillow, head still turned. Find the ring, up and to your left.",
+  "Keep your head down. Turn it to the right until you find the ring.",
+  "Roll onto your right side and look down toward the floor. Find the ring.",
+];
+
+/** Step 5 says the same thing for either ear. */
+const SPOKEN_STEP_5 = "Sit up slowly. Stay sitting until the room is steady.";
+
+/**
+ * The extra guide of hold rule 8, as it can be recorded. visual-spec.md 8 has
+ * it name the degrees ("Last time you drifted 30 degrees here."), which a
+ * recording cannot do for every angle, so the recorded line leaves them out.
+ */
+const SPOKEN_GUIDE = "Last time you drifted here. Take it slowly.";
+
+/** The id of a step's own line: "step-2-left", and "step-5" for either ear. */
+export function instructionSayId(step: number, side: string): string {
+  if (step === 5) {
+    return SAY_STEP_5;
+  }
+  return "step-" + step + "-" + (side === "left" ? "left" : "right");
+}
+
+function stepLines(side: string, words: string[]): SpokenLine[] {
+  const out: SpokenLine[] = [];
+  for (let i = 0; i < words.length; i += 1) {
+    out.push({
+      id: instructionSayId(i + 1, side),
+      text: words[i],
+      when: "Step " + (i + 1) + ", " + side + " ear: once, when the step begins.",
+    });
+  }
+  return out;
+}
+
+/**
+ * Every line the Lens says, in the order a person would read them aloud to
+ * record them: the calibration line, the right ear's four positions, the
+ * sit-up, the left ear's four positions, then the short lines.
+ */
+export const SPOKEN_LINES: SpokenLine[] = [
+  {
+    id: SAY_CALIBRATE,
+    text: CALIBRATE_LINE,
+    when: "Before the first position, when the line appears. From straight ahead.",
+  },
+]
+  .concat(stepLines("right", SPOKEN_RIGHT))
+  .concat([
+    {
+      id: SAY_STEP_5,
+      text: SPOKEN_STEP_5,
+      when: "Step 5, either ear: once, when the step begins.",
+    },
+  ])
+  .concat(stepLines("left", SPOKEN_LEFT))
+  .concat([
+    {
+      id: SAY_HOLD_STILL,
+      text: LINE_HOLD_STILL,
+      when: "When the face reaches the ring and the head is still moving. Not again within 4 seconds.",
+    },
+    {
+      id: SAY_TEN_SECONDS,
+      text: "Ten seconds left.",
+      when: "Once in each 30 second hold, when 10 seconds are left. Never in the 5 second one.",
+    },
+    {
+      id: SAY_MOVED,
+      text: "You moved. The count has waited for you.",
+      when: "When the face leaves the ring after the count has begun.",
+    },
+    {
+      id: SAY_GUIDE,
+      text: SPOKEN_GUIDE,
+      when: "In a later session, when the step that drifted most last time begins. In place of that step's own line.",
+    },
+  ]);
+
+/** The line with this id, or null where no line has it. */
+export function spokenLine(id: string): SpokenLine | null {
+  for (let i = 0; i < SPOKEN_LINES.length; i += 1) {
+    if (SPOKEN_LINES[i].id === id) {
+      return SPOKEN_LINES[i];
+    }
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------- the record

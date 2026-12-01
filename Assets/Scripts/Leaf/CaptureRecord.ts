@@ -20,7 +20,7 @@ export class CaptureRecord extends Scenario {
     while (flow.stageNow !== "record") {
       await sleep(200);
     }
-    print("[otohome-leaf] capture record: card=" + flow.cardsNow.shownId);
+    print("[otohome-leaf] capture record holding: card=" + flow.cardsNow.shownId);
     await holdFrame();
   }
 }

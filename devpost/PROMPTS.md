@@ -579,3 +579,104 @@ Do not write into devpost/shots/ this session; the choice between the two looks 
 4. Every difference from the charter or the spec, and why.
 5. Anything you found that should change the plan, stated plainly.
 ```
+
+## 01 December: Build: the programme's end, my session's path, the spoken lines
+
+```text
+You are continuing the build of Otohome in this Lens Studio project, with CLAD and the Lens Studio MCP. The Lens is complete and tested (results/leaf/, four Node tests). Start by reading Assets/Scripts/Logic/Solid.ts, Assets/Scripts/Session.ts, Assets/Scripts/Flow.ts, Assets/Scripts/Cards.ts, Assets/Scripts/Logic/Memory.ts and Words.ts, Assets/Scripts/Leaf/UiRunner.ts, tests/tools/gen-controlset.mjs and leaf-results.mjs, devpost/visual-spec.md section 9 (it has a new part, "The programme's end"), devpost/clinical-spec.md section 2.5, and devpost/control-set.md's lines on C10. Then run the four Node tests (`node tests/unit/holdrule.test.mjs`, `sessionclock.test.mjs`, `words.test.mjs`, `solid.test.mjs`), `node tests/tools/gen-controlset.mjs --check`, and LEAF `otohome-c1-head-aware`, `otohome-c8-ui` and `otohome-flat-yes`. Stop and report if any fails before you change anything.
+
+This session has five parts, in this order: 0, A, B, C, D. Finish each one, tests included, and save the scene before starting the next, so that a session cut short still leaves whole parts behind.
+
+## Part 0: four small fixes to the solid forms
+
+The last session gave the ring and the grains depth (Assets/Scripts/Logic/Solid.ts, Draw.ts, Session.ts; the `depth` switch). A blind comparison of the two looks chose the solid one and asked for these:
+
+1. **Raise the darkest shade.** On a display that only adds light, darker means more see-through, so the tube's shadowed inner rim dissolves against a bright background and each grain's lower facet falls away in a small video. Keep the brightest value as it is and lift the floor so the darkest rendered green is about (130, 200, 92) where it is now about (105, 159, 74). The three facets of a grain must still read as three steps.
+2. **The thirtieth grain is dimmer than the other 29 in the "Done" frame** (tmp/ab/depth/step4-done.png: about (108, 169, 74) against (132, 207, 91)). Find out whether the capture caught its fade part-way or the shading is wrong, and fix whichever it is. A hold that is done shows 30 grains of one brightness.
+3. **The cut ends of the tube** show as a thin dark stair-stepped sliver. Give the two cut faces the full colour, like a surface facing the wearer, so the gap has clean edges.
+4. **The trail and the line.** In the Find state the lowest of the three trail grains can almost touch the line of text (tmp/ab/depth/replay-step-4.png). Keep the trail clear of the line's band by at least one grain's height, without moving the line.
+
+If the preview offers a cheap way to soften the stair-steps on diagonal edges (multisampling on the render target, for example), use it; if not, leave it and say so. Keep tests/unit/solid.test.mjs passing and update the numbers it holds.
+
+## Part A: the programme has an end
+
+devpost/clinical-spec.md 2.5 gives the rule the Lens was meant to follow and does not yet: stop the sessions after 24 hours without positional vertigo, prompt a return to the clinician after a week without clearing, and remind of the reassessment within a month. devpost/visual-spec.md section 9, "The programme's end", gives every card, string and rule. Build exactly that:
+
+1. Memory keeps the local day of the first session and whether the programme has ended. Loading stays tolerant: a store written before today has neither field and must still load, keeping its setup and records, with the first session's day taken from the oldest record it holds.
+2. From the second day, before the day's first session and before the safety screens: the card "A day without spinning". It is asked once a day, like the lying-flat question, and never on the first day.
+3. "No, not once" shows "You can stop the sessions" with the follow-up date (one month after the first session's day, as a day and a month), marks the programme ended, and from then on a start shows that card again and never a ring, until the clinician's setup is done again. Lift it the same way the lying-flat stop is lifted; if that way cannot be reached by a person from inside the Lens, say so plainly in the report and do not invent a new control.
+4. From the eighth day, after "Yes, it has": the card "A week of sessions", once a day, with one button that goes on to the safety screens.
+5. The record card's "Follow-up visit" row, only if it fits as the spec says.
+6. A safety "Yes" still wins over everything: the stop-for-the-day and stop-until-setup rules from the last session must behave exactly as they do now, whatever the new cards did before them. A press from a card no longer up is still ignored, and the first 0.4 s of each new card too.
+
+Tests for part A:
+- Node tests (extend tests/unit/words.test.mjs or add a file): the day count across a month end and a year end, the follow-up date, the ended flag surviving a reload, an old store loading, and the order of the once-a-day cards for day 1, day 2, day 8 and an ended programme.
+- LEAF scenarios, hand-written and registered like the existing UI scenarios, moving the day forward with the editor-only "Skip ahead ... tomorrow" path:
+  - day 1: the question is not asked;
+  - day 2, "Yes, it has": the safety screens follow and the session can run;
+  - day 2, "No, not once": the end card with its date; a new start shows the end card and no ring; after the setup is done again, a session can start and the day count starts again;
+  - day 8, "Yes, it has": the week card once, then the safety screens; a second start the same day does not show it again;
+  - day 2, "No, not once" cannot be reached by a double pinch from the card before it.
+- Captures into devpost/shots/, each looked at before keeping, no cursor and no LEAF banner (or the banner kept to a strip at the very top, and say so): `day-without-spinning.png`, `sessions-end.png`, `week-of-sessions.png`, and `record-card.png` again if the record gained its row (same session as now: one drift at position 4).
+
+## Part B: my recorded session through the Lens (C10), ready for the recording
+
+C10 in devpost/control-set.md is my own Epley, recorded with a phone on my forehead, replayed through the Lens one step at a time. The recording does not exist yet. The Python side is ready: `tools/headpath/analyze_session.py` turns a phyphox export into a folder with `headpath.json`, and `tools/holdrule/replay_session.py FOLDER` writes `replay.json` there, one scenario per step in the control set's own format (keyframes, the step to start at, and the decisions expected with the head-aware rule and with the plain timer). This part makes the Lens side ready, so that the day the recording arrives it is one command.
+
+1. `tests/tools/gen-controlset.mjs` takes the newest `results/session/*-headpath/replay.json` when one exists (and `--session FOLDER` to point at another), and generates one LEAF scenario per step it holds, in both modes, each starting the Lens at that step with the recorded keyframes and asserting the decisions `replay.json` gives: the seconds counted within 1 s, the seconds still but off target within 1 s, and whether the hold completed. With no `replay.json` it generates nothing for C10 and `--check` passes as today.
+2. `tests/tools/leaf-results.mjs` adds a C10 section to results/leaf/README.md and leaf-results.json when C10 runs exist: per step, what I did (my hold, my error), what the head-aware rule counted, and what the plain timer would have passed.
+3. Try the whole path with a stand-in: make a synthetic recording with `tools/headpath/make_synthetic.py` into the project's `tmp/` folder (it is ignored by git), run the analyzer and `replay_session.py` on it there, generate with `--session` pointing at it, run those scenarios in the preview, and check the verdicts and the results section. Then generate again without `--session`, so that no synthetic scenario and no synthetic result is left in Assets/, results/ or devpost/. A stand-in must never be presented as my session.
+4. If `replay.json`'s format lacks something the Lens needs, do not edit anything under tools/: report exactly what is missing.
+
+## Part C: the spoken lines, ready for the recordings
+
+The charter's law 17 says everything shown is also spoken, because eyes may be shut while the room spins. Lens Studio's text-to-speech is deprecated, so the Lens is silent apart from its ticks and chime. The lines will be recorded by a person and added as audio files later. This part builds everything except the recordings, so that adding them is a matter of dropping files in.
+
+1. The lines and when each is spoken are in devpost/visual-spec.md section 8, the "Spoken" column: each step's instruction once when the step begins (right-ear and left-ear versions of steps 1 to 4), "Hold still." on entering Hold still, "Ten seconds left." once when a 30 second hold has 10 seconds left, "You moved. The count has waited for you." on entering Moved, the calibration line "Look straight along the bed." when it appears, and for the next-session guide the fixed line "Last time you drifted here. Take it slowly." (no number, since it cannot be recorded for every angle). Give each line a short stable id in Assets/Scripts/Logic/Words.ts, with its spoken text beside it.
+2. A clip is an audio asset whose name is the line's id, held in one list input on the component that plays sound. When a line is due and its clip exists, play it once from the ring's place (from straight ahead for the calibration line), like the tick. When the clip is missing, stay silent. Either way write one log line, `[otohome] say <id>`, so the tests can check the order without any audio.
+3. Never talk over itself: a new line stops the one before it. "Hold still." is not repeated within 4 seconds. Ticks and the chime go on as now. Stop ends any line at once.
+4. Tests: a Node test for the ids (every spoken line in section 8 has one, both ears) and LEAF assertions, added to the existing head-aware scenarios through the runner rather than new scenarios where possible: C1 says each step's instruction once and in order, with "Ten seconds left." once in each 30 second hold and never in the 5 second one; C5 says the Moved line when the head drifts; C9's second session says the guide line at the step that drifted; the Stop scenario says nothing after Stop.
+5. Write `devpost/voice-lines.md`: a numbered list of every line to record, its id and its text, in the order a person would read them aloud, with one sentence at the top on how to record (one file, a clear pause between lines). No audio is added this session, and nothing in the README claims speech yet.
+
+## Part D: the captures, in a room where the ceiling and the floor can be seen
+
+A cold reader of the project page could not tell from the captures that the ring is overhead or down by the floor: the "Evening Room" is so dark that it shows neither. The captures are the project page's gallery and the video's stills, so they have to show a room.
+
+1. List the preview's built-in rooms. Choose the one in which the ceiling and the floor read most clearly while the ring, the grains and the line of text stay fully legible, and say which and why. If no room shows a ceiling, say so and choose the best of what there is.
+2. In that room, with `depth` on, retake into devpost/shots/, each looked at before keeping, with no cursor and no LEAF banner (or the banner kept to a strip at the very top): `cover-ceiling.png`, `floor-step-4.png`, `step4-done.png`, `stop-control.png`, `replay-step-4.png`, `safety-screen.png`, `record-card.png`, `next-session-guide.png`, and the three new cards of part A.
+3. One story across the record and the guide: `record-card.png` shows a drift at position 4, so take `next-session-guide.png` from the session after that same one, with the guide at position 4. The control set's C9 (the guide after C5, at position 3) stays as the test; only the capture changes.
+4. One new capture, `count-waits.png`: position 2, part-way through its hold, with the face turned off the ring: the Moved state, the ring and its grains dimmed, the line "You moved. The count has waited.", the three trail grains pointing back.
+
+## At the end
+
+- Run the whole LEAF suite (call `list_leaf_scenarios` before every `run_leaf_scenario`, replay speed 6, each verdict from the scenario manager's own log line) and rewrite results/leaf/ with `node tests/tools/leaf-results.mjs`.
+- Keep every Node test and `gen-controlset.mjs --check` passing, and add any new Node test file to the `lens-logic` job in .github/workflows/checks.yml.
+- Add to README.md's "How to run it", in two or three short numbered lines in the style already there, how to see the new cards in the preview (which scenario to run from the Leaf panel).
+
+## How to drive the preview
+
+- Before the Lens refreshes, reset the preview camera: calibration happens at session start from wherever the camera points.
+- Every camera move is one batched call: `reset`, then one absolute `rotate`.
+- The Preview panel's screenshot action once ignored its output path: after saving, check the file's modification time, then look at the image.
+- LEAF 2.1.0 matches Interaction Kit 2.0.0. Do not install, upgrade or remove any package. Do not use `asset-graphql`'s `duplicateAsset`.
+
+## Rules for this session
+
+- Never call QueryRuntimeSceneTool or PreviewInteractTool.
+- Save the scene through the Editor API after every milestone.
+- If a dialog appears in Lens Studio, it blocks the MCP. Do not answer it and do not trust a plugin. Report it and stop.
+- Nothing dark: the display adds light. No dark plates behind cards, no filled buttons with dark text. The end card has no frame; only a stop for danger has one.
+- Do not initialise git, commit or push. Do not edit devpost/design-brief.md, devpost/visual-spec.md, devpost/control-set.md, devpost/control-set.json, devpost/epley-targets.json, devpost/clinical-spec.md, .design/ or anything under tools/.
+- Write no comments or text that name the coding tools' vendor, and no long dashes in any document.
+
+## Report
+
+0. Part 0: each fix, and what the thirtieth grain's dimness was.
+1. Part A: what you built, with paths; each test and what it shows; the captures and what each shows; how a person lifts an ended programme.
+2. Part B: what you built; the stand-in run's verdicts; proof that nothing synthetic is left in the repo's tracked folders; the one command to run when the real recording arrives.
+3. Part C: what you built, the ids, the tests, and exactly what to do with the recordings when they exist (where the files go, what they are named, what to press).
+4. Part D: the room you chose and why; each capture's path and what it shows.
+4b. The Node tests and every LEAF scenario with pass or fail.
+5. Every difference from the spec, and why.
+6. Anything you found that should change the plan, stated plainly.
+```

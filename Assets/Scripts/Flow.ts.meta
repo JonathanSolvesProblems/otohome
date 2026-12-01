@@ -35,6 +35,7 @@
     font: false
     grainMat: false
     tickTrack: false
+    voiceClips: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -50,6 +51,8 @@
       grainMat: !<reference.Material> 00000000-0000-0000-0000-000000000000
       tickTrack: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
       chimeTrack: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      voiceClips: !<reference.AudioTrackAsset[]>
+        []
       autoStart: true
   ScriptTypes:
     -
@@ -61,4 +64,5 @@
     - '// @input Asset.Material grainMat {"hint":"The grain texture, Stone: the mark on a list item"}'
     - "// @input Asset.AudioTrackAsset tickTrack {\"hint\":\"One soft dry tick per grain, from the ring's place\"}"
     - '// @input Asset.AudioTrackAsset chimeTrack {"hint":"One low chime when a hold is done"}'
+    - "// @input Asset.AudioTrackAsset[] voiceClips {\"hint\":\"The spoken lines' clips. Each audio asset is named by its line's id: see devpost/voice-lines.md\"}"
     - '// @input bool autoStart = true {"hint":"Run the flow as soon as the Lens does. Off leaves the Lens to a LEAF scenario"}'

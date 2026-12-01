@@ -34,6 +34,7 @@ import {
   SAFETY_2,
   SETUP,
   SETUP_ROWS,
+  SPIN_QUESTION,
   STOPPED,
   STOP_CLINICIAN,
   STOP_EMERGENCY,
@@ -46,6 +47,7 @@ import {
   RECORD_KEY,
   RECORD_KEY_WORDS,
   STOP_CARD_IDS,
+  WEEK_CARD,
   driftRow,
   instructionsFor,
   nextSessionRow,
@@ -53,6 +55,7 @@ import {
   recordCard,
   secondsLeftLine,
   sessionRow,
+  sessionsEndCard,
   stopCardById,
 } from "../../Assets/Scripts/Logic/Words.ts";
 import {
@@ -134,6 +137,10 @@ const CARDS = [
   FLAT_QUESTION,
   STOP_FLAT,
   SETUP,
+  // The programme's end. tests/unit/programme.test.mjs checks what these do.
+  SPIN_QUESTION,
+  sessionsEndCard("27 December"),
+  WEEK_CARD,
 ];
 
 for (const card of CARDS) {

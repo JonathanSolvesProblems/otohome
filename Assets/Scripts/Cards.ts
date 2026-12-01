@@ -151,7 +151,7 @@ export interface CardPress {
  * time to read, and on these cards that button is an answer about their own
  * symptoms.
  */
-const SETTLE_S = 0.4;
+export const SETTLE_S = 0.4;
 
 /** One per showing of a card, so a press can name the showing it was made on. */
 let showings = 0;
@@ -209,6 +209,16 @@ export class Cards {
   private ear = "right";
   private sessionsADay = 3;
 
+  /**
+   * The presses that have reached a button's handler, and for the last one how
+   * long after its card appeared it landed and whether it was taken. A scenario
+   * about a press made too early reads these, so it knows the press it made
+   * did land too early before it says anything about what came of it.
+   */
+  private presses = 0;
+  private lastLandedS = -1;
+  private lastTaken = false;
+
   constructor(
     cameraObject: SceneObject,
     font: Font,
@@ -256,6 +266,24 @@ export class Cards {
   /** How long the card on screen has been up, in seconds. */
   get shownForS(): number {
     return this.key === "" ? 0 : getTime() - this.shownAtS;
+  }
+
+  /** How many presses have reached a button's handler on these cards. */
+  get pressCount(): number {
+    return this.presses;
+  }
+
+  /**
+   * How long after its card appeared the last press landed, in seconds, or -1
+   * where it was made on a card that had already gone.
+   */
+  get lastPressLandedS(): number {
+    return this.lastLandedS;
+  }
+
+  /** True where the last press was passed on to the flow, false where it was ignored. */
+  get lastPressTaken(): boolean {
+    return this.lastTaken;
   }
 
   get buttonLabels(): string[] {
@@ -1005,7 +1033,11 @@ export class Cards {
     // A press made in the first moments of a card is a press made before the
     // card could be read: the pinch that answered the screen before is still
     // finishing. The flow never hears about it.
-    if (cardKey !== this.key || getTime() - this.shownAtS < SETTLE_S) {
+    const landedS = getTime() - this.shownAtS;
+    this.presses += 1;
+    this.lastLandedS = cardKey === this.key ? landedS : -1;
+    this.lastTaken = cardKey === this.key && landedS >= SETTLE_S;
+    if (cardKey !== this.key || landedS < SETTLE_S) {
       print("[otohome] a press on " + cardKey + " came too early, or after the card went");
       return;
     }

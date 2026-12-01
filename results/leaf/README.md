@@ -18,35 +18,40 @@ what brings a 205 s scenario inside a 60 s call.
 
 | Scenario | Mode | Verdict | Manager's line | Real s | Session s |
 |---|---|---|---|---|---|
-| C1 | head-aware | PASSED | `[ 25.725s][otohome-c1-head-aware] PASSED` | 25.7 | 142.4 |
-| C1 | timer-only | PASSED | `[ 23.081s][otohome-c1-timer-only] PASSED` | 23.1 | 126.9 |
-| C1b | head-aware | PASSED | `[ 25.568s][otohome-c1b-head-aware] PASSED` | 25.6 | 141.3 |
-| C1b | timer-only | PASSED | `[ 23.133s][otohome-c1b-timer-only] PASSED` | 23.1 | 127.0 |
-| C2 | head-aware | PASSED | `[ 36.234s][otohome-c2-head-aware] PASSED` | 36.2 | 205.3 |
+| C1 | head-aware | PASSED | `[ 25.771s][otohome-c1-head-aware] PASSED` | 25.8 | 142.4 |
+| C1 | timer-only | PASSED | `[ 23.098s][otohome-c1-timer-only] PASSED` | 23.1 | 127.0 |
+| C1b | head-aware | PASSED | `[ 25.547s][otohome-c1b-head-aware] PASSED` | 25.5 | 141.3 |
+| C1b | timer-only | PASSED | `[ 23.120s][otohome-c1b-timer-only] PASSED` | 23.1 | 126.9 |
+| C2 | head-aware | PASSED | `[ 36.653s][otohome-c2-head-aware] PASSED` | 36.7 | 205.3 |
 | C2 | timer-only | PASSED | `[ 23.130s][otohome-c2-timer-only] PASSED` | 23.1 | 126.9 |
-| C3 | head-aware | PASSED | `[ 32.471s][otohome-c3-head-aware] PASSED` | 32.5 | 182.4 |
+| C3 | head-aware | PASSED | `[ 32.463s][otohome-c3-head-aware] PASSED` | 32.5 | 182.4 |
 | C3 | timer-only | PASSED | `[ 23.087s][otohome-c3-timer-only] PASSED` | 23.1 | 127.0 |
 | C4 | head-aware | PASSED | `[ 11.310s][otohome-c4-head-aware] PASSED` | 11.3 | 54.3 |
-| C4 | timer-only | PASSED | `[ 11.323s][otohome-c4-timer-only] PASSED` | 11.3 | 54.3 |
-| C5 | head-aware | PASSED | `[ 27.222s][otohome-c5-head-aware] PASSED` | 27.2 | 151.4 |
-| C5 | timer-only | PASSED | `[ 23.053s][otohome-c5-timer-only] PASSED` | 23.1 | 127.0 |
+| C4 | timer-only | PASSED | `[ 11.321s][otohome-c4-timer-only] PASSED` | 11.3 | 54.3 |
+| C5 | head-aware | PASSED | `[ 27.314s][otohome-c5-head-aware] PASSED` | 27.3 | 151.4 |
+| C5 | timer-only | PASSED | `[ 23.090s][otohome-c5-timer-only] PASSED` | 23.1 | 127.1 |
 | C6a | head-aware | PASSED | `[ 20.951s][otohome-c6a-head-aware] PASSED` | 21.0 | 111.6 |
 | C6a | timer-only | PASSED | `[ 20.916s][otohome-c6a-timer-only] PASSED` | 20.9 | 111.6 |
 | C6b | head-aware | PASSED | `[ 20.892s][otohome-c6b-head-aware] PASSED` | 20.9 | 111.5 |
 | C6b | timer-only | PASSED | `[ 20.894s][otohome-c6b-timer-only] PASSED` | 20.9 | 111.5 |
-| C6c | head-aware | PASSED | `[ 20.949s][otohome-c6c-head-aware] PASSED` | 20.9 | 111.7 |
+| C6c | head-aware | PASSED | `[ 20.870s][otohome-c6c-head-aware] PASSED` | 20.9 | 111.7 |
 | C6c | timer-only | PASSED | `[ 20.979s][otohome-c6c-timer-only] PASSED` | 21.0 | 111.7 |
-| C7 | head-aware | PASSED | `[ 25.724s][otohome-c7-head-aware] PASSED` | 25.7 | 142.4 |
+| C7 | head-aware | PASSED | `[ 25.701s][otohome-c7-head-aware] PASSED` | 25.7 | 142.4 |
 | C7 | timer-only | PASSED | `[ 23.097s][otohome-c7-timer-only] PASSED` | 23.1 | 127.0 |
-| C8 | both-modes | PASSED | `[  3.288s][otohome-c8-ui] PASSED` | 3.3 | - |
-| C9 | head-aware | PASSED | `[ 42.758s][otohome-c9-head-aware] PASSED` | 42.8 | - |
-| C9 | timer-only | PASSED | `[ 39.993s][otohome-c9-timer-only] PASSED` | 40.0 | - |
-| Stop | both-modes | PASSED | `[  9.380s][otohome-stop-control] PASSED` | 9.4 | - |
-| safety-2-yes | both-modes | PASSED | `[  4.540s][otohome-safety-2-yes] PASSED` | 4.5 | - |
-| flat-yes | both-modes | PASSED | `[  6.741s][otohome-flat-yes] PASSED` | 6.7 | - |
-| double-pinch | both-modes | PASSED | `[  3.761s][otohome-double-pinch] PASSED` | 3.8 | - |
-| clinician-setup | both-modes | PASSED | `[ 20.941s][otohome-clinician-setup] PASSED` | 20.9 | - |
-| calibration | both-modes | PASSED | `[ 11.864s][otohome-calibration] PASSED` | 11.9 | - |
+| C8 | both-modes | PASSED | `[  3.468s][otohome-c8-ui] PASSED` | 3.5 | - |
+| C9 | head-aware | PASSED | `[ 42.809s][otohome-c9-head-aware] PASSED` | 42.8 | - |
+| C9 | timer-only | PASSED | `[ 40.117s][otohome-c9-timer-only] PASSED` | 40.1 | - |
+| Stop | both-modes | PASSED | `[  9.442s][otohome-stop-control] PASSED` | 9.4 | - |
+| safety-2-yes | both-modes | PASSED | `[  5.393s][otohome-safety-2-yes] PASSED` | 5.4 | - |
+| flat-yes | both-modes | PASSED | `[  8.766s][otohome-flat-yes] PASSED` | 8.8 | - |
+| double-pinch | both-modes | PASSED | `[  3.530s][otohome-double-pinch] PASSED` | 3.5 | - |
+| clinician-setup | both-modes | PASSED | `[ 21.543s][otohome-clinician-setup] PASSED` | 21.5 | - |
+| calibration | both-modes | PASSED | `[ 11.503s][otohome-calibration] PASSED` | 11.5 | - |
+| day-1 | both-modes | PASSED | `[  9.897s][otohome-day-1] PASSED` | 9.9 | - |
+| day-2-yes | both-modes | PASSED | `[ 25.258s][otohome-day-2-yes] PASSED` | 25.3 | - |
+| day-2-no | both-modes | PASSED | `[ 27.004s][otohome-day-2-no] PASSED` | 27.0 | - |
+| day-8 | both-modes | PASSED | `[121.053s][otohome-day-8] PASSED` | 121.1 | - |
+| day-2-double-pinch | both-modes | PASSED | `[ 16.943s][otohome-day-2-double-pinch] PASSED` | 16.9 | - |
 
 ## Measured against expected
 
@@ -179,14 +184,36 @@ as the rule measures it: an angle for steps 1 to 4, an elevation gap for step 5.
 | C6c | Step 4 on target at 19 degrees off, eases out to 22 for 10 s (inside the 3 degree margin), back to 19. | 4 of 5 steps held, worst error at completion 19.0°, session not complete | 4 of 5 steps held, worst error at completion 22.0°, session not complete |
 | C7 | Left ear: the correct path with the side set to left. | 5 of 5 steps held, worst error at completion 0.0°, session complete | 5 of 5 steps held, worst error at completion 0.0°, session complete |
 
-## The safety stops, the setup, the calibration and the next session
+## What the Lens said
+
+Everything shown is also spoken (`visual-spec.md` 8, the Spoken column), because the eyes may be
+shut while the room spins. The lines are clips recorded by a person and they are not recorded yet,
+so nothing is heard today. The Lens writes each line to the log as it says it, clip or no clip, and
+every replayed path checks what it said against what it showed: each shown step's own line once and
+in order, for the ear being treated; "Ten seconds left." once in each 30 second hold and never in
+the 5 second one; the Moved line once for each time a step showed Moved; "Hold still." on entering
+Hold still and not again within 4 seconds; and nothing else. 11 of 11 replayed runs passed all five.
+
+| Run | What it is | The lines it said, in order |
+|---|---|---|
+| C1, head-aware | a clean right-ear session | `step-1-right hold-still step-2-right hold-still ten-seconds step-3-right hold-still ten-seconds step-4-right hold-still ten-seconds step-5 hold-still ten-seconds` |
+| C5, head-aware | a drift in the middle of position 3's hold | `step-1-right hold-still step-2-right hold-still ten-seconds step-3-right hold-still hold-still moved hold-still ten-seconds step-4-right hold-still ten-seconds step-5 hold-still ten-seconds` |
+| C7, head-aware | the left ear | `step-1-left hold-still step-2-left hold-still ten-seconds step-3-left hold-still ten-seconds step-4-left hold-still ten-seconds step-5 hold-still ten-seconds` |
+| C1, timer-only | the plain timer, which never asks for stillness | `step-1-right step-2-right ten-seconds step-3-right ten-seconds step-4-right ten-seconds step-5 ten-seconds` |
+
+The ids are the clips' names: the list to record is [`devpost/voice-lines.md`](../../devpost/voice-lines.md).
+C9 below checks the next session's guide line, and the Stop scenario that nothing is said after Stop.
+
+## The safety stops, the setup, the calibration, the next session and the programme's end
 
 These are not planted paths: they are about what the Lens shows, what a pinch does and what
 it remembers afterwards. Their buttons are pressed through LEAF's own interactor, which goes
 through the interaction kit, the Interactable on the button and the UI Kit's state machine,
 the same path a far-field pinch takes on the glasses. C8 and C9 are the control set's own;
-the rest are beyond it, from `clinical-spec.md` Part 2 and `design-brief.md`. Every check each
-one ran:
+the rest are beyond it, from `clinical-spec.md` Part 2 and `design-brief.md`. The five named
+`day-` are the programme's end (`clinical-spec.md` 2.5, `visual-spec.md` 9): in them the day
+is moved on only by doing every session of the day and pressing "Skip ahead to 9:00 a.m.
+tomorrow", so the one that reaches day 8 has done a week of sessions. Every check each one ran:
 
 **C8, both-modes**: Safety check: yes to any emergency question.
 
@@ -227,15 +254,20 @@ Expected: {"guide":{"step":3,"drift_deg":30}}
 - ok: session 2: the second safety screen is up = "safety-2", expected "safety-2"
 - ok: session 2: the lying-flat question is not asked again today
 - ok: session 2 carries the guide {"step":3,"drift_deg":30}, expected step 3 at 30 deg
+- ok: the calibration line was said once, before anything else: 1 times
+- ok: the guide's line was said once, at step 3: 1 times, at step 3
+- ok: in place of step 3's own line, which was not said
 - ok: step 3 showed "Last time you drifted here."
 - ok: the trail of grains was on screen with the guide line
 - ok: the guide ended once the face was on the ring: the line now reads "24 seconds left."
 
-C9 in `control-set.md` also expects a spoken cue naming the drift. The Lens does not
-speak: Lens Studio's text-to-speech is deprecated, so every line of `visual-spec.md`
-section 8 is shown and none is spoken, and the extra guide reaches the person as the line
-"Last time you drifted here." with the trail of grains, which is what this scenario checks. The control set is not
-edited to match; this is the Lens falling short of it, written down.
+C9 in `control-set.md` also expects a spoken cue naming the 30 degrees. The Lens says the
+guide's line at that step, and this scenario checks that it was said once, there, in place of
+the step's own line. Two things fall short of the control set, and it is not edited to match.
+The lines are clips recorded by a person, because Lens Studio's text-to-speech is deprecated,
+and one recording cannot name every angle, so the recorded line is "Last time you drifted
+here. Take it slowly." with no number in it. And the clips are not recorded yet, so today the
+line is written to the log and shown, and nothing is heard.
 
 **C9, timer-only**: Next session after C5: the step that drifted most carries the extra guide.
 
@@ -254,13 +286,17 @@ Expected: {"guide":null}
 - ok: session 2: the second safety screen is up = "safety-2", expected "safety-2"
 - ok: session 2: the lying-flat question is not asked again today
 - ok: session 2 carries no guide, because nothing was measured: got null
+- ok: the calibration line was said once, before anything else: 1 times
+- ok: the guide's line was never said, because nothing was measured
 - ok: the guide line never showed, because nothing was measured
 
-C9 in `control-set.md` also expects a spoken cue naming the drift. The Lens does not
-speak: Lens Studio's text-to-speech is deprecated, so every line of `visual-spec.md`
-section 8 is shown and none is spoken, and the extra guide reaches the person as the line
-"Last time you drifted here." with the trail of grains, which is what this scenario checks. The control set is not
-edited to match; this is the Lens falling short of it, written down.
+C9 in `control-set.md` also expects a spoken cue naming the 30 degrees. The Lens says the
+guide's line at that step, and this scenario checks that it was said once, there, in place of
+the step's own line. Two things fall short of the control set, and it is not edited to match.
+The lines are clips recorded by a person, because Lens Studio's text-to-speech is deprecated,
+and one recording cannot name every angle, so the recorded line is "Last time you drifted
+here. Take it slowly." with no number in it. And the clips are not recorded yet, so today the
+line is written to the log and shown, and nothing is heard.
 
 **Stop, both-modes**: Stop beside the ring ends the session and records nothing
 
@@ -273,13 +309,15 @@ Expected: design-brief.md, "Hands and input": a large Stop near each ring. The s
 - ok: it carries one button, Stop: ["Stop"]
 - ok: the session is running before Stop is pressed
 - ok: grains were settling before Stop: 1
+- ok: the session had been speaking before Stop: 3 lines
 - ok: the session stopped
 - ok: the ring is gone
 - ok: the one line is cleared = "", expected ""
 - ok: no grain is left in a ring that is gone = "0", expected "0"
 - ok: the Stop control went with the ring: ""
-- ok: the session clock stopped where Stop was pressed = "4.23", expected "4.23"
+- ok: the session clock stopped where Stop was pressed = "4.50", expected "4.50"
 - ok: and no grain was added after it = "0", expected "0"
+- ok: nothing was said after Stop: 0 lines
 - ok: the stage after Stop = "stopped", expected "stopped"
 - ok: the card after Stop = "stopped", expected "stopped"
 - ok: it carries one button back to the start: ["Back to the start"]
@@ -336,8 +374,8 @@ Expected: clinical-spec.md 2.3: "If yes: stop the Epley program and contact the 
 
 Expected: Both safety screens carry the same two answers in the same two places, so a press made in the first moments of a card is ignored: one pinch, one answer.
 
-- ok: the first safety screen is up = "safety-1", expected "safety-1"
-- ok: the second pinch reached the new screen 0.06 s after it appeared
+- ok: the second pinch landed 0.17 s after safety-2 appeared, inside the 0.4 s it ignores (attempt 1)
+- ok: the card ignored that press
 - ok: the second screen is still up, unanswered = "safety-2", expected "safety-2"
 - ok: and the flow has not moved past it = "safety-2", expected "safety-2"
 - ok: and no ring
@@ -377,6 +415,273 @@ Expected: clinical-spec.md 4.1: +z is the face direction flattened to horizontal
 - ok: level and still, the frame is set: stage = run
 - ok: and it is the measured frame = "look-along-bed", expected "look-along-bed"
 - ok: the session begins on it
+
+**day-1, both-modes**: On the first day "A day without spinning" is not asked
+
+Expected: visual-spec.md 9, "The programme's end": the question is asked once a day from the second day. On the day of the first session every start opens on the safety screens.
+
+- ok: the first start opens on the safety screens = "safety-1", expected "safety-1"
+- ok: before any session is done there is no day 1 yet
+- ok: day 1, session 1: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 1, session 1: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 1, session 1: the lying-flat question is asked before the day's first session = "flat-question", expected "flat-question"
+- ok: day 1, session 1: the session began, with no further question
+- ok: day 1, session 1: the session ran to its record card = "record", expected "record"
+- ok: the first session done sets the first day: 1000
+- ok: and today is day 1 of the programme
+- ok: the second session of day 1 opens on the safety screens, not the question = "safety-1", expected "safety-1"
+- ok: a new start on day 1 does too = "safety-1", expected "safety-1"
+- ok: the question has never been asked: -1
+- ok: and the programme has not ended
+
+**day-2-yes, both-modes**: On the second day "Yes, it has" goes on to the safety screens and a session
+
+Expected: clinical-spec.md 2.5: the sessions go on until 24 hours pass without positional vertigo. The question is asked before the day's first session and before the safety screens, once a day; "Yes, it has" leads to the safety screens and the session runs.
+
+- ok: day 1, session 1: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 1, session 1: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 1, session 1: the lying-flat question is asked before the day's first session = "flat-question", expected "flat-question"
+- ok: day 1, session 1: the session began, with no further question
+- ok: day 1, session 1: the session ran to its record card = "record", expected "record"
+- ok: day 1, session 1: 1 sessions are on record for the day
+- ok: day 1, session 1: the next session the same day opens on the safety screens = "safety-1", expected "safety-1"
+- ok: day 1, session 2: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 1, session 2: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 1, session 2: the session began, with no further question
+- ok: day 1, session 2: the session ran to its record card = "record", expected "record"
+- ok: day 1, session 2: 2 sessions are on record for the day
+- ok: day 1: the last record card of the day offers "Skip ahead to 9:00 a.m. tomorrow"
+- ok: Skip ahead moved the day on by one: 1000 to 1001
+- ok: day 2 opens on the question = "spin-question", expected "spin-question"
+- ok: the stage on day 2 = "spin-question", expected "spin-question"
+- ok: it is day 2 of the programme
+- ok: no ring while it is asked
+- ok: the card has words to read
+- ok: its title = "A day without spinning", expected "A day without spinning"
+- ok: its body, from visual-spec.md 9 = "In the last 24 hours, has lying down, rolling over or looking up set off spinning?", expected "In the last 24 hours, has lying down, rolling over or looking up set off spinning?"
+- ok: it is not framed: it is a question, not a stop
+- ok: its two answers are up: ["Yes, it has","No, not once"]
+- ok: "Yes, it has" goes on to the safety screens = "safety-1", expected "safety-1"
+- ok: the answer was written down for today
+- ok: and the programme has not ended
+- ok: day 2, session 1: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 2, session 1: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 2, session 1: the lying-flat question is asked before the day's first session = "flat-question", expected "flat-question"
+- ok: day 2, session 1: the session began, with no further question
+- ok: day 2, session 1: the session ran to its record card = "record", expected "record"
+- ok: day 2's session is on record beside day 1's
+- ok: the second session of day 2 is not asked the question again = "safety-1", expected "safety-1"
+- ok: and neither is a new start the same day = "safety-1", expected "safety-1"
+
+**day-2-no, both-modes**: On the second day "No, not once" ends the programme until setup is done again
+
+Expected: clinical-spec.md 2.5: "stop sessions after 24 h with no positional vertigo". The end card shows the follow-up date, one month after the first session; every later start shows it again and no ring; the clinician setup done again lifts it, keeps the record and starts the count of days again.
+
+- ok: day 1, session 1: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 1, session 1: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 1, session 1: the lying-flat question is asked before the day's first session = "flat-question", expected "flat-question"
+- ok: day 1, session 1: the session began, with no further question
+- ok: day 1, session 1: the session ran to its record card = "record", expected "record"
+- ok: day 1, session 1: 1 sessions are on record for the day
+- ok: day 1, session 1: the next session the same day opens on the safety screens = "safety-1", expected "safety-1"
+- ok: day 1, session 2: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 1, session 2: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 1, session 2: the session began, with no further question
+- ok: day 1, session 2: the session ran to its record card = "record", expected "record"
+- ok: day 1, session 2: 2 sessions are on record for the day
+- ok: day 1: the last record card of the day offers "Skip ahead to 9:00 a.m. tomorrow"
+- ok: Skip ahead moved the day on by one: 1000 to 1001
+- ok: day 2 opens on the question = "spin-question", expected "spin-question"
+- ok: the card after "No, not once" = "sessions-end", expected "sessions-end"
+- ok: the stage after it = "ended", expected "ended"
+- ok: the card has words to read
+- ok: its title = "You can stop the sessions", expected "You can stop the sessions"
+- ok: its body, with the follow-up date 27 October = "24 hours without positional spinning is where the home sessions end. Tell your clinician at your follow-up visit, by 27 October. If the spinning comes back, contact them before you start again.", expected "24 hours without positional spinning is where the home sessions end. Tell your clinician at your follow-up visit, by 27 October. If the spinning comes back, contact them before you start again."
+- ok: it has no frame: it is not a stop for danger
+- ok: it carries one button, Close
+- ok: the programme is marked ended
+- ok: no ring appears
+- ok: no session was done on the day it ended
+- ok: Close opens the clinician's screen = "setup", expected "setup"
+- ok: a new start the same day shows the end card again = "sessions-end", expected "sessions-end"
+- ok: and no ring
+- ok: and a month later it is still up = "sessions-end", expected "sessions-end"
+- ok: with the same follow-up date, counted from the first session
+- ok: no ring, a month of starts later
+- ok: Close opens the clinician's screen again = "setup", expected "setup"
+- ok: the setup done again opens on the safety screens = "safety-1", expected "safety-1"
+- ok: the end is lifted
+- ok: the record stays: 1 day of sessions
+- ok: and the count of days is waiting for a first session
+- ok: after the setup, session 1: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: after the setup, session 1: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: after the setup, session 1: the lying-flat question is asked before the day's first session = "flat-question", expected "flat-question"
+- ok: after the setup, session 1: the session began, with no further question
+- ok: after the setup, session 1: the session ran to its record card = "record", expected "record"
+- ok: the count of days starts again from this session: 1031
+- ok: today is day 1 of the programme
+- ok: and on day 1 the question is not asked = "safety-1", expected "safety-1"
+
+**day-8, both-modes**: On the eighth day the week card is shown once, then the safety screens
+
+Expected: clinical-spec.md 2.5: prompt a return to the clinician "at the latest after 1 week of home sessions". Seven real days of sessions, then "Yes, it has" on day 8 shows "A week of sessions" once; it is a prompt, not a stop, and a safety "Yes" after it still stops the day.
+
+- ok: day 1 opens on the safety screens = "safety-1", expected "safety-1"
+- ok: day 1, session 1: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 1, session 1: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 1, session 1: the lying-flat question is asked before the day's first session = "flat-question", expected "flat-question"
+- ok: day 1, session 1: the session began, with no further question
+- ok: day 1, session 1: the session ran to its record card = "record", expected "record"
+- ok: day 1, session 1: 1 sessions are on record for the day
+- ok: day 1, session 1: the next session the same day opens on the safety screens = "safety-1", expected "safety-1"
+- ok: day 1, session 2: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 1, session 2: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 1, session 2: the session began, with no further question
+- ok: day 1, session 2: the session ran to its record card = "record", expected "record"
+- ok: day 1, session 2: 2 sessions are on record for the day
+- ok: day 1: the last record card of the day offers "Skip ahead to 9:00 a.m. tomorrow"
+- ok: Skip ahead moved the day on by one: 1000 to 1001
+- ok: day 2 opens on the question = "spin-question", expected "spin-question"
+- ok: day 2: the safety screens follow, with no week card yet = "safety-1", expected "safety-1"
+- ok: day 2, session 1: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 2, session 1: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 2, session 1: the lying-flat question is asked before the day's first session = "flat-question", expected "flat-question"
+- ok: day 2, session 1: the session began, with no further question
+- ok: day 2, session 1: the session ran to its record card = "record", expected "record"
+- ok: day 2, session 1: 1 sessions are on record for the day
+- ok: day 2, session 1: the next session the same day opens on the safety screens = "safety-1", expected "safety-1"
+- ok: day 2, session 2: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 2, session 2: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 2, session 2: the session began, with no further question
+- ok: day 2, session 2: the session ran to its record card = "record", expected "record"
+- ok: day 2, session 2: 2 sessions are on record for the day
+- ok: day 2: the last record card of the day offers "Skip ahead to 9:00 a.m. tomorrow"
+- ok: Skip ahead moved the day on by one: 1001 to 1002
+- ok: day 3 opens on the question = "spin-question", expected "spin-question"
+- ok: day 3: the safety screens follow, with no week card yet = "safety-1", expected "safety-1"
+- ok: day 3, session 1: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 3, session 1: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 3, session 1: the lying-flat question is asked before the day's first session = "flat-question", expected "flat-question"
+- ok: day 3, session 1: the session began, with no further question
+- ok: day 3, session 1: the session ran to its record card = "record", expected "record"
+- ok: day 3, session 1: 1 sessions are on record for the day
+- ok: day 3, session 1: the next session the same day opens on the safety screens = "safety-1", expected "safety-1"
+- ok: day 3, session 2: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 3, session 2: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 3, session 2: the session began, with no further question
+- ok: day 3, session 2: the session ran to its record card = "record", expected "record"
+- ok: day 3, session 2: 2 sessions are on record for the day
+- ok: day 3: the last record card of the day offers "Skip ahead to 9:00 a.m. tomorrow"
+- ok: Skip ahead moved the day on by one: 1002 to 1003
+- ok: day 4 opens on the question = "spin-question", expected "spin-question"
+- ok: day 4: the safety screens follow, with no week card yet = "safety-1", expected "safety-1"
+- ok: day 4, session 1: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 4, session 1: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 4, session 1: the lying-flat question is asked before the day's first session = "flat-question", expected "flat-question"
+- ok: day 4, session 1: the session began, with no further question
+- ok: day 4, session 1: the session ran to its record card = "record", expected "record"
+- ok: day 4, session 1: 1 sessions are on record for the day
+- ok: day 4, session 1: the next session the same day opens on the safety screens = "safety-1", expected "safety-1"
+- ok: day 4, session 2: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 4, session 2: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 4, session 2: the session began, with no further question
+- ok: day 4, session 2: the session ran to its record card = "record", expected "record"
+- ok: day 4, session 2: 2 sessions are on record for the day
+- ok: day 4: the last record card of the day offers "Skip ahead to 9:00 a.m. tomorrow"
+- ok: Skip ahead moved the day on by one: 1003 to 1004
+- ok: day 5 opens on the question = "spin-question", expected "spin-question"
+- ok: day 5: the safety screens follow, with no week card yet = "safety-1", expected "safety-1"
+- ok: day 5, session 1: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 5, session 1: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 5, session 1: the lying-flat question is asked before the day's first session = "flat-question", expected "flat-question"
+- ok: day 5, session 1: the session began, with no further question
+- ok: day 5, session 1: the session ran to its record card = "record", expected "record"
+- ok: day 5, session 1: 1 sessions are on record for the day
+- ok: day 5, session 1: the next session the same day opens on the safety screens = "safety-1", expected "safety-1"
+- ok: day 5, session 2: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 5, session 2: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 5, session 2: the session began, with no further question
+- ok: day 5, session 2: the session ran to its record card = "record", expected "record"
+- ok: day 5, session 2: 2 sessions are on record for the day
+- ok: day 5: the last record card of the day offers "Skip ahead to 9:00 a.m. tomorrow"
+- ok: Skip ahead moved the day on by one: 1004 to 1005
+- ok: day 6 opens on the question = "spin-question", expected "spin-question"
+- ok: day 6: the safety screens follow, with no week card yet = "safety-1", expected "safety-1"
+- ok: day 6, session 1: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 6, session 1: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 6, session 1: the lying-flat question is asked before the day's first session = "flat-question", expected "flat-question"
+- ok: day 6, session 1: the session began, with no further question
+- ok: day 6, session 1: the session ran to its record card = "record", expected "record"
+- ok: day 6, session 1: 1 sessions are on record for the day
+- ok: day 6, session 1: the next session the same day opens on the safety screens = "safety-1", expected "safety-1"
+- ok: day 6, session 2: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 6, session 2: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 6, session 2: the session began, with no further question
+- ok: day 6, session 2: the session ran to its record card = "record", expected "record"
+- ok: day 6, session 2: 2 sessions are on record for the day
+- ok: day 6: the last record card of the day offers "Skip ahead to 9:00 a.m. tomorrow"
+- ok: Skip ahead moved the day on by one: 1005 to 1006
+- ok: day 7 opens on the question = "spin-question", expected "spin-question"
+- ok: day 7: the safety screens follow, with no week card yet = "safety-1", expected "safety-1"
+- ok: day 7, session 1: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 7, session 1: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 7, session 1: the lying-flat question is asked before the day's first session = "flat-question", expected "flat-question"
+- ok: day 7, session 1: the session began, with no further question
+- ok: day 7, session 1: the session ran to its record card = "record", expected "record"
+- ok: day 7, session 1: 1 sessions are on record for the day
+- ok: day 7, session 1: the next session the same day opens on the safety screens = "safety-1", expected "safety-1"
+- ok: day 7, session 2: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 7, session 2: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 7, session 2: the session began, with no further question
+- ok: day 7, session 2: the session ran to its record card = "record", expected "record"
+- ok: day 7, session 2: 2 sessions are on record for the day
+- ok: day 7: the last record card of the day offers "Skip ahead to 9:00 a.m. tomorrow"
+- ok: Skip ahead moved the day on by one: 1006 to 1007
+- ok: seven days of sessions are on record: 7
+- ok: it is day 8 of the programme: 8
+- ok: day 8 opens on the question = "spin-question", expected "spin-question"
+- ok: the card after "Yes, it has" on day 8 = "week-of-sessions", expected "week-of-sessions"
+- ok: the stage = "week", expected "week"
+- ok: the card has words to read
+- ok: its title = "A week of sessions", expected "A week of sessions"
+- ok: its body, from visual-spec.md 9 = "In one trial 95% of people were clear of spinning within a week. Contact your clinician now: another canal or another cause may need checking.", expected "In one trial 95% of people were clear of spinning within a week. Contact your clinician now: another canal or another cause may need checking."
+- ok: it has no frame: it is a prompt, not a stop
+- ok: it carries one button, OK: ["OK"]
+- ok: no ring while it is up
+- ok: the programme has not ended: it is not a stop
+- ok: OK goes on to the safety screens = "safety-1", expected "safety-1"
+- ok: a second start the same day shows neither the question nor the week card = "safety-1", expected "safety-1"
+- ok: a safety Yes on day 8 still stops the session = "stop-emergency", expected "stop-emergency"
+- ok: and no ring appears
+- ok: Close leaves nothing up = "", expected ""
+- ok: and a new start the same day shows the stop card, before any other card = "stop-emergency", expected "stop-emergency"
+
+**day-2-double-pinch, both-modes**: A double pinch on the card before it cannot answer "No, not once"
+
+Expected: "No, not once" ends the programme on the person's own word, so a press made in the first 0.4 s of the question is ignored and nothing is written; read and then answered, the same button ends it.
+
+- ok: day 1, session 1: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 1, session 1: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 1, session 1: the lying-flat question is asked before the day's first session = "flat-question", expected "flat-question"
+- ok: day 1, session 1: the session began, with no further question
+- ok: day 1, session 1: the session ran to its record card = "record", expected "record"
+- ok: day 1, session 1: 1 sessions are on record for the day
+- ok: day 1, session 1: the next session the same day opens on the safety screens = "safety-1", expected "safety-1"
+- ok: day 1, session 2: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 1, session 2: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 1, session 2: the session began, with no further question
+- ok: day 1, session 2: the session ran to its record card = "record", expected "record"
+- ok: day 1, session 2: 2 sessions are on record for the day
+- ok: day 1: the last record card of the day offers "Skip ahead to 9:00 a.m. tomorrow"
+- ok: the second pinch landed 0.16 s after spin-question appeared, inside the 0.4 s it ignores (attempt 1)
+- ok: the card ignored that press
+- ok: the question is still up, unanswered = "spin-question", expected "spin-question"
+- ok: and the flow has not moved past it = "spin-question", expected "spin-question"
+- ok: the programme has not ended
+- ok: nothing was written down as an answer
+- ok: and no ring
+- ok: read and then answered, the same button ends it = "sessions-end", expected "sessions-end"
+- ok: and the programme is marked ended
 
 ## The frozen frame
 

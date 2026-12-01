@@ -8,13 +8,21 @@
 // screen the instant its button exists and checks that nothing moves, then
 // presses it again once the card has been up long enough and checks that it
 // does.
+//
+// The check only means something when the quick press did land inside those
+// first moments. LEAF's pinch takes about eight frames, so on a slow stretch
+// of the preview it lands after them, and the Lens is then right to take it.
+// The card says when the press reached it (doublePinch in UiRunner.ts), and a
+// press that landed late is tried again, up to five times, rather than
+// reported as the Lens answering a screen unread.
 
 import { Scenario } from "Leaf.lspkg/Scenarios/scenario/Scenario";
 import { sleep } from "Leaf.lspkg/Utils/common/Utils";
-import { Report, findFlow, pinch, pinchAtOnce } from "./UiRunner";
+import { Report, doublePinch, findFlow, pinch, pinchAtOnce } from "./UiRunner";
 import { SCENARIO_DAY } from "./CaptureCommon";
 
 const QUICK_MS = 10;
+const ATTEMPTS = 5;
 
 @component
 export class DoublePinchScenario extends Scenario {
@@ -26,38 +34,32 @@ export class DoublePinchScenario extends Scenario {
     const flow = findFlow();
     const session = flow.sessionNow;
     await sleep(1200);
-    flow.restartForScenario("right", 3, SCENARIO_DAY);
-    await sleep(400);
-
-    report.is(flow.cardsNow.shownId, "safety-1", "the first safety screen is up");
 
     // The first half of the double pinch, with nothing waited out after it:
     // the second half has to land while the next screen is still new.
-    await waitFor(() => flow.cardsNow.settled, 3000);
-    if (!(await pinchAtOnce("None of these", flow.cardsNow))) {
-      report.check(false, "the first pinch reached the first screen's button");
-      report.finish();
-      return;
-    }
+    const firstHalf = async (): Promise<boolean> => {
+      flow.restartForScenario("right", 3, SCENARIO_DAY);
+      await sleep(400);
+      if (flow.cardsNow.shownId !== "safety-1") {
+        report.is(flow.cardsNow.shownId, "safety-1", "the first safety screen is up");
+        return false;
+      }
+      await waitFor(() => flow.cardsNow.settled, 3000);
+      if (!(await pinchAtOnce("None of these", flow.cardsNow))) {
+        report.check(false, "the first pinch reached the first screen's button");
+        return false;
+      }
+      return true;
+    };
 
     // The second half: the instant the new screen's button exists, before
     // anyone could have read the six signs on it.
-    const until = getTime() + 3;
-    let fired = false;
-    let afterS = -1;
-    while (getTime() < until && !fired) {
-      if (flow.cardsNow.shownId === "safety-2") {
-        afterS = flow.cardsNow.shownForS;
-        fired = await pinchAtOnce("None of these", flow.cardsNow);
-      }
-      if (!fired) {
-        await sleep(QUICK_MS);
-      }
+    const quick = await doublePinch(tag, report, flow, "safety-2", "None of these", ATTEMPTS, firstHalf);
+    if (quick === null) {
+      report.finish();
+      return;
     }
-    report.check(
-      fired && afterS >= 0 && afterS < 0.4,
-      "the second pinch reached the new screen " + afterS.toFixed(2) + " s after it appeared",
-    );
+    report.check(!quick.taken, "the card ignored that press");
     await sleep(900);
 
     report.is(flow.cardsNow.shownId, "safety-2", "the second screen is still up, unanswered");

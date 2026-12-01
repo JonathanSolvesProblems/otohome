@@ -4,8 +4,10 @@
 // authority and is not changed by the Lens.
 //
 // Every path scenario of the control set, in both modes; C8 (the safety stop)
-// and C9 (the next session's extra guide); and the hand-written scenarios that
-// hold a frame for a screenshot. C10 (my recorded session) is not here.
+// and C9 (the next session's extra guide); and the hand-written scenarios, which
+// are the tests beyond the control set and the ones that hold a frame for a
+// screenshot. C10 (my recorded session) is not here: there is no
+// results/session/*-headpath/replay.json to build it from yet.
 
 import { scenariosIndex } from "Leaf.lspkg/Scenarios/decorator/ScenarioIndexDecorator";
 import { ScenarioMetadata } from "Leaf.lspkg/Scenarios/scenario/ScenarioMetadata";
@@ -38,6 +40,11 @@ import { FlatYesScenario } from "./FlatYesScenario";
 import { DoublePinchScenario } from "./DoublePinchScenario";
 import { ClinicianSetupScenario } from "./ClinicianSetupScenario";
 import { CalibrationScenario } from "./CalibrationScenario";
+import { ProgrammeDay1Scenario } from "./ProgrammeDay1Scenario";
+import { ProgrammeDay2YesScenario } from "./ProgrammeDay2YesScenario";
+import { ProgrammeDay2NoScenario } from "./ProgrammeDay2NoScenario";
+import { ProgrammeDay8Scenario } from "./ProgrammeDay8Scenario";
+import { ProgrammeDoublePinchScenario } from "./ProgrammeDoublePinchScenario";
 import { CaptureHold } from "./CaptureHold";
 import { CaptureCeiling } from "./CaptureCeiling";
 import { CaptureFloor } from "./CaptureFloor";
@@ -49,6 +56,10 @@ import { CaptureSetup } from "./CaptureSetup";
 import { CaptureRecord } from "./CaptureRecord";
 import { CaptureStopControl } from "./CaptureStopControl";
 import { CaptureNextSessionGuide } from "./CaptureNextSessionGuide";
+import { CaptureDayWithoutSpinning } from "./CaptureDayWithoutSpinning";
+import { CaptureSessionsEnd } from "./CaptureSessionsEnd";
+import { CaptureWeek } from "./CaptureWeek";
+import { CaptureCountWaits } from "./CaptureCountWaits";
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -171,6 +182,26 @@ export class LeafIndex extends BaseScriptComponent {
       typename: CalibrationScenario.getTypeName(),
     },
     {
+      id: "otohome-day-1",
+      typename: ProgrammeDay1Scenario.getTypeName(),
+    },
+    {
+      id: "otohome-day-2-yes",
+      typename: ProgrammeDay2YesScenario.getTypeName(),
+    },
+    {
+      id: "otohome-day-2-no",
+      typename: ProgrammeDay2NoScenario.getTypeName(),
+    },
+    {
+      id: "otohome-day-8",
+      typename: ProgrammeDay8Scenario.getTypeName(),
+    },
+    {
+      id: "otohome-day-2-double-pinch",
+      typename: ProgrammeDoublePinchScenario.getTypeName(),
+    },
+    {
       id: "otohome-capture-hold",
       typename: CaptureHold.getTypeName(),
     },
@@ -213,6 +244,22 @@ export class LeafIndex extends BaseScriptComponent {
     {
       id: "otohome-capture-next-session-guide",
       typename: CaptureNextSessionGuide.getTypeName(),
+    },
+    {
+      id: "otohome-capture-day-without-spinning",
+      typename: CaptureDayWithoutSpinning.getTypeName(),
+    },
+    {
+      id: "otohome-capture-sessions-end",
+      typename: CaptureSessionsEnd.getTypeName(),
+    },
+    {
+      id: "otohome-capture-week",
+      typename: CaptureWeek.getTypeName(),
+    },
+    {
+      id: "otohome-capture-count-waits",
+      typename: CaptureCountWaits.getTypeName(),
     },
   ];
 }

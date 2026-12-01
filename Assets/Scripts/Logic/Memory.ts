@@ -1,6 +1,9 @@
 // What Otohome remembers between sessions: the ear and the sessions a day the
 // clinician set, and one record per session held, so the record card can draw
-// the days and the next session can carry the extra guide of hold rule 8.
+// the days and the next session can carry the extra guide of hold rule 8. It
+// also keeps the day the first session was done and whether the programme has
+// ended, because the home sessions are a programme with an end
+// (clinical-spec.md 2.5).
 //
 // It is kept as one JSON string under one key, so a reading or a clearing is one
 // call, and so the whole of it can be handed to Node for the tests. The Lens
@@ -75,6 +78,22 @@ export interface Memory {
    * until the clinician setup is done again.
    */
   stopUntilSetup: boolean;
+  /**
+   * The local day the first session was done, or -1 before any. The days of
+   * the programme are counted from it: this is day 1.
+   */
+  firstDay: number;
+  /**
+   * The person answered that 24 hours had passed without positional spinning,
+   * which is where the home sessions end (clinical-spec.md 2.5, Radtke 2004).
+   * It holds until the clinician setup is done again, as a lying-flat stop
+   * does, and no session is offered while it stands.
+   */
+  ended: boolean;
+  /** The day the day-without-spinning question was last answered, or -1. */
+  spinAskedOnDay: number;
+  /** The day the week-of-sessions card was last read and closed, or -1. */
+  weekShownOnDay: number;
   days: DayRecord[];
 }
 
@@ -91,6 +110,10 @@ export function emptyMemory(): Memory {
     stopCard: "",
     stopDay: -1,
     stopUntilSetup: false,
+    firstDay: -1,
+    ended: false,
+    spinAskedOnDay: -1,
+    weekShownOnDay: -1,
     days: [],
   };
 }
@@ -105,8 +128,14 @@ export function encode(m: Memory): string {
  * drawn, so a damaged entry that threw would leave a person with no Lens at
  * all rather than with a lost record. A day or a session that cannot be read
  * is dropped and the rest is kept, and a memory written by a version this
- * build does not know still gives up the clinician's setup and any stop still
- * standing, because those are the parts that matter before a session.
+ * build does not know still gives up the clinician's setup, any stop still
+ * standing and an ended programme, because those are the parts that matter
+ * before a session.
+ *
+ * A memory written before the programme had an end carries neither the first
+ * session's day nor the ended flag. It loads as it always did, with its setup
+ * and its records, and the first session's day is taken from the oldest record
+ * it holds.
  */
 export function decode(text: string): Memory {
   try {
@@ -143,12 +172,21 @@ function read(text: string): Memory {
     m.stopDay = whole(raw.stopDay, -1);
     m.stopUntilSetup = raw.stopUntilSetup === true;
   }
+  // An ended programme is kept whatever else can be read, as a stop is: a
+  // memory that lost it would offer sessions the person was told to stop.
+  m.ended = raw.ended === true;
+  const firstKnown = typeof raw.firstDay === "number" && isFinite(raw.firstDay);
+  if (firstKnown) {
+    m.firstDay = Math.max(-1, Math.round(raw.firstDay as number));
+  }
   if (raw.version !== MEMORY_VERSION) {
     // The record's own shape is what a version changes, so it is not read, and
-    // the lying-flat question is asked again today rather than assumed.
+    // the once-a-day questions are asked again today rather than assumed.
     return m;
   }
   m.flatAskedOnDay = whole(raw.flatAskedOnDay, -1);
+  m.spinAskedOnDay = whole(raw.spinAskedOnDay, -1);
+  m.weekShownOnDay = whole(raw.weekShownOnDay, -1);
   if (Array.isArray(raw.days)) {
     for (const d of raw.days as unknown[]) {
       const day = dayEntry(d);
@@ -157,7 +195,25 @@ function read(text: string): Memory {
       }
     }
   }
+  if (!firstKnown) {
+    // Written before the first session's day was kept, or with it damaged.
+    m.firstDay = oldestRecordDay(m);
+  }
   return m;
+}
+
+/** The day of the oldest session a memory holds, or -1 where it holds none. */
+function oldestRecordDay(m: Memory): number {
+  let oldest = -1;
+  for (let i = 0; i < m.days.length; i += 1) {
+    if (m.days[i].sessions.length === 0) {
+      continue;
+    }
+    if (oldest < 0 || m.days[i].day < oldest) {
+      oldest = m.days[i].day;
+    }
+  }
+  return oldest;
 }
 
 /** One day of the record, or null where it cannot be read at all. */
@@ -265,6 +321,10 @@ export class Store {
    * The clinician's settings. Doing the setup again is what lifts a lying-flat
    * stop: clinical-spec.md 2.3 sends the person back to the clinician, and the
    * clinician coming back to this screen is the Lens's record of that.
+   *
+   * It is also what starts the programme, the first time and every time after:
+   * an ended programme is lifted the same way, and the days are counted again
+   * from the next session done. The record of the sessions already held stays.
    */
   setup(ear: string, sessionsADay: number): void {
     this.change((m) => {
@@ -274,10 +334,17 @@ export class Store {
       m.stopCard = "";
       m.stopDay = -1;
       m.stopUntilSetup = false;
+      m.firstDay = -1;
+      m.ended = false;
+      m.spinAskedOnDay = -1;
+      m.weekShownOnDay = -1;
     });
   }
 
-  /** Record a finished session on this day. */
+  /**
+   * Record a finished session on this day. The first one after a setup is
+   * where the programme's days are counted from.
+   */
   add(day: number, record: SessionRecord): void {
     this.change((m) => {
       let d = dayOf(m, day);
@@ -286,6 +353,9 @@ export class Store {
         m.days.push(d);
       }
       d.sessions.push(record);
+      if (m.firstDay < 0) {
+        m.firstDay = day;
+      }
     });
   }
 
@@ -313,6 +383,32 @@ export class Store {
       m.stopCard = cardId;
       m.stopDay = day;
       m.stopUntilSetup = false;
+    });
+  }
+
+  /** "Yes, it has": the spinning is still there, and the question is done for today. */
+  markSpinAsked(day: number): void {
+    this.change((m) => {
+      m.spinAskedOnDay = day;
+    });
+  }
+
+  /**
+   * "No, not once": 24 hours without positional spinning, on the person's own
+   * word. The programme has ended, and stays ended until the setup is done
+   * again.
+   */
+  endProgramme(day: number): void {
+    this.change((m) => {
+      m.spinAskedOnDay = day;
+      m.ended = true;
+    });
+  }
+
+  /** The week-of-sessions card was read and closed today. */
+  markWeekShown(day: number): void {
+    this.change((m) => {
+      m.weekShownOnDay = day;
     });
   }
 
@@ -371,6 +467,72 @@ export function stopHolding(m: Memory, day: number): string {
   return m.stopDay === day ? m.stopCard : "";
 }
 
+// ---------------------------------------------------------------- the programme
+
+/**
+ * Which day of the programme this is: 1 on the day the first session was done,
+ * 2 the day after, and 0 before any session has been done at all.
+ */
+export function programmeDay(m: Memory, day: number): number {
+  if (m.firstDay < 0 || day < m.firstDay) {
+    return 0;
+  }
+  return day - m.firstDay + 1;
+}
+
+/**
+ * "A day without spinning" is asked once a day from the second day, and never
+ * on the first: a person cannot have gone a day without spinning on the day
+ * they began (clinical-spec.md 2.5).
+ */
+export function spinQuestionDue(m: Memory, day: number): boolean {
+  return programmeDay(m, day) >= 2 && m.spinAskedOnDay !== day;
+}
+
+/**
+ * "A week of sessions" is shown once a day from the eighth day, which is the
+ * first day after a whole week of them (Radtke 2004's one-week point).
+ */
+export function weekCardDue(m: Memory, day: number): boolean {
+  return programmeDay(m, day) >= 8 && m.weekShownOnDay !== day;
+}
+
+/** What a start can open on, in the order the flow asks. */
+export const OPENS_STOP = "stop";
+export const OPENS_END = "end";
+export const OPENS_SPIN = "spin";
+export const OPENS_WEEK = "week";
+export const OPENS_SAFETY = "safety";
+
+/**
+ * What a start opens on once no safety stop is standing: the end card of an
+ * ended programme, then the day-without-spinning question, then the week
+ * card, then the safety screens. The week card comes after the question
+ * because it is only for a person whose answer was that the spinning is still
+ * there; the other answer ends the programme before it is reached.
+ */
+export function opensAfterStops(m: Memory, day: number): string {
+  if (m.ended) {
+    return OPENS_END;
+  }
+  if (spinQuestionDue(m, day)) {
+    return OPENS_SPIN;
+  }
+  if (weekCardDue(m, day)) {
+    return OPENS_WEEK;
+  }
+  return OPENS_SAFETY;
+}
+
+/**
+ * What a start opens on. A safety stop that is still standing comes before
+ * everything the programme's end added: a "Yes" on a safety screen is about
+ * danger, and nothing asked before it may stand in its way.
+ */
+export function opensOn(m: Memory, day: number): string {
+  return stopHolding(m, day) !== "" ? OPENS_STOP : opensAfterStops(m, day);
+}
+
 /**
  * The last session held, which is the one hold rule 8 reads for the extra guide.
  * Days are kept in the order they were added, so the last session of the last
@@ -412,6 +574,41 @@ export function recordDays(m: Memory): SessionRecord[][] {
 export function localDay(at?: Date): number {
   const d = at === undefined ? new Date() : at;
   return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+}
+
+/** The calendar date of a day the Lens counted: year, month 1 to 12, day of the month. */
+export function dateOfDay(day: number): number[] {
+  // localDay counts whole days of local time since 1 January 1970, so the
+  // calendar date of that many days read as UTC is the local date.
+  const d = new Date(day * 86400000);
+  return [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()];
+}
+
+/** The day the Lens would count for a calendar date. Month is 1 to 12. */
+export function dayOfDate(year: number, month: number, dayOfMonth: number): number {
+  return Math.floor(Date.UTC(year, month - 1, dayOfMonth) / 86400000);
+}
+
+/**
+ * One month after a day: the same day of the next month, or that month's last
+ * day where it has no such day (31 January gives 28 or 29 February).
+ */
+export function monthAfter(day: number): number {
+  const date = dateOfDay(day);
+  const year = date[1] === 12 ? date[0] + 1 : date[0];
+  const month = date[1] === 12 ? 1 : date[1] + 1;
+  // Day 0 of the month after is the last day of this one.
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return dayOfDate(year, month, Math.min(date[2], last));
+}
+
+/**
+ * The follow-up visit: one month after the day of the first session, which is
+ * the reassessment the guideline asks for (clinical-spec.md 2.5, KAS 7a). -1
+ * where no session has been done.
+ */
+export function followUpDay(m: Memory): number {
+  return m.firstDay < 0 ? -1 : monthAfter(m.firstDay);
 }
 
 /**

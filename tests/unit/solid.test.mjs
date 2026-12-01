@@ -21,11 +21,15 @@
 //      places where two of them overlap. There must be none: within the ring,
 //      within a grain, between neighbouring grains, and between a grain and
 //      the ring.
-//   6. The ramp never goes below 60% of the full colour or more than 15% of
-//      the way to white, and rises all the way along. A surface facing
-//      straight down is the floor. A grain's three showing facets are three
-//      steps, the upper brightest and the lower dimmest, each at least 8%
-//      of the full colour from the next.
+//   6. The ramp never goes below 86% of the full colour or more than 15% of
+//      the way to white, and rises all the way along. The floor is high
+//      because the display only adds light, so a dim surface is a see-through
+//      one: the dimmest Calcein drawn is (127, 200, 88) of 255. A grain's
+//      lower facet is at the floor, and so is a surface facing straight
+//      down. A grain's three showing facets are three steps, the upper
+//      brightest and the lower dimmest, each at least 6.5% of the full colour
+//      from the next. The tube's two cut faces are not shaded by the way they
+//      face: both carry the brightness of the tube's own front.
 //
 // Exits non-zero on any mismatch.
 
@@ -35,8 +39,10 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 import {
+  CUT_FACING,
   RAMP_STEPS,
   SHADE_FLOOR,
+  SHADE_FLOOR_DEG,
   SHADE_LIFT,
   STRIDE,
   crystalForm,
@@ -596,6 +602,14 @@ console.log("the ramp stays inside its two limits");
     // Straight down is the floor, and nothing that can be seen is below it.
     const under = rampColour(full, facing(0, -1, 0));
     near(under[1] / full[1], SHADE_FLOOR, 1e-9, name + ": an underside");
+    // The floor is reached SHADE_FLOOR_DEG from the lit direction, and not
+    // before: one degree nearer is still above it.
+    const turned = (deg) => rampColour(full, 0.5 + 0.5 * Math.cos((deg * Math.PI) / 180));
+    near(turned(SHADE_FLOOR_DEG)[1] / full[1], SHADE_FLOOR, 1e-9, name + ": at the floor's angle");
+    check(
+      turned(SHADE_FLOOR_DEG - 1)[1] / full[1] > SHADE_FLOOR + 1e-4,
+      name + ": a surface a degree short of the floor's angle is already at the floor",
+    );
     // Facing the lit direction squarely: the full colour, lifted all the way.
     const top = rampColour(full, 1);
     for (let c = 0; c < 3; c += 1) {
@@ -615,8 +629,27 @@ console.log("the ramp stays inside its two limits");
     );
   }
 
-  // Every vertex sits on the centre of a ramp column or between two of them.
+  // The dimmest Calcein the Lens draws, as the bytes of the ramp's first
+  // column: about (130, 200, 92), where it was about (105, 159, 74).
+  const dimmest = rampBytes(CALCEIN).slice(0, 3);
+  check(
+    dimmest[0] === 127 && dimmest[1] === 200 && dimmest[2] === 88,
+    "the dimmest Calcein is (" + dimmest.join(", ") + "), expected (127, 200, 88)",
+  );
+  // The brightest is what it was before the floor was raised.
+  const brightest = rampBytes(CALCEIN).slice((RAMP_STEPS - 1) * 4, (RAMP_STEPS - 1) * 4 + 3);
+  check(
+    brightest[0] === 163 && brightest[1] === 235 && brightest[2] === 124,
+    "the brightest Calcein is (" + brightest.join(", ") + "), expected (163, 235, 124)",
+  );
+
+  // Every vertex sits on the centre of a ramp column or between two of them,
+  // where the way its surface faces puts it. The two cut faces of an open ring
+  // are the exception: they carry the brightness of a surface facing the
+  // wearer, and they lie along the line of sight, flat in the ring's depth.
   let outside = 0;
+  let cutVertices = 0;
+  let cutWrong = 0;
   for (const form of [ringRight, ringLeft, ringWhole, crystal]) {
     for (let v = 0; v < form.vertices.length / STRIDE; v += 1) {
       const u = form.vertices[v * STRIDE + 6];
@@ -624,12 +657,36 @@ console.log("the ramp stays inside its two limits");
       if (u < 0.5 / RAMP_STEPS - 1e-12 || u > 1 - 0.5 / RAMP_STEPS + 1e-12) {
         outside += 1;
       }
-      if (Math.abs(u - rampU(facing(n[0], n[1], n[2]))) > 1e-12) {
+      if (v >= form.cutFrom) {
+        cutVertices += 1;
+        if (Math.abs(u - rampU(CUT_FACING)) > 1e-12 || Math.abs(n[2]) > 1e-12) {
+          cutWrong += 1;
+        }
+      } else if (Math.abs(u - rampU(facing(n[0], n[1], n[2]))) > 1e-12) {
         outside += 1;
       }
     }
   }
   check(outside === 0, outside + " vertices sit off the ramp, or not where their direction puts them");
+  // Two faces to an open ring, each a centre and one point per side of the tube.
+  check(
+    cutVertices === 2 * 2 * (TUBE_SIDES + 1),
+    cutVertices + " vertices on the cut faces, expected " + 2 * 2 * (TUBE_SIDES + 1),
+  );
+  check(
+    ringWhole.cutFrom === ringWhole.vertices.length / STRIDE &&
+      crystal.cutFrom === crystal.vertices.length / STRIDE,
+    "the whole ring or the grain has a cut face",
+  );
+  check(cutWrong === 0, cutWrong + " cut-face vertices are not at the front's brightness");
+  near(CUT_FACING, facing(0, 0, 1), 1e-12, "a cut face is as bright as a surface facing the wearer");
+  console.log(
+    "  ok   the gap's two cut faces, " +
+      cutVertices / 2 +
+      " vertices to a ring, are " +
+      ((rampColour(CALCEIN, CUT_FACING)[1] / CALCEIN[1]) * 100).toFixed(1) +
+      "% of the full colour, as the tube's front is",
+  );
 
   // The three facets of a grain that show, top to bottom, and the tube's.
   const facet = (n) => {
@@ -640,9 +697,11 @@ console.log("the ramp stays inside its two limits");
   const front = facet([0, 0, 1]);
   const lower = facet([0, -Math.sin(Math.PI / 3), Math.cos(Math.PI / 3)]);
   check(
-    upper - front >= 8 && front - lower >= 8,
+    upper - front >= 6.5 && front - lower >= 6.5,
     "the three facets are not three clear steps: " + upper + ", " + front + ", " + lower,
   );
+  // The lower facet is the dimmest thing drawn, and it is exactly the floor.
+  near(lower, SHADE_FLOOR * 100, 1e-9, "a grain's lower facet, in green");
   console.log(
     "  ok   a grain's three facets, in green: upper " +
       upper.toFixed(1) +

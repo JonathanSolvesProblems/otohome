@@ -48,5 +48,11 @@ jobs:
         run: node tests/unit/words.test.mjs
       - name: The tube and the crystal keep the flat forms' footprint
         run: node tests/unit/solid.test.mjs
+      - name: The trail of grains keeps clear of the line of text
+        run: node tests/unit/trail.test.mjs
+      - name: The programme has an end (the day count, the follow-up date, the once-a-day cards)
+        run: node tests/unit/programme.test.mjs
+      - name: Every spoken line has an id, for both ears, and the list to record matches
+        run: node tests/unit/voice.test.mjs
       - name: The generated LEAF tests are current with the control set
         run: node tests/tools/gen-controlset.mjs --check

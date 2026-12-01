@@ -2,21 +2,34 @@
 // and every expected number in them is that file's own, never typed again by
 // hand. The control set is the authority and this generator does not change it.
 //
-//   node tests/tools/gen-controlset.mjs            write the files
-//   node tests/tools/gen-controlset.mjs --check    fail if any is out of date
+//   node tests/tools/gen-controlset.mjs                    write the files
+//   node tests/tools/gen-controlset.mjs --check            fail if any is out of date
+//   node tests/tools/gen-controlset.mjs --session FOLDER   C10 from that folder
 //
 // Generated:
 //   Assets/Scripts/Leaf/OtohomeControlSet.ts          paths and expectations
 //   Assets/Scripts/Leaf/Scenarios/Otohome*Scenario.ts one per scenario and mode
 //   Assets/Scripts/Leaf/LeafIndex.ts                  the scenarios LEAF lists
+//   Assets/Scripts/Leaf/OtohomeRecordedSession.ts     C10, when there is a recording
 //
 // Every path scenario is generated in both modes: head-aware, and the timer-only
 // ablation of control-set.md's "Ablation". An expectation key the generator does
 // not know stops it, rather than being quietly dropped.
+//
+// C10 is my own recorded session, replayed one step at a time. It is generated
+// from the newest results/session/*-headpath/replay.json (tests/tools/session.mjs
+// says which that is), which tools/holdrule/replay_session.py writes: one LEAF
+// scenario per step it holds, in both modes, each starting the Lens at that step
+// with the recorded keyframes and asserting the decisions that file gives. With
+// no replay.json there is no C10, and nothing is generated for it. --session
+// points at another folder, for trying the path with a stand-in; whatever is
+// generated from a stand-in says so in every title, and generating again without
+// --session takes it out.
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { findSession } from "./session.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CONTROL_SET = join(ROOT, "devpost", "control-set.json");
@@ -37,9 +50,9 @@ const GUIDE_WANTED = ["C9"];
 
 /**
  * Scenarios written by hand that LEAF must still list: the captures, which hold
- * a frame for a screenshot, the Stop control, and the safety and setup
- * scenarios that design-brief.md and clinical-spec.md ask for and the control
- * set does not cover. The generator owns LeafIndex.ts, so anything registered
+ * a frame for a screenshot, the Stop control, the safety and setup scenarios
+ * that design-brief.md and clinical-spec.md ask for and the control set does
+ * not cover, and the five about the programme's end (clinical-spec.md 2.5). The generator owns LeafIndex.ts, so anything registered
  * there has to be named here too.
  */
 const HAND_WRITTEN = [
@@ -49,6 +62,15 @@ const HAND_WRITTEN = [
   { id: "otohome-double-pinch", cls: "DoublePinchScenario", from: "./DoublePinchScenario" },
   { id: "otohome-clinician-setup", cls: "ClinicianSetupScenario", from: "./ClinicianSetupScenario" },
   { id: "otohome-calibration", cls: "CalibrationScenario", from: "./CalibrationScenario" },
+  { id: "otohome-day-1", cls: "ProgrammeDay1Scenario", from: "./ProgrammeDay1Scenario" },
+  { id: "otohome-day-2-yes", cls: "ProgrammeDay2YesScenario", from: "./ProgrammeDay2YesScenario" },
+  { id: "otohome-day-2-no", cls: "ProgrammeDay2NoScenario", from: "./ProgrammeDay2NoScenario" },
+  { id: "otohome-day-8", cls: "ProgrammeDay8Scenario", from: "./ProgrammeDay8Scenario" },
+  {
+    id: "otohome-day-2-double-pinch",
+    cls: "ProgrammeDoublePinchScenario",
+    from: "./ProgrammeDoublePinchScenario",
+  },
   { id: "otohome-capture-hold", cls: "CaptureHold", from: "./CaptureHold" },
   { id: "otohome-capture-ceiling", cls: "CaptureCeiling", from: "./CaptureCeiling" },
   { id: "otohome-capture-floor", cls: "CaptureFloor", from: "./CaptureFloor" },
@@ -64,6 +86,14 @@ const HAND_WRITTEN = [
     cls: "CaptureNextSessionGuide",
     from: "./CaptureNextSessionGuide",
   },
+  {
+    id: "otohome-capture-day-without-spinning",
+    cls: "CaptureDayWithoutSpinning",
+    from: "./CaptureDayWithoutSpinning",
+  },
+  { id: "otohome-capture-sessions-end", cls: "CaptureSessionsEnd", from: "./CaptureSessionsEnd" },
+  { id: "otohome-capture-week", cls: "CaptureWeek", from: "./CaptureWeek" },
+  { id: "otohome-capture-count-waits", cls: "CaptureCountWaits", from: "./CaptureCountWaits" },
 ];
 
 const MODES = [
@@ -163,6 +193,25 @@ function header(version) {
   return "// Generated from devpost/control-set.json (" + version + ")" + HEADER_TAIL;
 }
 
+/** Where every control-set run's numbers come from, as the runs themselves say it. */
+const CONTROL_SET_SOURCE = "devpost/control-set.json";
+
+/** The same header for the files generated from a recorded session's replay.json. */
+function recordedHeader(session) {
+  return (
+    "// Generated from " +
+    session.rel +
+    "/replay.json (" +
+    session.replay.version +
+    ")" +
+    HEADER_TAIL +
+    (session.standIn
+      ? "\n//\n// STAND-IN: this is not a recording of mine. It was generated to try the path\n" +
+        "// from a recording to the Lens, and must not be kept or reported as my session."
+      : "")
+  );
+}
+
 // ---------------------------------------------------------------- the data file
 
 function controlSetFile(cs, scenarios, uiScenarios, guideScenarios) {
@@ -236,6 +285,15 @@ export interface ScenarioRun {
   /** "head-aware" or "timer-only". */
   mode: string;
   headAware: boolean;
+  /**
+   * The file the path and its expectations were read from: the control set, or
+   * for C10 the recorded session's folder.
+   */
+  source: string;
+  /** True for a path that stands in for a recording and is not one. */
+  standIn: boolean;
+  /** The step the Lens starts at: 1, except for C10, which is replayed a step at a time. */
+  startStep: number;
   /** [seconds, azimuth, elevation] in the bed frame. */
   keyframes: number[][];
   /** The last keyframe's time: how long the replay lasts. */
@@ -247,6 +305,8 @@ export interface ScenarioRun {
   /** The step's timer must still be zero at this session time. */
   timerZeroUntilS: StepRange[];
   stillOffTargetS: StepRange[];
+  /** The seconds the hold timer counted for the step by the end of the path. */
+  timerS: StepRange[];
   drifts: StepRange[];
   largestDriftDeg: StepRange[];
   errorAtCompleteDeg: StepRange[];
@@ -295,6 +355,9 @@ export const ${constName(sc.id)}_${mode.upper}: ScenarioRun = {
   side: ${JSON.stringify(sc.side)},
   mode: ${JSON.stringify(mode.slug)},
   headAware: ${mode.key === "head_aware"},
+  source: ${JSON.stringify(CONTROL_SET_SOURCE)},
+  standIn: false,
+  startStep: 1,
   keyframes: ${constName(sc.id)}_KEYFRAMES,
   endS: ${num(sc.keyframes[sc.keyframes.length - 1][0])},
   completes: [${flags(e.completes, true).join(", ")}],
@@ -307,6 +370,8 @@ ${ranges(e.timer_zero_until_s, false)}
   ],
   stillOffTargetS: [
 ${ranges(e.still_off_target_s, true)}
+  ],
+  timerS: [
   ],
   drifts: [
 ${ranges(e.drifts, false)}
@@ -364,6 +429,135 @@ export const ${constName(sc.id)}_${mode.upper}: GuideScenarioRun = {
   }
 
   return parts.join("\n").replace(/\n{3,}/g, "\n\n") + "\n";
+}
+
+// ---------------------------------------------------------------- the recording
+
+/** C10.3 becomes C10_3, so it can name a constant. */
+function recordedConst(sc) {
+  return "C10_" + sc.start_step;
+}
+
+function recordedClassName(sc, mode) {
+  return "OtohomeC10Step" + sc.start_step + mode.camel + "Scenario";
+}
+
+function recordedLeafId(sc, mode) {
+  return "otohome-c10-" + sc.start_step + "-" + mode.slug;
+}
+
+/** What LEAF and the log call a recorded step, with a stand-in named as one. */
+function recordedTitle(session, sc) {
+  return (session.standIn ? "STAND-IN, not a recording of mine: " : "") + sc.title;
+}
+
+/**
+ * The recorded session as data: each step's keyframes, and one run per mode
+ * with the decisions replay.json expects of it. The shape is ScenarioRun's, so
+ * the same runner replays a recorded step and a planted path.
+ */
+function recordedFile(session) {
+  const parts = [];
+  parts.push(
+    recordedHeader(session) +
+      `
+//
+// C10: my recorded session, one step at a time (control-set.md). Each step
+// starts the Lens at that step and replays my recorded head path from the end
+// of my previous hold to the end of my hold for this one. What is expected is
+// what tools/holdrule/replay_session.py decided before any of it ran in the
+// Lens: the seconds the timer counted and the seconds still but off target,
+// each within a second, and whether the hold completed.
+
+import { ScenarioRun } from "./OtohomeControlSet";
+
+/** The folder this was generated from, as every run's log line names it. */
+export const RECORDED_SOURCE = ${JSON.stringify(session.rel)};
+
+/** True where that folder is a stand-in and not a recording of mine. */
+export const RECORDED_STAND_IN = ${session.standIn};
+`,
+  );
+  for (const sc of session.replay.scenarios) {
+    const step = String(sc.start_step);
+    const kf = sc.keyframes
+      .map((k) => "  [" + num(k[0]) + ", " + num(k[1]) + ", " + num(k[2]) + "],")
+      .join("\n");
+    parts.push(`
+const ${recordedConst(sc)}_KEYFRAMES: number[][] = [
+${kf}
+];
+`);
+    for (const mode of MODES) {
+      const e = sc.expect[mode.key];
+      const window = (key) =>
+        e[key] === undefined
+          ? ""
+          : "    {step: " + step + ", lo: " + num(e[key][step][0]) + ", hi: " + num(e[key][step][1]) + "},";
+      parts.push(`
+export const ${recordedConst(sc)}_${mode.upper}: ScenarioRun = {
+  id: ${JSON.stringify(sc.id)},
+  leafId: ${JSON.stringify(recordedLeafId(sc, mode))},
+  title: ${JSON.stringify(recordedTitle(session, sc))},
+  side: ${JSON.stringify(sc.side)},
+  mode: ${JSON.stringify(mode.slug)},
+  headAware: ${mode.key === "head_aware"},
+  source: RECORDED_SOURCE,
+  standIn: RECORDED_STAND_IN,
+  startStep: ${sc.start_step},
+  keyframes: ${recordedConst(sc)}_KEYFRAMES,
+  endS: ${num(sc.keyframes[sc.keyframes.length - 1][0])},
+  completes: [${e.completes[step] === true ? step : ""}],
+  doesNotComplete: [${e.completes[step] === false ? step : ""}],
+  completeAtS: [
+  ],
+  timerZeroUntilS: [
+  ],
+  stillOffTargetS: [
+${window("still_off_target_s")}
+  ],
+  timerS: [
+${window("timer_s")}
+  ],
+  drifts: [
+  ],
+  largestDriftDeg: [
+  ],
+  errorAtCompleteDeg: [
+  ],
+  movingAtComplete: [
+  ],
+  timerAt: [
+  ],
+  sessionComplete: null,
+};
+`);
+    }
+  }
+  return parts.join("\n").replace(/\n{3,}/g, "\n\n").replace(/\[\n\n\s*\]/g, "[\n  ]") + "\n";
+}
+
+function recordedScenarioFile(session, sc, mode) {
+  const last = sc.keyframes[sc.keyframes.length - 1][0];
+  return (
+    recordedHeader(session) +
+    `
+//
+// ${sc.id}, ${mode.slug}: ${recordedTitle(session, sc)}
+// ${num(last)} s of recorded path, started at step ${sc.start_step}, played at the replay speed in ScenarioRunner.ts.
+
+import { Scenario } from "Leaf.lspkg/Scenarios/scenario/Scenario";
+import { ${recordedConst(sc)}_${mode.upper} } from "../OtohomeRecordedSession";
+import { runControlSetScenario } from "../ScenarioRunner";
+
+@component
+export class ${recordedClassName(sc, mode)} extends Scenario {
+  async run(): Promise<void> {
+    await runControlSetScenario(${recordedConst(sc)}_${mode.upper});
+  }
+}
+`
+  );
 }
 
 function scenarioById(cs, id) {
@@ -467,7 +661,7 @@ export class ${className(sc.id, mode)} extends Scenario {
   );
 }
 
-function indexFile(cs, scenarios, uiScenarios, guideScenarios) {
+function indexFile(cs, scenarios, uiScenarios, guideScenarios, session) {
   const imports = [];
   const rows = [];
   const row = (id, cls) =>
@@ -495,17 +689,31 @@ function indexFile(cs, scenarios, uiScenarios, guideScenarios) {
       rows.push(row(leafId(sc.id, mode), cls));
     }
   }
+  for (const sc of session === null ? [] : session.replay.scenarios) {
+    for (const mode of MODES) {
+      const cls = recordedClassName(sc, mode);
+      imports.push('import { ' + cls + ' } from "./Scenarios/' + cls + '";');
+      rows.push(row(recordedLeafId(sc, mode), cls));
+    }
+  }
   for (const hand of HAND_WRITTEN) {
     imports.push("import { " + hand.cls + ' } from "' + hand.from + '";');
     rows.push(row(hand.id, hand.cls));
   }
+  const recordedNote =
+    session === null
+      ? "C10 (my recorded session) is not here: there is no\n// results/session/*-headpath/replay.json to build it from yet."
+      : session.standIn
+        ? "C10 is here as a STAND-IN from\n// " + session.rel + ", which is not a recording of mine: generate again\n// without --session before keeping any of this."
+        : "C10, my recorded session, is here one step at\n// a time, from " + session.rel + ".";
   return (
     header(cs.version) +
     `
 //
 // Every path scenario of the control set, in both modes; C8 (the safety stop)
-// and C9 (the next session's extra guide); and the hand-written scenarios that
-// hold a frame for a screenshot. C10 (my recorded session) is not here.
+// and C9 (the next session's extra guide); and the hand-written scenarios, which
+// are the tests beyond the control set and the ones that hold a frame for a
+// screenshot. ${recordedNote}
 
 import { scenariosIndex } from "Leaf.lspkg/Scenarios/decorator/ScenarioIndexDecorator";
 import { ScenarioMetadata } from "Leaf.lspkg/Scenarios/scenario/ScenarioMetadata";
@@ -552,6 +760,10 @@ const guideScenarios = GUIDE_WANTED.map((id) => {
   return sc;
 });
 
+// C10: the recorded session, when there is one.
+const session = findSession(ROOT, process.argv.slice(2));
+const RECORDED_FILE = join(LEAF_DIR, "OtohomeRecordedSession.ts");
+
 const files = new Map();
 files.set(
   join(LEAF_DIR, "OtohomeControlSet.ts"),
@@ -559,8 +771,19 @@ files.set(
 );
 files.set(
   join(LEAF_DIR, "LeafIndex.ts"),
-  indexFile(cs, scenarios, uiScenarios, guideScenarios),
+  indexFile(cs, scenarios, uiScenarios, guideScenarios, session),
 );
+if (session !== null) {
+  files.set(RECORDED_FILE, recordedFile(session));
+  for (const sc of session.replay.scenarios) {
+    for (const mode of MODES) {
+      files.set(
+        join(SCENARIO_DIR, recordedClassName(sc, mode) + ".ts"),
+        recordedScenarioFile(session, sc, mode),
+      );
+    }
+  }
+}
 for (const sc of scenarios) {
   for (const mode of MODES) {
     files.set(
@@ -615,7 +838,9 @@ for (const dir of [LEAF_DIR, SCENARIO_DIR]) {
     if (!base.endsWith(".ts")) {
       continue;
     }
-    if (dir === LEAF_DIR && !base.endsWith("Scenario.ts")) {
+    // The recorded session's data file is the generator's own too, so it goes
+    // when the session it was generated from has gone.
+    if (dir === LEAF_DIR && !base.endsWith("Scenario.ts") && join(dir, base) !== RECORDED_FILE) {
       continue;
     }
     if (keep.has(join(dir, base))) {
@@ -632,9 +857,20 @@ for (const dir of [LEAF_DIR, SCENARIO_DIR]) {
 
 const rel = (p) => p.slice(ROOT.length + 1).split("\\").join("/");
 
+const sessionLine =
+  session === null
+    ? "C10: no results/session/*-headpath/replay.json, so nothing is generated for it"
+    : "C10: " +
+      session.replay.scenarios.length +
+      " steps in both modes from " +
+      session.rel +
+      "/replay.json" +
+      (session.standIn ? " (a STAND-IN, not a recording of mine)" : "");
+
 if (check) {
   if (stale.length === 0 && orphans.length === 0) {
     console.log(files.size + " generated files are current with devpost/control-set.json");
+    console.log(sessionLine);
     process.exit(0);
   }
   for (const p of stale) {
@@ -659,6 +895,19 @@ console.log(
 );
 for (const p of orphans) {
   console.log("removed " + rel(p));
+}
+console.log(sessionLine);
+for (const sc of session === null ? [] : session.replay.scenarios) {
+  console.log(
+    "  " +
+      sc.id.padEnd(6) +
+      sc.side.padEnd(6) +
+      String(sc.keyframes.length).padStart(5) +
+      " keyframes, " +
+      num(sc.keyframes[sc.keyframes.length - 1][0]).padStart(7) +
+      " s, from step " +
+      sc.start_step,
+  );
 }
 for (const sc of scenarios) {
   console.log(

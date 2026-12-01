@@ -5,8 +5,8 @@
  "log": "LensStudioLog-2026-12-01-07-59-42-744-92ddd.txt",
  "replay_speed": 6,
  "fixed_step_s": 0.03333333333333333,
- "scenarios": 29,
- "passed": 29,
+ "scenarios": 34,
+ "passed": 34,
  "failed": 0,
  "ablation": {
   "about": "Holds each mode called complete on the same recorded paths, and how many of them it called complete with the face outside the step's own tolerance from epley-targets.json. Step 5 is judged on elevation only, as the rule judges it.",
@@ -64,15 +64,16 @@
    ]
   }
  },
+ "recorded_session": null,
  "runs": [
   {
    "leaf_id": "otohome-c1-head-aware",
    "scenario": "C1",
    "mode": "head-aware",
-   "ran_at": "08:52:56.865",
+   "ran_at": "11:41:19.427",
    "verdict": "PASSED",
-   "wall_s": 25.725,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.725s][otohome-c1-head-aware] PASSED",
+   "wall_s": 25.771,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.771s][otohome-c1-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=142.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
@@ -81,7 +82,10 @@
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
-   "checks_run": 27,
+   "source": null,
+   "stand_in": null,
+   "start_step": 1,
+   "checks_run": 32,
    "problems": [],
    "checks": [
     {
@@ -173,25 +177,61 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.30 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.30 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.77 s, counting from 10.40 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.73 s, counting from 10.40 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.20 s, counting from 43.87 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.97 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.67 s, counting from 77.50 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.70 s, counting from 77.37 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 109.73 s, counting from 110.93 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 109.70 s, counting from 110.90 s)",
+     "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-right step-2-right step-3-right step-4-right step-5",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:1 4:1 5:1)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 5 times",
      "ok": true
     }
+   ],
+   "said": [
+    "step-1-right",
+    "hold-still",
+    "step-2-right",
+    "hold-still",
+    "ten-seconds",
+    "step-3-right",
+    "hold-still",
+    "ten-seconds",
+    "step-4-right",
+    "hold-still",
+    "ten-seconds",
+    "step-5",
+    "hold-still",
+    "ten-seconds"
    ],
    "steps": [
     {
@@ -315,19 +355,22 @@
    "leaf_id": "otohome-c1-timer-only",
    "scenario": "C1",
    "mode": "timer-only",
-   "ran_at": "08:53:32.813",
+   "ran_at": "11:42:13.945",
    "verdict": "PASSED",
-   "wall_s": 23.081,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.081s][otohome-c1-timer-only] PASSED",
+   "wall_s": 23.098,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.098s][otohome-c1-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=142.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
-   "session_s": 126.93,
+   "session_s": 126.97,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
-   "checks_run": 17,
+   "source": null,
+   "stand_in": null,
+   "start_step": 1,
+   "checks_run": 22,
    "problems": [],
    "checks": [
     {
@@ -397,7 +440,38 @@
     {
      "text": "step 5 recorded no drift, so it must never show Moved",
      "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-right step-2-right step-3-right step-4-right step-5",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:1 4:1 5:1)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 0 times",
+     "ok": true
     }
+   ],
+   "said": [
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds"
    ],
    "steps": [
     {
@@ -516,10 +590,10 @@
    "leaf_id": "otohome-c1b-head-aware",
    "scenario": "C1b",
    "mode": "head-aware",
-   "ran_at": "08:54:05.845",
+   "ran_at": "11:43:00.206",
    "verdict": "PASSED",
-   "wall_s": 25.568,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.568s][otohome-c1b-head-aware] PASSED",
+   "wall_s": 25.547,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.547s][otohome-c1b-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=141.32 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 141.32,
@@ -528,7 +602,10 @@
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
-   "checks_run": 27,
+   "source": null,
+   "stand_in": null,
+   "start_step": 1,
+   "checks_run": 32,
    "problems": [],
    "checks": [
     {
@@ -620,25 +697,61 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.33 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.57 s, counting from 2.20 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.87 s, counting from 10.43 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.70 s, counting from 10.37 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.10 s, counting from 43.87 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.13 s, counting from 44.00 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.70 s, counting from 77.37 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.60 s, counting from 77.40 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 109.17 s, counting from 109.77 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 109.20 s, counting from 109.87 s)",
+     "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-right step-2-right step-3-right step-4-right step-5",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:1 4:1 5:1)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 5 times",
      "ok": true
     }
+   ],
+   "said": [
+    "step-1-right",
+    "hold-still",
+    "step-2-right",
+    "hold-still",
+    "ten-seconds",
+    "step-3-right",
+    "hold-still",
+    "ten-seconds",
+    "step-4-right",
+    "hold-still",
+    "ten-seconds",
+    "step-5",
+    "hold-still",
+    "ten-seconds"
    ],
    "steps": [
     {
@@ -762,19 +875,22 @@
    "leaf_id": "otohome-c1b-timer-only",
    "scenario": "C1b",
    "mode": "timer-only",
-   "ran_at": "08:54:41.869",
+   "ran_at": "11:43:47.883",
    "verdict": "PASSED",
-   "wall_s": 23.133,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.133s][otohome-c1b-timer-only] PASSED",
+   "wall_s": 23.12,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.120s][otohome-c1b-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=141.32 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 141.32,
-   "session_s": 127,
+   "session_s": 126.9,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
-   "checks_run": 17,
+   "source": null,
+   "stand_in": null,
+   "start_step": 1,
+   "checks_run": 22,
    "problems": [],
    "checks": [
     {
@@ -844,7 +960,38 @@
     {
      "text": "step 5 recorded no drift, so it must never show Moved",
      "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-right step-2-right step-3-right step-4-right step-5",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:1 4:1 5:1)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 0 times",
+     "ok": true
     }
+   ],
+   "said": [
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds"
    ],
    "steps": [
     {
@@ -963,10 +1110,10 @@
    "leaf_id": "otohome-c2-head-aware",
    "scenario": "C2",
    "mode": "head-aware",
-   "ran_at": "08:55:15.122",
+   "ran_at": "10:58:11.467",
    "verdict": "PASSED",
-   "wall_s": 36.234,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 36.234s][otohome-c2-head-aware] PASSED",
+   "wall_s": 36.653,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 36.653s][otohome-c2-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=205.34 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 205.34,
@@ -975,7 +1122,10 @@
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
-   "checks_run": 29,
+   "source": null,
+   "stand_in": null,
+   "start_step": 1,
+   "checks_run": 34,
    "problems": [],
    "checks": [
     {
@@ -1075,7 +1225,7 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.27 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.37 s)",
      "ok": true
     },
     {
@@ -1083,17 +1233,53 @@
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.10 s, counting from 43.93 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.20 s, counting from 43.90 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 136.70 s, counting from 137.37 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 136.77 s, counting from 137.30 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 172.57 s, counting from 173.80 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 172.53 s, counting from 173.83 s)",
+     "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-right step-2-right step-3-right step-4-right step-5",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:1 4:1 5:1)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 5 times",
      "ok": true
     }
+   ],
+   "said": [
+    "step-1-right",
+    "hold-still",
+    "step-2-right",
+    "hold-still",
+    "ten-seconds",
+    "step-3-right",
+    "hold-still",
+    "ten-seconds",
+    "step-4-right",
+    "hold-still",
+    "ten-seconds",
+    "step-5",
+    "hold-still",
+    "ten-seconds"
    ],
    "steps": [
     {
@@ -1234,6 +1420,9 @@
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
    "checks_run": 18,
    "problems": [],
    "checks": [
@@ -1310,6 +1499,7 @@
      "ok": true
     }
    ],
+   "said": [],
    "steps": [
     {
      "step": 1,
@@ -1431,10 +1621,10 @@
    "leaf_id": "otohome-c3-head-aware",
    "scenario": "C3",
    "mode": "head-aware",
-   "ran_at": "08:56:36.199",
+   "ran_at": "10:49:29.814",
    "verdict": "PASSED",
-   "wall_s": 32.471,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 32.471s][otohome-c3-head-aware] PASSED",
+   "wall_s": 32.463,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 32.463s][otohome-c3-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=182.37 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 182.37,
@@ -1443,7 +1633,10 @@
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
-   "checks_run": 28,
+   "source": null,
+   "stand_in": null,
+   "start_step": 1,
+   "checks_run": 33,
    "problems": [],
    "checks": [
     {
@@ -1539,25 +1732,61 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.30 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.23 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.73 s, counting from 50.20 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 50.13 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 83.07 s, counting from 83.90 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 83.13 s, counting from 84.00 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 116.80 s, counting from 117.37 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 116.63 s, counting from 117.33 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 149.67 s, counting from 151.00 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 149.63 s, counting from 150.97 s)",
+     "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-right step-2-right step-3-right step-4-right step-5",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:1 4:1 5:1)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 5 times",
      "ok": true
     }
+   ],
+   "said": [
+    "step-1-right",
+    "hold-still",
+    "step-2-right",
+    "hold-still",
+    "ten-seconds",
+    "step-3-right",
+    "hold-still",
+    "ten-seconds",
+    "step-4-right",
+    "hold-still",
+    "ten-seconds",
+    "step-5",
+    "hold-still",
+    "ten-seconds"
    ],
    "steps": [
     {
@@ -1694,6 +1923,9 @@
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
    "checks_run": 18,
    "problems": [],
    "checks": [
@@ -1770,6 +2002,7 @@
      "ok": true
     }
    ],
+   "said": [],
    "steps": [
     {
      "step": 1,
@@ -1900,6 +2133,9 @@
    "session_complete": false,
    "capped_frames": 0,
    "capped_s": 0,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
    "checks_run": 9,
    "problems": [],
    "checks": [
@@ -1940,6 +2176,7 @@
      "ok": true
     }
    ],
+   "said": [],
    "steps": [
     {
      "step": 1,
@@ -1991,10 +2228,10 @@
    "leaf_id": "otohome-c4-timer-only",
    "scenario": "C4",
    "mode": "timer-only",
-   "ran_at": "08:58:18.484",
+   "ran_at": "10:57:21.387",
    "verdict": "PASSED",
-   "wall_s": 11.323,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.323s][otohome-c4-timer-only] PASSED",
+   "wall_s": 11.321,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.321s][otohome-c4-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=54.35 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 54.35,
@@ -2003,7 +2240,10 @@
    "session_complete": false,
    "capped_frames": 0,
    "capped_s": 0,
-   "checks_run": 11,
+   "source": null,
+   "stand_in": null,
+   "start_step": 1,
+   "checks_run": 16,
    "problems": [],
    "checks": [
     {
@@ -2049,7 +2289,33 @@
     {
      "text": "step 3 recorded no drift, so it must never show Moved",
      "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-right step-2-right step-3-right",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:0)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 0 times",
+     "ok": true
     }
+   ],
+   "said": [
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right"
    ],
    "steps": [
     {
@@ -2126,10 +2392,10 @@
    "leaf_id": "otohome-c5-head-aware",
    "scenario": "C5",
    "mode": "head-aware",
-   "ran_at": "08:58:42.467",
+   "ran_at": "10:47:49.070",
    "verdict": "PASSED",
-   "wall_s": 27.222,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 27.222s][otohome-c5-head-aware] PASSED",
+   "wall_s": 27.314,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 27.314s][otohome-c5-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=151.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 151.4,
@@ -2138,7 +2404,10 @@
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
-   "checks_run": 28,
+   "source": null,
+   "stand_in": null,
+   "start_step": 1,
+   "checks_run": 33,
    "problems": [],
    "checks": [
     {
@@ -2234,25 +2503,64 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.67 s, counting from 2.33 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.60 s, counting from 2.27 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.67 s, counting from 10.50 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.63 s, counting from 10.43 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.23 s, counting from 44.00 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.10 s, counting from 43.93 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 85.63 s, counting from 86.43 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 85.73 s, counting from 86.37 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 118.70 s, counting from 119.83 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 118.67 s, counting from 119.83 s)",
+     "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-right step-2-right step-3-right step-4-right step-5",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:1 4:1 5:1)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line once for each time a step showed Moved (step:said of shown 3:1 of 1)",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 7 times",
      "ok": true
     }
+   ],
+   "said": [
+    "step-1-right",
+    "hold-still",
+    "step-2-right",
+    "hold-still",
+    "ten-seconds",
+    "step-3-right",
+    "hold-still",
+    "hold-still",
+    "moved",
+    "hold-still",
+    "ten-seconds",
+    "step-4-right",
+    "hold-still",
+    "ten-seconds",
+    "step-5",
+    "hold-still",
+    "ten-seconds"
    ],
    "steps": [
     {
@@ -2390,19 +2698,22 @@
    "leaf_id": "otohome-c5-timer-only",
    "scenario": "C5",
    "mode": "timer-only",
-   "ran_at": "08:59:21.834",
+   "ran_at": "10:56:29.174",
    "verdict": "PASSED",
-   "wall_s": 23.053,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.053s][otohome-c5-timer-only] PASSED",
+   "wall_s": 23.09,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.090s][otohome-c5-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=151.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 151.4,
-   "session_s": 126.97,
+   "session_s": 127.13,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
-   "checks_run": 17,
+   "source": null,
+   "stand_in": null,
+   "start_step": 1,
+   "checks_run": 22,
    "problems": [],
    "checks": [
     {
@@ -2472,7 +2783,38 @@
     {
      "text": "step 5 recorded no drift, so it must never show Moved",
      "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-right step-2-right step-3-right step-4-right step-5",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:1 4:1 5:1)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 0 times",
+     "ok": true
     }
+   ],
+   "said": [
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds"
    ],
    "steps": [
     {
@@ -2603,6 +2945,9 @@
    "session_complete": false,
    "capped_frames": 0,
    "capped_s": 0,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
    "checks_run": 19,
    "problems": [],
    "checks": [
@@ -2683,6 +3028,7 @@
      "ok": true
     }
    ],
+   "said": [],
    "steps": [
     {
      "step": 1,
@@ -2806,6 +3152,9 @@
    "session_complete": false,
    "capped_frames": 0,
    "capped_s": 0,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
    "checks_run": 16,
    "problems": [],
    "checks": [
@@ -2874,6 +3223,7 @@
      "ok": true
     }
    ],
+   "said": [],
    "steps": [
     {
      "step": 1,
@@ -3001,6 +3351,9 @@
    "session_complete": false,
    "capped_frames": 0,
    "capped_s": 0,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
    "checks_run": 17,
    "problems": [],
    "checks": [
@@ -3073,6 +3426,7 @@
      "ok": true
     }
    ],
+   "said": [],
    "steps": [
     {
      "step": 1,
@@ -3178,6 +3532,9 @@
    "session_complete": false,
    "capped_frames": 0,
    "capped_s": 0,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
    "checks_run": 16,
    "problems": [],
    "checks": [
@@ -3246,6 +3603,7 @@
      "ok": true
     }
    ],
+   "said": [],
    "steps": [
     {
      "step": 1,
@@ -3361,10 +3719,10 @@
    "leaf_id": "otohome-c6c-head-aware",
    "scenario": "C6c",
    "mode": "head-aware",
-   "ran_at": "09:02:58.487",
+   "ran_at": "10:50:35.513",
    "verdict": "PASSED",
-   "wall_s": 20.949,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.949s][otohome-c6c-head-aware] PASSED",
+   "wall_s": 20.87,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.870s][otohome-c6c-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.68 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 111.68,
@@ -3373,7 +3731,10 @@
    "session_complete": false,
    "capped_frames": 0,
    "capped_s": 0,
-   "checks_run": 20,
+   "source": null,
+   "stand_in": null,
+   "start_step": 1,
+   "checks_run": 25,
    "problems": [],
    "checks": [
     {
@@ -3441,21 +3802,55 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.67 s, counting from 2.23 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.57 s, counting from 2.30 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.70 s, counting from 10.47 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.67 s, counting from 10.47 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.10 s, counting from 43.97 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.97 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.70 s, counting from 77.20 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.67 s, counting from 77.20 s)",
+     "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-right step-2-right step-3-right step-4-right step-5",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:1 4:1 5:0)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 4 times",
      "ok": true
     }
+   ],
+   "said": [
+    "step-1-right",
+    "hold-still",
+    "step-2-right",
+    "hold-still",
+    "ten-seconds",
+    "step-3-right",
+    "hold-still",
+    "ten-seconds",
+    "step-4-right",
+    "hold-still",
+    "ten-seconds",
+    "step-5"
    ],
    "steps": [
     {
@@ -3581,6 +3976,9 @@
    "session_complete": false,
    "capped_frames": 0,
    "capped_s": 0,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
    "checks_run": 15,
    "problems": [],
    "checks": [
@@ -3645,6 +4043,7 @@
      "ok": true
     }
    ],
+   "said": [],
    "steps": [
     {
      "step": 1,
@@ -3756,10 +4155,10 @@
    "leaf_id": "otohome-c7-head-aware",
    "scenario": "C7",
    "mode": "head-aware",
-   "ran_at": "09:04:06.516",
+   "ran_at": "10:48:40.877",
    "verdict": "PASSED",
-   "wall_s": 25.724,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.724s][otohome-c7-head-aware] PASSED",
+   "wall_s": 25.701,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.701s][otohome-c7-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=head-aware speed=6.00 freeze=142.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
@@ -3768,7 +4167,10 @@
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
-   "checks_run": 27,
+   "source": null,
+   "stand_in": null,
+   "start_step": 1,
+   "checks_run": 32,
    "problems": [],
    "checks": [
     {
@@ -3860,25 +4262,61 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.30 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.20 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.63 s, counting from 10.63 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 10.40 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.27 s, counting from 44.00 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.90 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.63 s, counting from 77.40 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.60 s, counting from 77.37 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 109.90 s, counting from 111.03 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 109.70 s, counting from 110.90 s)",
+     "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-left step-2-left step-3-left step-4-left step-5",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:1 4:1 5:1)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 5 times",
      "ok": true
     }
+   ],
+   "said": [
+    "step-1-left",
+    "hold-still",
+    "step-2-left",
+    "hold-still",
+    "ten-seconds",
+    "step-3-left",
+    "hold-still",
+    "ten-seconds",
+    "step-4-left",
+    "hold-still",
+    "ten-seconds",
+    "step-5",
+    "hold-still",
+    "ten-seconds"
    ],
    "steps": [
     {
@@ -4014,6 +4452,9 @@
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
    "checks_run": 17,
    "problems": [],
    "checks": [
@@ -4086,6 +4527,7 @@
      "ok": true
     }
    ],
+   "said": [],
    "steps": [
     {
      "step": 1,
@@ -4203,10 +4645,10 @@
    "leaf_id": "otohome-c8-ui",
    "scenario": "C8",
    "mode": "both-modes",
-   "ran_at": "09:05:22.555",
+   "ran_at": "10:44:49.544",
    "verdict": "PASSED",
-   "wall_s": 3.288,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [  3.288s][otohome-c8-ui] PASSED",
+   "wall_s": 3.468,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  3.468s][otohome-c8-ui] PASSED",
    "session_start_line": null,
    "replay_speed": null,
    "path_end_s": null,
@@ -4215,6 +4657,9 @@
    "session_complete": null,
    "capped_frames": null,
    "capped_s": null,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
    "checks_run": 17,
    "problems": [],
    "checks": [
@@ -4287,6 +4732,7 @@
      "ok": true
     }
    ],
+   "said": [],
    "steps": [],
    "timer_at": [],
    "title": "Safety check: yes to any emergency question.",
@@ -4299,10 +4745,10 @@
    "leaf_id": "otohome-c9-head-aware",
    "scenario": "C9",
    "mode": "head-aware",
-   "ran_at": "09:05:38.810",
+   "ran_at": "10:51:17.623",
    "verdict": "PASSED",
-   "wall_s": 42.758,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 42.758s][otohome-c9-head-aware] PASSED",
+   "wall_s": 42.809,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 42.809s][otohome-c9-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=3.00 freeze=50.00 calibration=replay-identity depth=on guide=step3@30deg",
    "replay_speed": null,
    "path_end_s": null,
@@ -4311,7 +4757,10 @@
    "session_complete": null,
    "capped_frames": null,
    "capped_s": null,
-   "checks_run": 16,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
+   "checks_run": 19,
    "problems": [],
    "checks": [
     {
@@ -4367,6 +4816,18 @@
      "ok": true
     },
     {
+     "text": "the calibration line was said once, before anything else: 1 times",
+     "ok": true
+    },
+    {
+     "text": "the guide's line was said once, at step 3: 1 times, at step 3",
+     "ok": true
+    },
+    {
+     "text": "in place of step 3's own line, which was not said",
+     "ok": true
+    },
+    {
      "text": "step 3 showed \"Last time you drifted here.\"",
      "ok": true
     },
@@ -4378,6 +4839,34 @@
      "text": "the guide ended once the face was on the ring: the line now reads \"24 seconds left.\"",
      "ok": true
     }
+   ],
+   "said": [
+    "calibrate",
+    "step-1-right",
+    "hold-still",
+    "step-2-right",
+    "hold-still",
+    "ten-seconds",
+    "step-3-right",
+    "hold-still",
+    "hold-still",
+    "moved",
+    "hold-still",
+    "ten-seconds",
+    "step-4-right",
+    "hold-still",
+    "ten-seconds",
+    "step-5",
+    "hold-still",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "hold-still",
+    "step-2-right",
+    "hold-still",
+    "ten-seconds",
+    "guide",
+    "hold-still"
    ],
    "steps": [],
    "timer_at": [],
@@ -4391,10 +4880,10 @@
    "leaf_id": "otohome-c9-timer-only",
    "scenario": "C9",
    "mode": "timer-only",
-   "ran_at": "09:06:34.185",
+   "ran_at": "10:52:23.564",
    "verdict": "PASSED",
-   "wall_s": 39.993,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 39.993s][otohome-c9-timer-only] PASSED",
+   "wall_s": 40.117,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 40.117s][otohome-c9-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=3.00 freeze=50.00 calibration=replay-identity depth=on guide=none",
    "replay_speed": null,
    "path_end_s": null,
@@ -4403,7 +4892,10 @@
    "session_complete": null,
    "capped_frames": null,
    "capped_s": null,
-   "checks_run": 14,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
+   "checks_run": 16,
    "problems": [],
    "checks": [
     {
@@ -4459,9 +4951,34 @@
      "ok": true
     },
     {
+     "text": "the calibration line was said once, before anything else: 1 times",
+     "ok": true
+    },
+    {
+     "text": "the guide's line was never said, because nothing was measured",
+     "ok": true
+    },
+    {
      "text": "the guide line never showed, because nothing was measured",
      "ok": true
     }
+   ],
+   "said": [
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right"
    ],
    "steps": [],
    "timer_at": [],
@@ -4475,10 +4992,10 @@
    "leaf_id": "otohome-stop-control",
    "scenario": "Stop",
    "mode": "both-modes",
-   "ran_at": "09:07:26.231",
+   "ran_at": "10:53:28.490",
    "verdict": "PASSED",
-   "wall_s": 9.38,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [  9.380s][otohome-stop-control] PASSED",
+   "wall_s": 9.442,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  9.442s][otohome-stop-control] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=4.00 freeze=142.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": null,
    "path_end_s": null,
@@ -4487,7 +5004,10 @@
    "session_complete": null,
    "capped_frames": null,
    "capped_s": null,
-   "checks_run": 19,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
+   "checks_run": 21,
    "problems": [],
    "checks": [
     {
@@ -4519,6 +5039,10 @@
      "ok": true
     },
     {
+     "text": "the session had been speaking before Stop: 3 lines",
+     "ok": true
+    },
+    {
      "text": "the session stopped",
      "ok": true
     },
@@ -4539,11 +5063,15 @@
      "ok": true
     },
     {
-     "text": "the session clock stopped where Stop was pressed = \"4.23\", expected \"4.23\"",
+     "text": "the session clock stopped where Stop was pressed = \"4.50\", expected \"4.50\"",
      "ok": true
     },
     {
      "text": "and no grain was added after it = \"0\", expected \"0\"",
+     "ok": true
+    },
+    {
+     "text": "nothing was said after Stop: 0 lines",
      "ok": true
     },
     {
@@ -4567,6 +5095,11 @@
      "ok": true
     }
    ],
+   "said": [
+    "calibrate",
+    "step-1-right",
+    "hold-still"
+   ],
    "steps": [],
    "timer_at": [],
    "title": "Stop beside the ring ends the session and records nothing",
@@ -4579,10 +5112,10 @@
    "leaf_id": "otohome-safety-2-yes",
    "scenario": "safety-2-yes",
    "mode": "both-modes",
-   "ran_at": "09:07:48.017",
+   "ran_at": "10:08:09.485",
    "verdict": "PASSED",
-   "wall_s": 4.54,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [  4.540s][otohome-safety-2-yes] PASSED",
+   "wall_s": 5.393,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  5.393s][otohome-safety-2-yes] PASSED",
    "session_start_line": null,
    "replay_speed": null,
    "path_end_s": null,
@@ -4591,6 +5124,9 @@
    "session_complete": null,
    "capped_frames": null,
    "capped_s": null,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
    "checks_run": 19,
    "problems": [],
    "checks": [
@@ -4671,6 +5207,7 @@
      "ok": true
     }
    ],
+   "said": [],
    "steps": [],
    "timer_at": [],
    "title": "\"Yes\" on the second safety screen stops the session, and keeps it stopped",
@@ -4683,10 +5220,10 @@
    "leaf_id": "otohome-flat-yes",
    "scenario": "flat-yes",
    "mode": "both-modes",
-   "ran_at": "09:08:07.245",
+   "ran_at": "10:07:10.858",
    "verdict": "PASSED",
-   "wall_s": 6.741,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [  6.741s][otohome-flat-yes] PASSED",
+   "wall_s": 8.766,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  8.766s][otohome-flat-yes] PASSED",
    "session_start_line": null,
    "replay_speed": null,
    "path_end_s": null,
@@ -4695,6 +5232,9 @@
    "session_complete": null,
    "capped_frames": null,
    "capped_s": null,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
    "checks_run": 17,
    "problems": [],
    "checks": [
@@ -4767,6 +5307,7 @@
      "ok": true
     }
    ],
+   "said": [],
    "steps": [],
    "timer_at": [],
    "title": "\"Yes\" to the lying-flat question stops the program until setup is done again",
@@ -4779,10 +5320,10 @@
    "leaf_id": "otohome-double-pinch",
    "scenario": "double-pinch",
    "mode": "both-modes",
-   "ran_at": "09:08:41.103",
+   "ran_at": "10:39:49.897",
    "verdict": "PASSED",
-   "wall_s": 3.761,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [  3.761s][otohome-double-pinch] PASSED",
+   "wall_s": 3.53,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  3.530s][otohome-double-pinch] PASSED",
    "session_start_line": "[otohome-leaf] double-pinch both-modes no session started on a screen nobody read  ok",
    "replay_speed": null,
    "path_end_s": null,
@@ -4791,15 +5332,18 @@
    "session_complete": null,
    "capped_frames": null,
    "capped_s": null,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
    "checks_run": 6,
    "problems": [],
    "checks": [
     {
-     "text": "the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "text": "the second pinch landed 0.17 s after safety-2 appeared, inside the 0.4 s it ignores (attempt 1)",
      "ok": true
     },
     {
-     "text": "the second pinch reached the new screen 0.06 s after it appeared",
+     "text": "the card ignored that press",
      "ok": true
     },
     {
@@ -4819,6 +5363,7 @@
      "ok": true
     }
    ],
+   "said": [],
    "steps": [],
    "timer_at": [],
    "title": "A quick second pinch does not answer the screen it has not read",
@@ -4831,10 +5376,10 @@
    "leaf_id": "otohome-clinician-setup",
    "scenario": "clinician-setup",
    "mode": "both-modes",
-   "ran_at": "09:09:09.139",
+   "ran_at": "10:10:00.673",
    "verdict": "PASSED",
-   "wall_s": 20.941,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.941s][otohome-clinician-setup] PASSED",
+   "wall_s": 21.543,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 21.543s][otohome-clinician-setup] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=head-aware speed=12.00 freeze=146.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": null,
    "path_end_s": null,
@@ -4843,6 +5388,9 @@
    "session_complete": null,
    "capped_frames": null,
    "capped_s": null,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
    "checks_run": 16,
    "problems": [],
    "checks": [
@@ -4911,6 +5459,7 @@
      "ok": true
     }
    ],
+   "said": [],
    "steps": [],
    "timer_at": [],
    "title": "The ear and the sessions a day the clinician set are the ones the Lens uses",
@@ -4923,10 +5472,10 @@
    "leaf_id": "otohome-calibration",
    "scenario": "calibration",
    "mode": "both-modes",
-   "ran_at": "09:10:33.776",
+   "ran_at": "10:54:06.848",
    "verdict": "PASSED",
-   "wall_s": 11.864,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.864s][otohome-calibration] PASSED",
+   "wall_s": 11.503,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.503s][otohome-calibration] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=device rule=head-aware speed=1.00 freeze=off calibration=look-along-bed depth=on guide=none",
    "replay_speed": null,
    "path_end_s": null,
@@ -4935,6 +5484,9 @@
    "session_complete": null,
    "capped_frames": null,
    "capped_s": null,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
    "checks_run": 9,
    "problems": [],
    "checks": [
@@ -4975,12 +5527,1144 @@
      "ok": true
     }
    ],
+   "said": [
+    "calibrate",
+    "step-1-right"
+   ],
    "steps": [],
    "timer_at": [],
    "title": "The bed frame is set from a head that is still and level, and no other",
    "side": "right",
    "kind": "beyond the control set",
    "expected": "clinical-spec.md 4.1: +z is the face direction flattened to horizontal. A head held still but thirty degrees down is not accepted however long it is held; level and still is.",
+   "expected_session_complete": null
+  },
+  {
+   "leaf_id": "otohome-day-1",
+   "scenario": "day-1",
+   "mode": "both-modes",
+   "ran_at": "10:00:53.470",
+   "verdict": "PASSED",
+   "wall_s": 9.897,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  9.897s][otohome-day-1] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=60.00 freeze=132.00 calibration=replay-identity depth=on guide=none",
+   "replay_speed": null,
+   "path_end_s": null,
+   "session_s": null,
+   "frozen": null,
+   "session_complete": null,
+   "capped_frames": null,
+   "capped_s": null,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
+   "checks_run": 13,
+   "problems": [],
+   "checks": [
+    {
+     "text": "the first start opens on the safety screens = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "before any session is done there is no day 1 yet",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the lying-flat question is asked before the day's first session = \"flat-question\", expected \"flat-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "the first session done sets the first day: 1000",
+     "ok": true
+    },
+    {
+     "text": "and today is day 1 of the programme",
+     "ok": true
+    },
+    {
+     "text": "the second session of day 1 opens on the safety screens, not the question = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "a new start on day 1 does too = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "the question has never been asked: -1",
+     "ok": true
+    },
+    {
+     "text": "and the programme has not ended",
+     "ok": true
+    }
+   ],
+   "said": [],
+   "steps": [],
+   "timer_at": [],
+   "title": "On the first day \"A day without spinning\" is not asked",
+   "side": "right",
+   "kind": "beyond the control set",
+   "expected": "visual-spec.md 9, \"The programme's end\": the question is asked once a day from the second day. On the day of the first session every start opens on the safety screens.",
+   "expected_session_complete": null
+  },
+  {
+   "leaf_id": "otohome-day-2-yes",
+   "scenario": "day-2-yes",
+   "mode": "both-modes",
+   "ran_at": "10:01:31.027",
+   "verdict": "PASSED",
+   "wall_s": 25.258,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.258s][otohome-day-2-yes] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=60.00 freeze=132.00 calibration=replay-identity depth=on guide=none",
+   "replay_speed": null,
+   "path_end_s": null,
+   "session_s": null,
+   "frozen": null,
+   "session_complete": null,
+   "capped_frames": null,
+   "capped_s": null,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
+   "checks_run": 34,
+   "problems": [],
+   "checks": [
+    {
+     "text": "day 1, session 1: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the lying-flat question is asked before the day's first session = \"flat-question\", expected \"flat-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: 1 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the next session the same day opens on the safety screens = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: 2 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 1: the last record card of the day offers \"Skip ahead to 9:00 a.m. tomorrow\"",
+     "ok": true
+    },
+    {
+     "text": "Skip ahead moved the day on by one: 1000 to 1001",
+     "ok": true
+    },
+    {
+     "text": "day 2 opens on the question = \"spin-question\", expected \"spin-question\"",
+     "ok": true
+    },
+    {
+     "text": "the stage on day 2 = \"spin-question\", expected \"spin-question\"",
+     "ok": true
+    },
+    {
+     "text": "it is day 2 of the programme",
+     "ok": true
+    },
+    {
+     "text": "no ring while it is asked",
+     "ok": true
+    },
+    {
+     "text": "the card has words to read",
+     "ok": true
+    },
+    {
+     "text": "its title = \"A day without spinning\", expected \"A day without spinning\"",
+     "ok": true
+    },
+    {
+     "text": "its body, from visual-spec.md 9 = \"In the last 24 hours, has lying down, rolling over or looking up set off spinning?\", expected \"In the last 24 hours, has lying down, rolling over or looking up set off spinning?\"",
+     "ok": true
+    },
+    {
+     "text": "it is not framed: it is a question, not a stop",
+     "ok": true
+    },
+    {
+     "text": "its two answers are up: [\"Yes, it has\",\"No, not once\"]",
+     "ok": true
+    },
+    {
+     "text": "\"Yes, it has\" goes on to the safety screens = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "the answer was written down for today",
+     "ok": true
+    },
+    {
+     "text": "and the programme has not ended",
+     "ok": true
+    },
+    {
+     "text": "day 2, session 1: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 2, session 1: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 2, session 1: the lying-flat question is asked before the day's first session = \"flat-question\", expected \"flat-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 2, session 1: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 2, session 1: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 2's session is on record beside day 1's",
+     "ok": true
+    },
+    {
+     "text": "the second session of day 2 is not asked the question again = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "and neither is a new start the same day = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    }
+   ],
+   "said": [],
+   "steps": [],
+   "timer_at": [],
+   "title": "On the second day \"Yes, it has\" goes on to the safety screens and a session",
+   "side": "right",
+   "kind": "beyond the control set",
+   "expected": "clinical-spec.md 2.5: the sessions go on until 24 hours pass without positional vertigo. The question is asked before the day's first session and before the safety screens, once a day; \"Yes, it has\" leads to the safety screens and the session runs.",
+   "expected_session_complete": null
+  },
+  {
+   "leaf_id": "otohome-day-2-no",
+   "scenario": "day-2-no",
+   "mode": "both-modes",
+   "ran_at": "10:26:14.243",
+   "verdict": "PASSED",
+   "wall_s": 27.004,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 27.004s][otohome-day-2-no] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=60.00 freeze=132.00 calibration=replay-identity depth=on guide=none",
+   "replay_speed": null,
+   "path_end_s": null,
+   "session_s": null,
+   "frozen": null,
+   "session_complete": null,
+   "capped_frames": null,
+   "capped_s": null,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
+   "checks_run": 44,
+   "problems": [],
+   "checks": [
+    {
+     "text": "day 1, session 1: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the lying-flat question is asked before the day's first session = \"flat-question\", expected \"flat-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: 1 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the next session the same day opens on the safety screens = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: 2 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 1: the last record card of the day offers \"Skip ahead to 9:00 a.m. tomorrow\"",
+     "ok": true
+    },
+    {
+     "text": "Skip ahead moved the day on by one: 1000 to 1001",
+     "ok": true
+    },
+    {
+     "text": "day 2 opens on the question = \"spin-question\", expected \"spin-question\"",
+     "ok": true
+    },
+    {
+     "text": "the card after \"No, not once\" = \"sessions-end\", expected \"sessions-end\"",
+     "ok": true
+    },
+    {
+     "text": "the stage after it = \"ended\", expected \"ended\"",
+     "ok": true
+    },
+    {
+     "text": "the card has words to read",
+     "ok": true
+    },
+    {
+     "text": "its title = \"You can stop the sessions\", expected \"You can stop the sessions\"",
+     "ok": true
+    },
+    {
+     "text": "its body, with the follow-up date 27 October = \"24 hours without positional spinning is where the home sessions end. Tell your clinician at your follow-up visit, by 27 October. If the spinning comes back, contact them before you start again.\", expected \"24 hours without positional spinning is where the home sessions end. Tell your clinician at your follow-up visit, by 27 October. If the spinning comes back, contact them before you start again.\"",
+     "ok": true
+    },
+    {
+     "text": "it has no frame: it is not a stop for danger",
+     "ok": true
+    },
+    {
+     "text": "it carries one button, Close",
+     "ok": true
+    },
+    {
+     "text": "the programme is marked ended",
+     "ok": true
+    },
+    {
+     "text": "no ring appears",
+     "ok": true
+    },
+    {
+     "text": "no session was done on the day it ended",
+     "ok": true
+    },
+    {
+     "text": "Close opens the clinician's screen = \"setup\", expected \"setup\"",
+     "ok": true
+    },
+    {
+     "text": "a new start the same day shows the end card again = \"sessions-end\", expected \"sessions-end\"",
+     "ok": true
+    },
+    {
+     "text": "and no ring",
+     "ok": true
+    },
+    {
+     "text": "and a month later it is still up = \"sessions-end\", expected \"sessions-end\"",
+     "ok": true
+    },
+    {
+     "text": "with the same follow-up date, counted from the first session",
+     "ok": true
+    },
+    {
+     "text": "no ring, a month of starts later",
+     "ok": true
+    },
+    {
+     "text": "Close opens the clinician's screen again = \"setup\", expected \"setup\"",
+     "ok": true
+    },
+    {
+     "text": "the setup done again opens on the safety screens = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "the end is lifted",
+     "ok": true
+    },
+    {
+     "text": "the record stays: 1 day of sessions",
+     "ok": true
+    },
+    {
+     "text": "and the count of days is waiting for a first session",
+     "ok": true
+    },
+    {
+     "text": "after the setup, session 1: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "after the setup, session 1: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "after the setup, session 1: the lying-flat question is asked before the day's first session = \"flat-question\", expected \"flat-question\"",
+     "ok": true
+    },
+    {
+     "text": "after the setup, session 1: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "after the setup, session 1: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "the count of days starts again from this session: 1031",
+     "ok": true
+    },
+    {
+     "text": "today is day 1 of the programme",
+     "ok": true
+    },
+    {
+     "text": "and on day 1 the question is not asked = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    }
+   ],
+   "said": [],
+   "steps": [],
+   "timer_at": [],
+   "title": "On the second day \"No, not once\" ends the programme until setup is done again",
+   "side": "right",
+   "kind": "beyond the control set",
+   "expected": "clinical-spec.md 2.5: \"stop sessions after 24 h with no positional vertigo\". The end card shows the follow-up date, one month after the first session; every later start shows it again and no ring; the clinician setup done again lifts it, keeps the record and starts the count of days again.",
+   "expected_session_complete": null
+  },
+  {
+   "leaf_id": "otohome-day-8",
+   "scenario": "day-8",
+   "mode": "both-modes",
+   "ran_at": "10:04:14.538",
+   "verdict": "PASSED",
+   "wall_s": 121.053,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [121.053s][otohome-day-8] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=60.00 freeze=132.00 calibration=replay-identity depth=on guide=none",
+   "replay_speed": null,
+   "path_end_s": null,
+   "session_s": null,
+   "frozen": null,
+   "session_complete": null,
+   "capped_frames": null,
+   "capped_s": null,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
+   "checks_run": 129,
+   "problems": [],
+   "checks": [
+    {
+     "text": "day 1 opens on the safety screens = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the lying-flat question is asked before the day's first session = \"flat-question\", expected \"flat-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: 1 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the next session the same day opens on the safety screens = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: 2 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 1: the last record card of the day offers \"Skip ahead to 9:00 a.m. tomorrow\"",
+     "ok": true
+    },
+    {
+     "text": "Skip ahead moved the day on by one: 1000 to 1001",
+     "ok": true
+    },
+    {
+     "text": "day 2 opens on the question = \"spin-question\", expected \"spin-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 2: the safety screens follow, with no week card yet = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 2, session 1: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 2, session 1: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 2, session 1: the lying-flat question is asked before the day's first session = \"flat-question\", expected \"flat-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 2, session 1: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 2, session 1: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 2, session 1: 1 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 2, session 1: the next session the same day opens on the safety screens = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 2, session 2: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 2, session 2: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 2, session 2: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 2, session 2: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 2, session 2: 2 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 2: the last record card of the day offers \"Skip ahead to 9:00 a.m. tomorrow\"",
+     "ok": true
+    },
+    {
+     "text": "Skip ahead moved the day on by one: 1001 to 1002",
+     "ok": true
+    },
+    {
+     "text": "day 3 opens on the question = \"spin-question\", expected \"spin-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 3: the safety screens follow, with no week card yet = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 3, session 1: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 3, session 1: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 3, session 1: the lying-flat question is asked before the day's first session = \"flat-question\", expected \"flat-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 3, session 1: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 3, session 1: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 3, session 1: 1 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 3, session 1: the next session the same day opens on the safety screens = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 3, session 2: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 3, session 2: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 3, session 2: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 3, session 2: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 3, session 2: 2 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 3: the last record card of the day offers \"Skip ahead to 9:00 a.m. tomorrow\"",
+     "ok": true
+    },
+    {
+     "text": "Skip ahead moved the day on by one: 1002 to 1003",
+     "ok": true
+    },
+    {
+     "text": "day 4 opens on the question = \"spin-question\", expected \"spin-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 4: the safety screens follow, with no week card yet = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 4, session 1: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 4, session 1: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 4, session 1: the lying-flat question is asked before the day's first session = \"flat-question\", expected \"flat-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 4, session 1: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 4, session 1: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 4, session 1: 1 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 4, session 1: the next session the same day opens on the safety screens = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 4, session 2: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 4, session 2: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 4, session 2: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 4, session 2: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 4, session 2: 2 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 4: the last record card of the day offers \"Skip ahead to 9:00 a.m. tomorrow\"",
+     "ok": true
+    },
+    {
+     "text": "Skip ahead moved the day on by one: 1003 to 1004",
+     "ok": true
+    },
+    {
+     "text": "day 5 opens on the question = \"spin-question\", expected \"spin-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 5: the safety screens follow, with no week card yet = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 5, session 1: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 5, session 1: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 5, session 1: the lying-flat question is asked before the day's first session = \"flat-question\", expected \"flat-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 5, session 1: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 5, session 1: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 5, session 1: 1 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 5, session 1: the next session the same day opens on the safety screens = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 5, session 2: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 5, session 2: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 5, session 2: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 5, session 2: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 5, session 2: 2 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 5: the last record card of the day offers \"Skip ahead to 9:00 a.m. tomorrow\"",
+     "ok": true
+    },
+    {
+     "text": "Skip ahead moved the day on by one: 1004 to 1005",
+     "ok": true
+    },
+    {
+     "text": "day 6 opens on the question = \"spin-question\", expected \"spin-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 6: the safety screens follow, with no week card yet = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 6, session 1: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 6, session 1: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 6, session 1: the lying-flat question is asked before the day's first session = \"flat-question\", expected \"flat-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 6, session 1: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 6, session 1: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 6, session 1: 1 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 6, session 1: the next session the same day opens on the safety screens = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 6, session 2: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 6, session 2: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 6, session 2: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 6, session 2: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 6, session 2: 2 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 6: the last record card of the day offers \"Skip ahead to 9:00 a.m. tomorrow\"",
+     "ok": true
+    },
+    {
+     "text": "Skip ahead moved the day on by one: 1005 to 1006",
+     "ok": true
+    },
+    {
+     "text": "day 7 opens on the question = \"spin-question\", expected \"spin-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 7: the safety screens follow, with no week card yet = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 7, session 1: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 7, session 1: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 7, session 1: the lying-flat question is asked before the day's first session = \"flat-question\", expected \"flat-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 7, session 1: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 7, session 1: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 7, session 1: 1 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 7, session 1: the next session the same day opens on the safety screens = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 7, session 2: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 7, session 2: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 7, session 2: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 7, session 2: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 7, session 2: 2 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 7: the last record card of the day offers \"Skip ahead to 9:00 a.m. tomorrow\"",
+     "ok": true
+    },
+    {
+     "text": "Skip ahead moved the day on by one: 1006 to 1007",
+     "ok": true
+    },
+    {
+     "text": "seven days of sessions are on record: 7",
+     "ok": true
+    },
+    {
+     "text": "it is day 8 of the programme: 8",
+     "ok": true
+    },
+    {
+     "text": "day 8 opens on the question = \"spin-question\", expected \"spin-question\"",
+     "ok": true
+    },
+    {
+     "text": "the card after \"Yes, it has\" on day 8 = \"week-of-sessions\", expected \"week-of-sessions\"",
+     "ok": true
+    },
+    {
+     "text": "the stage = \"week\", expected \"week\"",
+     "ok": true
+    },
+    {
+     "text": "the card has words to read",
+     "ok": true
+    },
+    {
+     "text": "its title = \"A week of sessions\", expected \"A week of sessions\"",
+     "ok": true
+    },
+    {
+     "text": "its body, from visual-spec.md 9 = \"In one trial 95% of people were clear of spinning within a week. Contact your clinician now: another canal or another cause may need checking.\", expected \"In one trial 95% of people were clear of spinning within a week. Contact your clinician now: another canal or another cause may need checking.\"",
+     "ok": true
+    },
+    {
+     "text": "it has no frame: it is a prompt, not a stop",
+     "ok": true
+    },
+    {
+     "text": "it carries one button, OK: [\"OK\"]",
+     "ok": true
+    },
+    {
+     "text": "no ring while it is up",
+     "ok": true
+    },
+    {
+     "text": "the programme has not ended: it is not a stop",
+     "ok": true
+    },
+    {
+     "text": "OK goes on to the safety screens = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "a second start the same day shows neither the question nor the week card = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "a safety Yes on day 8 still stops the session = \"stop-emergency\", expected \"stop-emergency\"",
+     "ok": true
+    },
+    {
+     "text": "and no ring appears",
+     "ok": true
+    },
+    {
+     "text": "Close leaves nothing up = \"\", expected \"\"",
+     "ok": true
+    },
+    {
+     "text": "and a new start the same day shows the stop card, before any other card = \"stop-emergency\", expected \"stop-emergency\"",
+     "ok": true
+    }
+   ],
+   "said": [],
+   "steps": [],
+   "timer_at": [],
+   "title": "On the eighth day the week card is shown once, then the safety screens",
+   "side": "right",
+   "kind": "beyond the control set",
+   "expected": "clinical-spec.md 2.5: prompt a return to the clinician \"at the latest after 1 week of home sessions\". Seven real days of sessions, then \"Yes, it has\" on day 8 shows \"A week of sessions\" once; it is a prompt, not a stop, and a safety \"Yes\" after it still stops the day.",
+   "expected_session_complete": null
+  },
+  {
+   "leaf_id": "otohome-day-2-double-pinch",
+   "scenario": "day-2-double-pinch",
+   "mode": "both-modes",
+   "ran_at": "10:40:20.637",
+   "verdict": "PASSED",
+   "wall_s": 16.943,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 16.943s][otohome-day-2-double-pinch] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=60.00 freeze=132.00 calibration=replay-identity depth=on guide=none",
+   "replay_speed": null,
+   "path_end_s": null,
+   "session_s": null,
+   "frozen": null,
+   "session_complete": null,
+   "capped_frames": null,
+   "capped_s": null,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
+   "checks_run": 22,
+   "problems": [],
+   "checks": [
+    {
+     "text": "day 1, session 1: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the lying-flat question is asked before the day's first session = \"flat-question\", expected \"flat-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: 1 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the next session the same day opens on the safety screens = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: 2 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 1: the last record card of the day offers \"Skip ahead to 9:00 a.m. tomorrow\"",
+     "ok": true
+    },
+    {
+     "text": "the second pinch landed 0.16 s after spin-question appeared, inside the 0.4 s it ignores (attempt 1)",
+     "ok": true
+    },
+    {
+     "text": "the card ignored that press",
+     "ok": true
+    },
+    {
+     "text": "the question is still up, unanswered = \"spin-question\", expected \"spin-question\"",
+     "ok": true
+    },
+    {
+     "text": "and the flow has not moved past it = \"spin-question\", expected \"spin-question\"",
+     "ok": true
+    },
+    {
+     "text": "the programme has not ended",
+     "ok": true
+    },
+    {
+     "text": "nothing was written down as an answer",
+     "ok": true
+    },
+    {
+     "text": "and no ring",
+     "ok": true
+    },
+    {
+     "text": "read and then answered, the same button ends it = \"sessions-end\", expected \"sessions-end\"",
+     "ok": true
+    },
+    {
+     "text": "and the programme is marked ended",
+     "ok": true
+    }
+   ],
+   "said": [],
+   "steps": [],
+   "timer_at": [],
+   "title": "A double pinch on the card before it cannot answer \"No, not once\"",
+   "side": "right",
+   "kind": "beyond the control set",
+   "expected": "\"No, not once\" ends the programme on the person's own word, so a press made in the first 0.4 s of the question is ignored and nothing is written; read and then answered, the same button ends it.",
    "expected_session_complete": null
   }
  ]

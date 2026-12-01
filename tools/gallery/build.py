@@ -371,18 +371,19 @@ def slide_timer():
 
 
 SHOTS = DEVPOST / "shots"
-PREVIEW = "Lens Studio preview · SPECS 27 · Evening Room"
+PREVIEW = "Lens Studio preview · SPECS 27"
 
 
 CROPS = Path(tempfile.mkdtemp(prefix="otohome-crops-"))
 
 
-def capture(file, headline, badge, caption, focus="50% 50%", crop=None):
+def capture(file, headline, badge, caption, focus="50% 50%", crop=None, room="Sunlit Room"):
     """A slide around one preview capture from devpost/shots/, or None until the capture exists.
 
     focus: fill the frame and keep this point of the capture in view (rings, which sit mid-frame).
     crop: (left, top, right, bottom) as fractions of the capture; the box is shown whole, centred
     (cards, which are taller than the frame).
+    room: the preview's built-in room the capture was taken in, named on the slide.
     """
     def build():
         shot = SHOTS / file
@@ -400,20 +401,26 @@ def capture(file, headline, badge, caption, focus="50% 50%", crop=None):
         else:
             hero = (f'<img src="{shot.as_uri()}" alt="" style="width:100%;height:100%;object-fit:cover;'
                     f'object-position:{focus};border-radius:18px;display:block">')
-        return headline, f"{PREVIEW} · {badge}", hero, caption
+        return headline, f"{PREVIEW} · {room} · {badge}", hero, caption
     return build
 
 
 slide_cover = capture(
-    "cover-ceiling.png", "The seconds count only while your face is on the ring", "position 2",
-    "Otohome in the Lens Studio preview: position 2 of the Epley for the right ear, lying back. The ring is overhead, where the "
-    "face must point, its gap toward the ear being treated; 18 grains have settled, one for each second the face was on "
-    "the ring and the head was still, and 12 seconds are left.", "50% 56%")
+    "cover-evening.png", "The seconds count only while your face is on the ring", "position 2",
+    "Otohome in the Lens Studio preview, in its dim evening room, the nearest it has to a bedroom at dawn: position 2 of "
+    "the Epley for the right ear, lying back. The ring is overhead, where the face must point, its gap toward the ear "
+    "being treated; 18 grains have settled, one for each second the face was on the ring and the head was still, and 12 "
+    "seconds are left.", "50% 56%", room="Evening Room")
+slide_waits = capture(
+    "count-waits.png", "Look away and the count waits, it never starts over", "position 2, the face turned off",
+    "Position 2, part-way through its hold, with the face turned off the ring: the ring and its grains dim, the ticking "
+    "stops, three grains point back, and the line says \"You moved. The count has waited.\" Turning back carries on from "
+    "the same grain.", crop=(0.12, 0.0, 0.899, 0.80))
 slide_floor = capture(
-    "floor-step-4.png", "Position 4, the turn people miss alone, drawn where the face must point", "position 4",
-    "Position 4 of the Epley, the roll to face the floor, which healthy adults doing it alone missed by 34 degrees on "
-    "average (Callejas Pastor et al. 2023). The ring is placed along the guideline direction from wherever the head is, so "
-    "it stays on target after the person lies down.", "50% 56%")
+    "floor-step-4.png", "Position 4, the turn people miss alone, toward the floor", "position 4",
+    "Position 4 of the Epley, the roll onto the side with the nose turned down, which healthy adults doing it alone "
+    "missed by 34 degrees on average (Callejas Pastor et al. 2023). The ring is placed 1.5 m along the guideline "
+    "direction from wherever the head is, so it stays on target after the person lies down.", "50% 56%")
 slide_replay = capture(
     "replay-step-4.png", "Twenty-five degrees short: nothing counts, the grains point the way",
     "planted path C2, replayed",
@@ -425,7 +432,8 @@ slide_replay = capture(
 slide_safety = capture(
     "safety-screen.png", "Before every session, the questions that stop it", "the first safety screen",
     "Before every session Otohome asks the questions the guideline and the clinical sources give for stopping a home "
-    "Epley (devpost/clinical-spec.md, Part 2). A yes ends the session with the reason; no ring appears.",
+    "Epley (devpost/clinical-spec.md, Part 2). A yes ends the session with the reason, stays stopped for the day, and "
+    "no ring appears.",
     crop=(0.10, 0.33, 0.90, 0.95))
 slide_record = capture(
     "record-card.png", "After the session, a record for the follow-up visit", "the record card",
@@ -434,10 +442,17 @@ slide_record = capture(
     "again; four of four positions held, and when the next session is due. The record is kept between sessions.",
     crop=(0.08, 0.27, 0.89, 1.0))
 slide_next = capture(
-    "next-session-guide.png", "Next time, a guide where you drifted last time", "session 2, position 3",
-    "Session 2 at position 3, the position where the head drifted most in session 1 (planted path C5). From the moment the "
-    "position begins, a trail of grains leads toward its ring with the line \"Last time you drifted here.\" until the face "
-    "is on the ring. The tolerances never change.", "50% 56%")
+    "next-session-guide.png", "Next time, a guide where you drifted last time", "session 2, position 4",
+    "The session after the one in the record: position 4, where the head drifted, begins with a trail of grains toward "
+    "its ring and the line \"Last time you drifted here.\" until the face is on the ring. The tolerances never change.",
+    "50% 56%")
+slide_end = capture(
+    "sessions-end.png", "When a day has passed without spinning, the sessions end", "the programme's end",
+    "From the second day, before the first session, one question: has lying down, rolling over or looking up set off "
+    "spinning in the last 24 hours? \"No, not once\" ends the home sessions, the rule in Radtke 2004, with the date of "
+    "the follow-up visit the guideline asks for within a month. After a week without that, the Lens says to go back to "
+    "the clinician.",
+    crop=(0.10, 0.38, 0.90, 0.88))
 
 
 # ---------------------------------------------------------------- slide: the bed, the head and the five rings
@@ -663,13 +678,15 @@ def slide_session():
 SLIDES = [
     ("01-cover", slide_cover),
     ("02-overview", slide_overview),
-    ("03-position-4", slide_floor),
-    ("04-safety", slide_safety),
-    ("05-record", slide_record),
-    ("06-next-session", slide_next),
-    ("07-timer-test", slide_timer),
-    ("08-the-miss", slide_errors),
-    ("09-my-session", slide_session),
+    ("03-count-waits", slide_waits),
+    ("04-position-4", slide_floor),
+    ("05-safety", slide_safety),
+    ("06-record", slide_record),
+    ("07-next-session", slide_next),
+    ("08-the-end", slide_end),
+    ("09-timer-test", slide_timer),
+    ("10-the-miss", slide_errors),
+    ("11-my-session", slide_session),
 ]
 # Method slides, off the project page since 1 December (a cold read found the gallery was mostly charts).
 # Each still builds when named: python tools/gallery/build.py x-count-waits

@@ -22,10 +22,17 @@
 // and nothing shimmers or slides.
 //
 // The direction is 60 degrees above the line to the wearer. That is the way
-// the upper of a grain's three showing facets faces, so the three come out as
-// three even steps: the upper one brightest, the one facing the wearer next,
-// the lower one dimmest. Nearer the wearer's line and the upper and the front
-// facet come out almost alike, and the grain reads as flat again.
+// the upper of a grain's three showing facets faces, so the three sit 0, 60 and
+// 120 degrees from it, and the brightness falls evenly with that angle: the
+// upper one brightest, the one facing the wearer next, the lower one dimmest,
+// in two steps of about the same size. Nearer the wearer's line and the upper
+// and the front facet come out almost alike, and the grain reads as flat again.
+//
+// The dimmest is not dim. On a display that only adds light a darker surface is
+// a more see-through one, so a deep shadow is a part of the form that is not
+// there: against a bright room the shadowed inner rim of the tube dissolved,
+// and in a small video a grain's lower facet fell away. The floor is therefore
+// high, and the three facets are spread over all the room it leaves.
 
 const DEG = Math.PI / 180;
 
@@ -33,7 +40,13 @@ const DEG = Math.PI / 180;
 export const STRIDE = 8;
 
 /** The dimmest a surface gets, as a share of the full colour. */
-export const SHADE_FLOOR = 0.6;
+export const SHADE_FLOOR = 0.86;
+/**
+ * How far from the lit direction a surface is when it reaches the floor, in
+ * degrees. It is the way a grain's lower facet faces, so that facet is the
+ * dimmest thing drawn and anything turned further away is no dimmer.
+ */
+export const SHADE_FLOOR_DEG = 120;
 /** The most the brightest surfaces lift toward white. */
 export const SHADE_LIFT = 0.15;
 /** Columns of the ramp. One per level an 8-bit channel can show across it. */
@@ -43,6 +56,12 @@ export const RAMP_STEPS = 256;
 export interface SolidForm {
   vertices: number[];
   indices: number[];
+  /**
+   * The first vertex of the tube's two cut faces. Every vertex before it is
+   * shaded by the way its surface faces; these are not (see CUT_FACING). A form
+   * with no cut faces carries its vertex count here.
+   */
+  cutFrom: number;
 }
 
 function clamp01(v: number): number {
@@ -67,6 +86,17 @@ export function facing(nx: number, ny: number, nz: number): number {
   return clamp01(0.5 + 0.5 * (ny * LIGHT_UP + nz * LIGHT_NEAR));
 }
 
+/**
+ * What the two cut faces of the open tube carry in place of their own facing:
+ * that of a surface facing the wearer squarely, which is the front of the tube
+ * itself. A cut face is flat and lies almost along the line of sight, so from
+ * the head it is a sliver a few pixels wide beside the tube's front. Shaded by
+ * its own direction, one of the two came out near the floor: a thin dark
+ * stair-stepped edge on the gap. With the front's own brightness the sliver is
+ * part of the front, and the gap's edge is the edge of the tube.
+ */
+export const CUT_FACING = facing(0, 0, 1);
+
 /** Where on the ramp a facing value sits, kept on the centres of its columns. */
 export function rampU(s: number): number {
   return (0.5 + clamp01(s) * (RAMP_STEPS - 1)) / RAMP_STEPS;
@@ -75,16 +105,17 @@ export function rampU(s: number): number {
 /**
  * The colour at one place on the ramp, as three shares of 1.
  *
- * The colour falls evenly from all of itself, on a surface facing the lit
- * direction squarely, to SHADE_FLOOR of itself on one facing straight down,
- * which is the dimmest a surface that can be seen from the front ever is. The
- * surfaces that face more upward than a surface facing the wearer also lift
- * toward white, by at most SHADE_LIFT. The lift is broad and low: the top of a
- * slope, not a glint.
+ * The colour falls evenly with the angle between the surface and the lit
+ * direction: all of itself on a surface facing that direction squarely, down
+ * to SHADE_FLOOR of itself on one turned SHADE_FLOOR_DEG away, and no further
+ * for one turned further. The surfaces that face more upward than a surface
+ * facing the wearer also lift toward white, by at most SHADE_LIFT. The lift is
+ * broad and low: the top of a slope, not a glint.
  */
 export function rampColour(full: readonly number[], s: number): number[] {
   const t = 2 * clamp01(s) - 1;
-  const level = SHADE_FLOOR + (1 - SHADE_FLOOR) * clamp01((t + LIGHT_UP) / (1 + LIGHT_UP));
+  const awayDeg = Math.acos(t) / DEG;
+  const level = 1 - (1 - SHADE_FLOOR) * clamp01(awayDeg / SHADE_FLOOR_DEG);
   const lift = SHADE_LIFT * smooth((t - LIGHT_NEAR) / (1 - LIGHT_NEAR));
   const out: number[] = [];
   for (let c = 0; c < 3; c += 1) {
@@ -283,22 +314,31 @@ export function tubeForm(
     }
   }
 
+  let cutFrom = -1;
   if (!whole) {
     // The two flat ends, each a fan from where the tube's centre line meets the
-    // cut. Their vertices are their own, with the end's own direction, so an
-    // end is lit as the flat face it is.
+    // cut. Their vertices are their own and keep the end's own direction, which
+    // is what says which way the face is wound. Their brightness is not worked
+    // out from it: both carry CUT_FACING.
+    const cutU = rampU(CUT_FACING);
+    const addCut = (x: number, y: number, z: number, nx: number): number => {
+      const index = add(x, y, z, nx, 0, 0);
+      vertices[index * STRIDE + 6] = cutU;
+      return index;
+    };
+    cutFrom = vertices.length / STRIDE;
     const middle = Math.sqrt(ringRadius * ringRadius - gapHalfWidth * gapHalfWidth);
     const last = stations.length - 1;
     for (let end = 0; end < 2; end += 1) {
       const side = end === 0 ? -1 : 1;
       const station = end === 0 ? 0 : last;
-      const centre = add(side * gapHalfWidth, middle, 0, -side, 0, 0);
+      const centre = addCut(side * gapHalfWidth, middle, 0, -side);
       const rim: number[] = [];
       for (let j = 0; j < sides; j += 1) {
         const b = stations[station][j];
         const f = tubeAngle(j);
         const reach = ringRadius + tubeRadius * Math.cos(f);
-        rim.push(add(-reach * Math.sin(b), reach * Math.cos(b), tubeRadius * Math.sin(f), -side, 0, 0));
+        rim.push(addCut(-reach * Math.sin(b), reach * Math.cos(b), tubeRadius * Math.sin(f), -side));
       }
       for (let j = 0; j < sides; j += 1) {
         const k = (j + 1) % sides;
@@ -311,7 +351,11 @@ export function tubeForm(
     }
   }
 
-  return { vertices: vertices, indices: indices };
+  return {
+    vertices: vertices,
+    indices: indices,
+    cutFrom: cutFrom < 0 ? vertices.length / STRIDE : cutFrom,
+  };
 }
 
 /**
@@ -372,7 +416,7 @@ export function crystalForm(length: number, height: number, flat: number): Solid
     indices.push(l0, l1, l2);
   }
 
-  return { vertices: vertices, indices: indices };
+  return { vertices: vertices, indices: indices, cutFrom: vertices.length / STRIDE };
 }
 
 /** How many triangles a form draws. */

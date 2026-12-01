@@ -15,10 +15,10 @@
 import { expect } from "Leaf.lspkg/Utils/common/Expect";
 import { findSceneObjectByName, sleep } from "Leaf.lspkg/Utils/common/Utils";
 import { DefaultLeafInteractor } from "Leaf.lspkg/Interactors/interactor/DefaultLeafInteractor";
-import { Cards } from "../Cards";
+import { Cards, SETTLE_S } from "../Cards";
 import { Flow } from "../Flow";
 import { Session } from "../Session";
-import { LINE_GUIDE } from "../Logic/Words";
+import { LINE_GUIDE, SAY_CALIBRATE, SAY_GUIDE, instructionSayId } from "../Logic/Words";
 import { lastSession } from "../Logic/Memory";
 import { GuideScenarioRun, UiScenarioRun } from "./OtohomeControlSet";
 
@@ -131,6 +131,124 @@ export async function pinchAtOnce(label: string, cards: Cards): Promise<boolean>
   const interactor = new DefaultLeafInteractor("OtohomeLeafInteractor");
   await interactor.trigger(interactable);
   return true;
+}
+
+/** How long a card ignores a press for after it appears, for a scenario to read. */
+export const CARD_SETTLE_S = SETTLE_S;
+
+/** What came of a pinch made the instant a card's button existed. */
+export interface QuickPinch {
+  /**
+   * How long after its card appeared the press landed on the button's handler,
+   * in seconds, or -1 where no press landed on that card at all.
+   */
+  landedS: number;
+  /** True where the card passed the press on to the flow. */
+  taken: boolean;
+}
+
+/**
+ * The second half of a double pinch: press `label` the instant its button
+ * exists on the card `cardId`, and say when the press landed and whether the
+ * card took it.
+ *
+ * The time matters. A card ignores a press that lands in its first
+ * CARD_SETTLE_S, and a scenario about that can only say something when its
+ * press did land inside that time. LEAF's pinch is a hover, a trigger and a
+ * release over about eight frames, so at the preview's usual sixty frames a
+ * second it lands a quarter of a second after the card appears, and when the
+ * preview runs at twenty it lands after the card has settled, where the Lens
+ * is right to take it. The card says when the press reached it, the scenario
+ * reads that, and a press that landed late is tried again rather than called
+ * a failure of the Lens.
+ */
+export async function pinchTheInstant(flow: Flow, cardId: string, label: string): Promise<QuickPinch> {
+  const cards = flow.cardsNow;
+  const until = getTime() + 3;
+  while (getTime() < until) {
+    if (cards.shownId === cardId) {
+      const before = cards.pressCount;
+      if (await pinchAtOnce(label, cards)) {
+        if (cards.pressCount === before) {
+          return { landedS: -1, taken: false };
+        }
+        return { landedS: cards.lastPressLandedS, taken: cards.lastPressTaken };
+      }
+    }
+    await sleep(10);
+  }
+  return { landedS: -1, taken: false };
+}
+
+/**
+ * Try a double pinch until its second half lands inside the card's first
+ * CARD_SETTLE_S, which is the only case that tests anything. `toTheCardBefore`
+ * brings the Lens to the card the first half is made on and makes that first
+ * half; it returns false where it could not.
+ *
+ * Returns the press that landed in time, or null where none did in `attempts`
+ * tries. Null is reported as one plain failure: the rule was not tested,
+ * because the preview was too slow to test it, which is not the same thing as
+ * the Lens answering a screen unread.
+ */
+export async function doublePinch(
+  tag: string,
+  report: Report,
+  flow: Flow,
+  cardId: string,
+  label: string,
+  attempts: number,
+  toTheCardBefore: () => Promise<boolean>,
+): Promise<QuickPinch | null> {
+  const landed: string[] = [];
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    if (!(await toTheCardBefore())) {
+      return null;
+    }
+    const quick = await pinchTheInstant(flow, cardId, label);
+    if (quick.landedS >= 0 && quick.landedS < CARD_SETTLE_S) {
+      report.check(
+        true,
+        "the second pinch landed " +
+          quick.landedS.toFixed(2) +
+          " s after " +
+          cardId +
+          " appeared, inside the " +
+          CARD_SETTLE_S.toFixed(1) +
+          " s it ignores (attempt " +
+          attempt +
+          ")",
+      );
+      return quick;
+    }
+    landed.push(quick.landedS < 0 ? "never" : quick.landedS.toFixed(2) + " s");
+    print(
+      tag +
+        " attempt " +
+        attempt +
+        ": the second pinch landed " +
+        landed[landed.length - 1] +
+        " after " +
+        cardId +
+        " appeared, which is not inside its first " +
+        CARD_SETTLE_S.toFixed(1) +
+        " s, so it shows nothing about a press made too early. The preview is running slowly; starting again.",
+    );
+    await sleep(1500);
+  }
+  report.check(
+    false,
+    "NOT TESTED: the preview ran too slowly to land a second pinch inside the first " +
+      CARD_SETTLE_S.toFixed(1) +
+      " s of " +
+      cardId +
+      " in " +
+      attempts +
+      " attempts (it landed " +
+      landed.join(", ") +
+      " after the card appeared). A press that lands after that is one the Lens is right to take",
+  );
+  return null;
 }
 
 // ---------------------------------------------------------------- C8
@@ -275,6 +393,8 @@ export async function runNextSessionScenario(spec: GuideScenarioRun): Promise<vo
   report.is(flow.cardsNow.shownId, "safety-1", "session 2 opens on the safety check");
 
   // ---- session 2: the same path again, watched while step 3 begins
+  // Only session 2's lines from here on.
+  session.clearSaid();
   flow.useReplayForNextSession(
     spec.keyframes,
     SECOND_LEG_SPEED,
@@ -317,6 +437,44 @@ export async function runNextSessionScenario(spec: GuideScenarioRun): Promise<vo
   }
   await sleep(SETTLE_MS);
   lineWhenOnTarget = session.getLine();
+
+  // What was said in session 2 (visual-spec.md 8, the Spoken column). The
+  // guide's line is the recorded one, with no number in it, and it is said in
+  // place of that step's own line, as it is shown in place of it.
+  const said = session.getSaid();
+  let guideSaid = 0;
+  let guideAtStep = 0;
+  let ownLineAtGuide = 0;
+  let calibrateSaid = 0;
+  for (let i = 0; i < said.length; i += 1) {
+    if (said[i].id === SAY_GUIDE) {
+      guideSaid += 1;
+      guideAtStep = said[i].step;
+    }
+    if (spec.guideStep !== 0 && said[i].id === instructionSayId(spec.guideStep, spec.side)) {
+      ownLineAtGuide += 1;
+    }
+    if (said[i].id === SAY_CALIBRATE) {
+      calibrateSaid += 1;
+    }
+  }
+  report.check(
+    calibrateSaid === 1 && said.length > 0 && said[0].id === SAY_CALIBRATE,
+    "the calibration line was said once, before anything else: " + calibrateSaid + " times",
+  );
+  if (spec.guideStep === 0) {
+    report.check(guideSaid === 0, "the guide's line was never said, because nothing was measured");
+  } else {
+    report.check(
+      guideSaid === 1 && guideAtStep === spec.guideStep,
+      "the guide's line was said once, at step " + spec.guideStep + ": " + guideSaid +
+        " times, at step " + guideAtStep,
+    );
+    report.check(
+      ownLineAtGuide === 0,
+      "in place of step " + spec.guideStep + "'s own line, which was not said",
+    );
+  }
 
   if (spec.guideStep === 0) {
     report.check(

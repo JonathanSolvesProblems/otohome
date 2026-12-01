@@ -409,3 +409,7 @@ The record-card.png banner issue is worth a note for next time: any capture scen
 ## 01 December: Build: depth for the ring and the grains
 
 No report: the session was stopped by the account's usage limit before it wrote one.
+
+## 01 December: Build: the programme's end, my session's path, the spoken lines
+
+No report: the session was stopped by the account's usage limit before it wrote one.

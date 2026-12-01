@@ -1,6 +1,9 @@
 // The whole of a session, in the order devpost/design-brief.md puts it:
 //
 //   the clinician setup, once (ear, sessions a day)
+//   → from the second day, once a day: "A day without spinning". "No, not
+//     once" ends the programme; "Yes, it has" goes on, by way of "A week of
+//     sessions" from the eighth day
 //   → the two safety screens, before every session
 //   → the lying-flat question, before the day's first session
 //   → calibration: "Look straight along the bed." and the bed frame
@@ -14,6 +17,11 @@
 // card is not a way back into the session it stopped. Stop beside the ring
 // ends the session and shows "Stopped."
 //
+// The programme has an end (clinical-spec.md 2.5). Once the person answers that
+// a day has passed without spinning, every start shows "You can stop the
+// sessions" and no ring, until the clinician setup is done again. A safety
+// stop that is still standing is shown before any of that.
+//
 // What the flow decides is kept here and the drawing is kept in Cards.ts and
 // Session.ts, so a reading of the order is a reading of this file.
 
@@ -25,10 +33,13 @@ import { buildQuad } from "./Draw";
 import { nextSessionGuide } from "./Logic/HoldRule";
 import {
   ANSWER_BACK,
+  ANSWER_CLEAR,
   ANSWER_CLOSE,
   ANSWER_DONE,
   ANSWER_NONE,
+  ANSWER_OK,
   ANSWER_SKIP,
+  ANSWER_SPINNING,
   ANSWER_START,
   ANSWER_YES,
   CALIBRATE_LINE,
@@ -36,27 +47,40 @@ import {
   RecordRow,
   FLAT_QUESTION,
   HELD_SUBTITLE,
+  SAY_CALIBRATE,
+  SPOKEN_LINES,
   SAFETY_1,
   SAFETY_2,
   SETUP,
+  SPIN_QUESTION,
   STOPPED,
   STOP_CLINICIAN,
   STOP_EMERGENCY,
   STOP_FLAT,
   STOP_LABEL,
+  WEEK_CARD,
+  dayAndMonth,
   driftRow,
   nextSessionRow,
   recordCard,
   sessionRow,
+  sessionsEndCard,
   stopCardById,
 } from "./Logic/Words";
 import {
+  OPENS_END,
+  OPENS_SPIN,
+  OPENS_WEEK,
   Store,
+  dateOfDay,
   flatQuestionDue,
+  followUpDay,
   lastSession,
   localDay,
   moreToday,
   nextSessionTime,
+  opensAfterStops,
+  programmeDay,
   recordDays,
   sessionsToday,
   stopHolding,
@@ -65,6 +89,9 @@ import { heldCount } from "./Logic/RecordRing";
 
 const STAGE_IDLE = "idle";
 const STAGE_SETUP = "setup";
+const STAGE_SPIN = "spin-question";
+const STAGE_WEEK = "week";
+const STAGE_ENDED = "ended";
 const STAGE_SAFETY_1 = "safety-1";
 const STAGE_SAFETY_2 = "safety-2";
 const STAGE_FLAT = "flat";
@@ -124,6 +151,11 @@ export class Flow extends BaseScriptComponent {
   @allowUndefined
   @hint("One low chime when a hold is done")
   chimeTrack!: AudioTrackAsset;
+
+  @input
+  @allowUndefined
+  @hint("The spoken lines' clips. Each audio asset is named by its line's id: see devpost/voice-lines.md")
+  voiceClips!: AudioTrackAsset[];
 
   @input
   @hint("Run the flow as soon as the Lens does. Off leaves the Lens to a LEAF scenario")
@@ -197,6 +229,7 @@ export class Flow extends BaseScriptComponent {
       this.cameraObject,
       this.tickTrack ? this.tickTrack : null,
       this.chimeTrack ? this.chimeTrack : null,
+      this.voiceClips ? this.voiceClips : [],
     );
     this.session.attach(this.sound, this.stopCards, () => this.afterStop());
 
@@ -221,13 +254,18 @@ export class Flow extends BaseScriptComponent {
         (stopHolding(this.store.current, this.day) === ""
           ? "none"
           : stopHolding(this.store.current, this.day)) +
+        " programme_day=" +
+        programmeDay(this.store.current, this.day) +
+        " ended=" +
+        (this.store.current.ended ? "yes" : "no") +
         " where=" +
         (this.inEditor() ? "lens studio" : "glasses") +
         " sound=" +
         (this.sound.hasTick ? "tick" : "no tick") +
         "/" +
         (this.sound.hasChime ? "chime" : "no chime") +
-        " speech=none",
+        " speech=" +
+        this.voiceReport(),
     );
 
     this.createEvent("OnStartEvent").bind(() => {
@@ -236,6 +274,47 @@ export class Flow extends BaseScriptComponent {
       }
     });
     this.createEvent("UpdateEvent").bind(() => this.onUpdate());
+  }
+
+  /**
+   * Which spoken lines have a clip, for the log. A clip is matched to its line
+   * by name, so a clip whose name is no line's id would never be played: it is
+   * named here, where a person adding the recordings will see it.
+   */
+  private voiceReport(): string {
+    let have = 0;
+    const missing: string[] = [];
+    for (let i = 0; i < SPOKEN_LINES.length; i += 1) {
+      if (this.sound.hasClip(SPOKEN_LINES[i].id)) {
+        have += 1;
+      } else {
+        missing.push(SPOKEN_LINES[i].id);
+      }
+    }
+    const names = this.sound.voiceClipNames;
+    if (names.length === 0) {
+      return "none (0 of " + SPOKEN_LINES.length + " lines have a clip)";
+    }
+    const strangers: string[] = [];
+    for (let i = 0; i < names.length; i += 1) {
+      let known = false;
+      for (let k = 0; k < SPOKEN_LINES.length; k += 1) {
+        if (SPOKEN_LINES[k].id === names[i]) {
+          known = true;
+        }
+      }
+      if (!known) {
+        strangers.push(names[i]);
+      }
+    }
+    return (
+      have +
+      " of " +
+      SPOKEN_LINES.length +
+      " lines have a clip" +
+      (missing.length === 0 ? "" : ", missing " + missing.join(" ")) +
+      (strangers.length === 0 ? "" : ", clips that are no line's: " + strangers.join(" "))
+    );
   }
 
   /** The first thing a person sees: the setup once, then the safety screens. */
@@ -258,6 +337,11 @@ export class Flow extends BaseScriptComponent {
    * "Yes" already stopped the sessions: then it opens on that stop card again,
    * for the rest of the day it was answered on, or until the setup is done
    * again where the answer was the lying-flat one.
+   *
+   * With no stop standing, what comes before the safety screens is the
+   * programme's end (Logic/Memory.ts, opensAfterStops): the end card of a
+   * programme that has ended, the day-without-spinning question once a day
+   * from the second day, and the week card once a day from the eighth.
    */
   beginSession(): void {
     this.day = this.dayNow();
@@ -272,8 +356,49 @@ export class Flow extends BaseScriptComponent {
         return;
       }
     }
+    const opens = opensAfterStops(this.store.current, this.day);
+    if (opens === OPENS_END) {
+      print("[otohome-flow] day " + this.day + ": the programme has ended");
+      this.showEnd();
+      return;
+    }
+    if (opens === OPENS_SPIN) {
+      print(
+        "[otohome-flow] day " +
+          this.day +
+          " is day " +
+          programmeDay(this.store.current, this.day) +
+          " of the programme: the day-without-spinning question",
+      );
+      this.go(STAGE_SPIN);
+      this.cards.show(SPIN_QUESTION);
+      return;
+    }
+    if (opens === OPENS_WEEK) {
+      print(
+        "[otohome-flow] day " +
+          this.day +
+          " is day " +
+          programmeDay(this.store.current, this.day) +
+          " of the programme: a week of sessions",
+      );
+      this.go(STAGE_WEEK);
+      this.cards.show(WEEK_CARD);
+      return;
+    }
     this.go(STAGE_SAFETY_1);
     this.cards.show(SAFETY_1);
+  }
+
+  /**
+   * "You can stop the sessions", with the follow-up visit's date: one month
+   * after the day of the first session, as a day and a month.
+   */
+  private showEnd(): void {
+    const followUp = followUpDay(this.store.current);
+    const date = followUp < 0 ? [0, 0, 0] : dateOfDay(followUp);
+    this.go(STAGE_ENDED);
+    this.cards.show(sessionsEndCard(followUp < 0 ? "" : dayAndMonth(date[2], date[1])));
   }
 
   // ------------------------------------------------------------ the answers
@@ -314,6 +439,36 @@ export class Flow extends BaseScriptComponent {
     if (this.stage === STAGE_SETUP && p.answer === ANSWER_START) {
       this.store.setup(p.setup.ear, p.setup.sessionsADay);
       this.beginSession();
+      return;
+    }
+    if (this.stage === STAGE_SPIN) {
+      // Either answer is written before anything is done with it, so the
+      // question is asked once a day whatever happens to the Lens next, and
+      // an ended programme cannot be lost by closing its card.
+      if (p.answer === ANSWER_CLEAR) {
+        this.store.endProgramme(this.day);
+        this.showEnd();
+      } else if (p.answer === ANSWER_SPINNING) {
+        this.store.markSpinAsked(this.day);
+        this.beginSession();
+      }
+      return;
+    }
+    if (this.stage === STAGE_WEEK) {
+      // A prompt, not a stop: its one button goes on to the safety screens.
+      if (p.answer === ANSWER_OK) {
+        this.store.markWeekShown(this.day);
+        this.beginSession();
+      }
+      return;
+    }
+    if (this.stage === STAGE_ENDED) {
+      // Close does not bring the sessions back. What it opens is the
+      // clinician's own screen, as Close on the lying-flat stop does, because
+      // doing the setup again is what starts the programme again.
+      if (p.answer === ANSWER_CLOSE) {
+        this.showSetup();
+      }
       return;
     }
     if (this.stage === STAGE_SAFETY_1) {
@@ -430,6 +585,9 @@ export class Flow extends BaseScriptComponent {
     this.go(STAGE_CALIBRATE);
     this.cards.hide();
     this.session.showLine(CALIBRATE_LINE);
+    // Said as it appears, from straight ahead: there is no ring yet for it to
+    // come from, and straight ahead is where the line asks the person to look.
+    this.session.say(SAY_CALIBRATE, null);
     this.calibratePose = this.session.beginCalibration();
     this.calibrateFrom = getTime();
   }

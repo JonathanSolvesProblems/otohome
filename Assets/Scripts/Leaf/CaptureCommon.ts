@@ -22,11 +22,26 @@ export const SCENARIO_DAY = 1000;
 export const CAPTURE_SPEED = 8;
 
 /**
+ * Where the card captures face: 50 degrees to the left of the bed's long axis,
+ * which in the preview's Sunlit Room is a plain wall with a door at its edge.
+ * Straight ahead in that room are two framed prints, and a card's lines read
+ * less cleanly across them. A card is placed in front of wherever the person
+ * is facing when it appears, so facing a calmer wall is all it takes: the
+ * preview's camera is turned there before a card capture is run.
+ */
+export const CARD_FACING_DEG = -50;
+
+/**
  * A session that drifts 30 degrees in the middle of step 4's hold, built the
  * way the control set builds its paths: every move at 60 degrees per second,
  * one second sitting still at the start, the drift 30 degrees from the target
  * along the elevation (step 4 is azimuth -90, elevation -45). It is a capture
  * path, not a control-set path: nothing is measured against it.
+ *
+ * It sits up facing CARD_FACING_DEG, not straight along the bed. Step 5 only
+ * asks that the head is level (control set C1b sits up over the side of the
+ * bed), and the record card that follows is placed from the head's last pose,
+ * so this is what puts that card in front of the plain wall.
  */
 export const DRIFT_AT_4: number[][] = [
   [0.0, 0.0, 0.0],
@@ -43,8 +58,32 @@ export const DRIFT_AT_4: number[][] = [
   [97.401, -90.0, -75.0],
   [97.901, -90.0, -45.0],
   [117.901, -90.0, -45.0],
-  [119.401, 0.0, 0.0],
-  [151.401, 0.0, 0.0],
+  [118.854, CARD_FACING_DEG, 0.0],
+  [150.854, CARD_FACING_DEG, 0.0],
+];
+
+/**
+ * A session whose face turns off the ring in the middle of position 2's hold
+ * and stays off, for the frame in which the count waits. Built the way the
+ * control set builds its paths: one second sitting still, every move at 60
+ * degrees per second. The head is on step 2's ring (azimuth 108.9, elevation
+ * 41.6) for 15 s, then turns 23.3 degrees down and to the left, which is just
+ * past the 20 degree tolerance and its 3 degree margin. That is as near as a
+ * face can be and still be off the ring, and the direction is the one that
+ * leaves the ring's centre just inside the upper right corner of the display
+ * (16.2 degrees to the side, 18.3 up), so as much of the dimmed ring and its
+ * grains is in the view as the Moved state ever shows. It is a capture path,
+ * not a control-set path: nothing is measured against it.
+ */
+export const MOVED_AT_2: number[][] = [
+  [0.0, 0.0, 0.0],
+  [1.0, 0.0, 0.0],
+  [1.75, 45.0, 0.0],
+  [8.75, 45.0, 0.0],
+  [9.9299, 108.879, 41.644],
+  [24.9299, 108.879, 41.644],
+  [25.319, 88.45, 25.5],
+  [60.0, 88.45, 25.5],
 ];
 
 /**
@@ -80,6 +119,25 @@ export async function holdFrame(): Promise<void> {
   }
 }
 
+/**
+ * Where the Lens's camera is pointing, as the yaw and the pitch the Preview
+ * panel's own camera takes, in degrees: yaw to the right, pitch up.
+ *
+ * A replay turns the Lens's camera to the planted head's direction, but the
+ * room in the preview is drawn from the preview's own camera, which a replay
+ * does not move. Left alone it shows the wall straight ahead behind a ring that
+ * is overhead or down by the floor. So a held frame says where the head is
+ * looking, and whoever photographs it turns the preview's camera there first,
+ * which puts the ceiling behind the ring that is on the ceiling.
+ */
+export function viewAngles(): string {
+  const rotation = findFlow().cameraObjectNow.getTransform().getWorldRotation();
+  const forward = rotation.multiplyVec3(new vec3(0, 0, -1));
+  const yaw = (Math.atan2(forward.x, -forward.z) * 180) / Math.PI;
+  const pitch = (Math.asin(Math.max(-1, Math.min(1, forward.y))) * 180) / Math.PI;
+  return "view_yaw=" + yaw.toFixed(3) + " view_pitch=" + pitch.toFixed(3);
+}
+
 export function say(what: string, atS: number): void {
   const session = findSession();
   print(
@@ -96,7 +154,13 @@ export function say(what: string, atS: number): void {
       ' line="' +
       session.getLine() +
       '" trail=' +
-      (session.isTrailShown() ? "on" : "off"),
+      (session.isTrailShown() ? "on lowest_cm=" + session.trailLowestCm().toFixed(2) : "off") +
+      " grains=" +
+      session.grainsShown() +
+      " faintest=" +
+      session.faintestGrain().toFixed(2) +
+      " " +
+      viewAngles(),
   );
 }
 

@@ -5,23 +5,54 @@
 //
 //   node tests/tools/leaf-results.mjs              the newest log
 //   node tests/tools/leaf-results.mjs --file <log>
+//   node tests/tools/leaf-results.mjs --out <folder>   write there, not results/leaf
 //
 // Where a scenario was run more than once, the last run is the one reported: it
 // is the one against the code as it now stands.
+//
+// C10, my recorded session, gets a section of its own when its runs are in the
+// log: per step, what I did, what the head-aware rule counted and what the plain
+// timer would have passed. The session is the one tests/tools/session.mjs finds
+// (the newest results/session/*-headpath, or --session FOLDER), and a C10 run is
+// only reported when its own log line names that same folder, so a run left in
+// the log from another session can never be reported as this one.
+//
+// A stand-in is never written into results/leaf. To look at the section a
+// stand-in would produce, give --session FOLDER --stand-in --out <a folder
+// outside results/>; the section is then headed as a stand-in.
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, join, basename } from "node:path";
+import { dirname, join, basename, resolve, relative, isAbsolute } from "node:path";
 import { newestLog, readLines } from "./leaf-log.mjs";
+import { findSession } from "./session.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const OUT_DIR = join(ROOT, "results", "leaf");
+const RESULTS_DIR = join(ROOT, "results", "leaf");
 
 const MODE_KEY = { "head-aware": "head_aware", "timer-only": "timer_only" };
 
 const argv = process.argv.slice(2);
 const fileArg = argv.indexOf("--file");
 const logFile = fileArg >= 0 ? argv[fileArg + 1] : newestLog();
+const outArg = argv.indexOf("--out");
+const OUT_DIR = outArg >= 0 ? resolve(argv[outArg + 1]) : RESULTS_DIR;
+
+// The recorded session C10 is built from, or null where there is none yet.
+const session = findSession(ROOT, argv);
+if (session !== null && session.standIn) {
+  if (!argv.includes("--stand-in")) {
+    throw new Error(
+      session.rel + " is a stand-in, not a recording of mine. Its runs are only reported with " +
+        "--stand-in, and never into results/leaf.",
+    );
+  }
+  // tmp/ is ignored by git, so nothing written there can be committed by mistake.
+  const fromTmp = relative(join(ROOT, "tmp"), OUT_DIR);
+  if (fromTmp === "" || fromTmp.startsWith("..") || isAbsolute(fromTmp)) {
+    throw new Error("a stand-in's results are written under tmp/ only: give --out tmp/<folder>");
+  }
+}
 const cs = JSON.parse(readFileSync(join(ROOT, "devpost", "control-set.json"), "utf8"));
 
 const scenarioById = new Map();
@@ -85,9 +116,13 @@ function readRun(run) {
     session_complete: null,
     capped_frames: null,
     capped_s: null,
+    source: null,
+    stand_in: null,
+    start_step: null,
     checks_run: 0,
     problems: [],
     checks: [],
+    said: [],
     steps: [],
     timer_at: [],
   };
@@ -105,10 +140,25 @@ function readRun(run) {
       out.mode = path[2];
       out.path_end_s = asNumber(field(body, "end_s"));
       out.replay_speed = asNumber(field(body, "speed"));
+      out.start_step = asNumber(field(body, "start_step"));
+      continue;
+    }
+    // A recorded step says which session folder its path came from. The folder
+    // is quoted, since a phyphox export's name has spaces in it.
+    const from = /\[otohome-leaf\] \S+ \S+ session source=("(?:[^"\\]|\\.)*") stand_in=(true|false)/.exec(body);
+    if (from !== null) {
+      out.source = JSON.parse(from[1]);
+      out.stand_in = from[2] === "true";
       continue;
     }
     if (body.includes("session start")) {
       out.session_start_line = body;
+      continue;
+    }
+    // Every line the Lens said, in order: it writes one whether or not a clip exists.
+    const spoke = /^\[otohome\] say (\S+)$/.exec(body);
+    if (spoke !== null) {
+      out.said.push(spoke[1]);
       continue;
     }
     if (body.includes(" ran to session_s=")) {
@@ -218,10 +268,76 @@ const BEYOND = {
       "clinical-spec.md 4.1: +z is the face direction flattened to horizontal. A head held still " +
       "but thirty degrees down is not accepted however long it is held; level and still is.",
   },
+  "day-1": {
+    title: 'On the first day "A day without spinning" is not asked',
+    expected:
+      'visual-spec.md 9, "The programme\'s end": the question is asked once a day from the second ' +
+      "day. On the day of the first session every start opens on the safety screens.",
+  },
+  "day-2-yes": {
+    title: 'On the second day "Yes, it has" goes on to the safety screens and a session',
+    expected:
+      "clinical-spec.md 2.5: the sessions go on until 24 hours pass without positional vertigo. " +
+      "The question is asked before the day's first session and before the safety screens, once " +
+      'a day; "Yes, it has" leads to the safety screens and the session runs.',
+  },
+  "day-2-no": {
+    title: 'On the second day "No, not once" ends the programme until setup is done again',
+    expected:
+      'clinical-spec.md 2.5: "stop sessions after 24 h with no positional vertigo". The end card ' +
+      "shows the follow-up date, one month after the first session; every later start shows it " +
+      "again and no ring; the clinician setup done again lifts it, keeps the record and starts " +
+      "the count of days again.",
+  },
+  "day-8": {
+    title: "On the eighth day the week card is shown once, then the safety screens",
+    expected:
+      'clinical-spec.md 2.5: prompt a return to the clinician "at the latest after 1 week of ' +
+      'home sessions". Seven real days of sessions, then "Yes, it has" on day 8 shows "A week ' +
+      'of sessions" once; it is a prompt, not a stop, and a safety "Yes" after it still stops ' +
+      "the day.",
+  },
+  "day-2-double-pinch": {
+    title: 'A double pinch on the card before it cannot answer "No, not once"',
+    expected:
+      '"No, not once" ends the programme on the person\'s own word, so a press made in the first ' +
+      "0.4 s of the question is ignored and nothing is written; read and then answered, the same " +
+      "button ends it.",
+  },
 };
+
+/** True for a step of C10, the recorded session: "C10.3". */
+function isRecorded(run) {
+  return /^C10\.[1-5]$/.test(run.scenario);
+}
+
+/**
+ * A recorded step is this session's only when its own log line names this
+ * session's folder. The same scenario id is generated for every session, so
+ * without this a run left in the log from a stand-in would be reported as mine.
+ */
+function isThisSession(run) {
+  return session !== null && run.source === session.rel && run.stand_in === session.standIn;
+}
 
 /** Hang the control set's expectations on the steps the log reported. */
 function addExpectations(run) {
+  if (isRecorded(run)) {
+    const own = session.replay.scenarios.find((s) => s.id === run.scenario);
+    const e = own === undefined ? {} : own.expect[MODE_KEY[run.mode]];
+    run.title = own === undefined ? run.scenario : own.title;
+    run.side = own === undefined ? session.replay.side : own.side;
+    run.kind = "recorded";
+    run.expected = JSON.stringify(e);
+    run.expected_session_complete = null;
+    for (const key of ["completes", "timer_s", "still_off_target_s"]) {
+      for (const k of Object.keys(e[key] || {})) {
+        stepOf(run, Number(k)).expected[key] = e[key][k];
+      }
+    }
+    run.steps.sort((a, b) => a.step - b.step);
+    return;
+  }
   const sc = scenarioById.get(run.scenario);
   if (sc === undefined) {
     const beyond = BEYOND[run.scenario];
@@ -272,7 +388,8 @@ function addExpectations(run) {
 // ---------------------------------------------------------------- building
 
 /** Every scenario that is a test. The captures hold a frame and assert nothing. */
-const IS_TEST = /^otohome-(c\d|stop-control|safety-2-yes|flat-yes|double-pinch|clinician-setup|calibration)/;
+const IS_TEST =
+  /^otohome-(c\d|stop-control|safety-2-yes|flat-yes|double-pinch|clinician-setup|calibration|day-)/;
 
 const lines = readLines(logFile);
 const all = runsIn(lines).filter((r) => r.verdict !== null && IS_TEST.test(r.leafId));
@@ -287,10 +404,16 @@ for (const run of all) {
 }
 
 const runs = [];
+/** C10 runs in the log that belong to another session, or to none. */
+const notThisSession = [];
 for (const run of latest.values()) {
   const read = readRun(run);
   if (read.scenario === null) {
     continue; // a run that never reached the scenario's own first line
+  }
+  if (isRecorded(read) && !isThisSession(read)) {
+    notThisSession.push(read);
+    continue;
   }
   addExpectations(read);
   runs.push(read);
@@ -298,6 +421,10 @@ for (const run of latest.values()) {
 runs.sort((a, b) => (a.scenario === b.scenario ? a.mode.localeCompare(b.mode) : order(a) - order(b)));
 
 function order(run) {
+  if (isRecorded(run)) {
+    // After C9, in step order.
+    return cs.scenarios.findIndex((s) => s.id === "C10") + Number(run.scenario.slice(4)) / 10;
+  }
   const i = cs.scenarios.findIndex((s) => s.id === run.scenario);
   if (i >= 0) {
     return i;
@@ -309,7 +436,7 @@ function order(run) {
 
 /** Scenarios about what the Lens shows, rather than what the rule measured. */
 function isShown(run) {
-  return run.kind !== "path";
+  return run.kind !== "path" && run.kind !== "recorded";
 }
 
 // Only a planted path has a replay speed; C8 and C9 drive the flow instead.
@@ -340,7 +467,9 @@ function tally(mode) {
   let held = 0;
   let outside = 0;
   const cases = [];
-  for (const r of runs.filter((x) => x.mode === mode)) {
+  // The control set's planted paths only: my recorded session is one session,
+  // reported in its own section and not counted into this.
+  for (const r of runs.filter((x) => x.mode === mode && x.kind === "path")) {
     for (const s of r.steps) {
       if (s.measured === null || s.measured.completed_s === null) {
         continue;
@@ -371,6 +500,76 @@ const ablation = {
   timer_only: tally("timer-only"),
 };
 
+// ---------------------------------------------------------------- the recording
+
+/**
+ * C10, per step: what I did, what the head-aware rule counted in the Lens and
+ * what the plain timer passed there, each beside what
+ * tools/holdrule/replay_session.py decided before the Lens ran. Null where the
+ * log holds no C10 run of this session.
+ */
+function recordedSession() {
+  const mine = runs.filter((r) => r.kind === "recorded");
+  if (session === null || mine.length === 0) {
+    return null;
+  }
+  const find = (step, mode) => mine.find((r) => r.scenario === "C10." + step && r.mode === mode);
+  const lens = (run, step) => {
+    if (run === undefined) {
+      return null;
+    }
+    const s = run.steps.find((x) => x.step === step);
+    const m = s === undefined ? null : s.measured;
+    return {
+      verdict: run.verdict,
+      scenario_manager_line: run.scenario_manager_line,
+      counted_s: m === null ? null : m.timer_s,
+      still_off_target_s: m === null ? null : m.still_off_target_s,
+      moving_s: m === null ? null : m.moving_s,
+      completed: m === null ? null : m.completed_s !== null,
+      completed_at_s: m === null ? null : m.completed_s,
+      error_at_complete_deg: m === null ? null : m.error_at_complete_deg,
+      drifts: m === null ? null : m.drifts,
+      largest_drift_deg: m === null ? null : m.largest_drift_deg,
+    };
+  };
+  const steps = [];
+  for (const row of session.replay.steps) {
+    if (row.found !== true) {
+      steps.push({ step: row.step, name: row.name, found: false });
+      continue;
+    }
+    steps.push({
+      step: row.step,
+      name: row.name,
+      found: true,
+      hold_needed_s: row.hold_needed_s,
+      tolerance_deg: row.tolerance_deg,
+      my_hold_s: row.my_hold_s,
+      my_mean_error_deg: row.mean_error_in_my_hold_deg,
+      head_aware: { expected: row.head_aware, lens: lens(find(row.step, "head-aware"), row.step) },
+      timer_only: { expected: row.timer_only, lens: lens(find(row.step, "timer-only"), row.step) },
+    });
+  }
+  return {
+    about:
+      "Control-set scenario C10: one recorded session replayed through the Lens one step at a " +
+      "time, each step started at that step with the recorded head path from the end of the " +
+      "previous hold to the end of this one. Expected is what tools/holdrule/replay_session.py " +
+      "wrote into replay.json before the Lens ran; lens is what the Lens measured. The counted " +
+      "seconds and the seconds still but off target must agree within 1 s, and the hold must " +
+      "complete or not as expected.",
+    source: session.rel,
+    stand_in: session.standIn,
+    key_hz: session.replay.key_hz,
+    runs: mine.length,
+    passed: mine.filter((r) => r.verdict === "PASSED").length,
+    steps: steps,
+  };
+}
+
+const recorded = recordedSession();
+
 const results = {
   about:
     "Every path scenario of devpost/control-set.json run in the Lens Studio preview as a LEAF " +
@@ -387,6 +586,7 @@ const results = {
   passed: runs.filter((r) => r.verdict === "PASSED").length,
   failed: runs.filter((r) => r.verdict !== "PASSED").length,
   ablation: ablation,
+  recorded_session: recorded,
   runs: runs,
 };
 
@@ -469,6 +669,9 @@ md.push(
 md.push("| Scenario | Mode | Step | complete_at_s | expected | timer first ran | must be ≥ | drifts | expected | largest drift | expected |");
 md.push("|---|---|---|---|---|---|---|---|---|---|---|");
 for (const r of runs) {
+  if (r.kind !== "path") {
+    continue; // the recorded session has its own table below
+  }
   for (const s of r.steps) {
     const m = s.measured;
     const e = s.expected;
@@ -580,17 +783,176 @@ for (const [id, pair] of byScenario) {
   );
 }
 md.push("");
+if (recorded !== null) {
+  const yes = (v) => (v === null || v === undefined ? "-" : v ? "yes" : "no");
+  md.push(
+    recorded.stand_in
+      ? "## STAND-IN for my recorded session, one step at a time (C10)"
+      : "## My recorded session, one step at a time (C10)",
+  );
+  md.push("");
+  if (recorded.stand_in) {
+    md.push(
+      "**This is not a recording of mine.** It is a synthetic recording from",
+      "`tools/headpath/make_synthetic.py` (`" + recorded.source + "`), run through the same path a real",
+      "one takes, to show that the path works. Nothing in this section says anything about a person.",
+      "",
+    );
+  } else {
+    md.push(
+      "My own Epley, recorded with a phone on my forehead (`" + recorded.source + "`) and replayed",
+      "through the Lens one step at a time: for each step the Lens starts at that step and replays my",
+      "head path from the end of my previous hold to the end of my hold for this one. It is replayed a",
+      "step at a time because I paced the recording myself; replayed as one piece, the Lens would",
+      "still be waiting at a step I had already left.",
+      "",
+    );
+  }
+  md.push(
+    "The expected columns are what `tools/holdrule/replay_session.py` wrote into `replay.json` before",
+    "any of it ran in the Lens. The Lens columns are read out of the log of the runs. The seconds",
+    "counted and the seconds still but off target must agree within 1 s, and the hold must complete",
+    "or not as expected: " + recorded.passed + " of " + recorded.runs + " runs passed.",
+    "",
+  );
+  md.push("### What I did");
+  md.push("");
+  md.push("| Step | Hold needed | I held | My mean error while I held | Tolerance |");
+  md.push("|---|---|---|---|---|");
+  for (const s of recorded.steps) {
+    if (!s.found) {
+      md.push("| " + s.step + " " + s.name + " | | no hold found in the recording | | |");
+      continue;
+    }
+    md.push(
+      "| " + s.step + " " + s.name + " | " + f(s.hold_needed_s, 0) + " s | " + f(s.my_hold_s, 1) +
+        " s | " + (s.my_mean_error_deg === null ? "-" : f(s.my_mean_error_deg, 1) + "°") + " | " +
+        f(s.tolerance_deg, 0) + "° |",
+    );
+  }
+  md.push("");
+  md.push("### What the head-aware rule counted");
+  md.push("");
+  md.push("| Step | Counted in the Lens | expected | Still but off target in the Lens | expected | Hold completed in the Lens | expected | Verdict |");
+  md.push("|---|---|---|---|---|---|---|---|");
+  for (const s of recorded.steps.filter((x) => x.found)) {
+    const l = s.head_aware.lens;
+    const e = s.head_aware.expected;
+    md.push(
+      "| " + s.step + " | " + (l === null ? "not run" : f(l.counted_s, 2) + " s") + " | " +
+        f(e.counted_s, 1) + " s | " + (l === null ? "-" : f(l.still_off_target_s, 2) + " s") + " | " +
+        f(e.still_off_target_s, 1) + " s | " + (l === null ? "-" : yes(l.completed)) + " | " +
+        yes(e.completed) + " | " + (l === null ? "-" : l.verdict) + " |",
+    );
+  }
+  md.push("");
+  md.push("### What the plain timer would have passed");
+  md.push("");
+  md.push("| Step | Hold completed in the Lens | expected | Face was off by, when it completed | Tolerance | Verdict |");
+  md.push("|---|---|---|---|---|---|");
+  for (const s of recorded.steps.filter((x) => x.found)) {
+    const l = s.timer_only.lens;
+    const e = s.timer_only.expected;
+    md.push(
+      "| " + s.step + " | " + (l === null ? "not run" : yes(l.completed)) + " | " + yes(e.completed) +
+        " | " + (l === null || l.error_at_complete_deg === null ? "-" : f(l.error_at_complete_deg, 1) + "°") +
+        " | " + f(s.tolerance_deg, 0) + "° | " + (l === null ? "-" : l.verdict) + " |",
+    );
+  }
+  md.push("");
+  const passedOutside = recorded.steps.filter(
+    (s) =>
+      s.found &&
+      s.timer_only.lens !== null &&
+      s.timer_only.lens.completed === true &&
+      s.timer_only.lens.error_at_complete_deg !== null &&
+      s.timer_only.lens.error_at_complete_deg > s.tolerance_deg,
+  );
+  const refused = recorded.steps.filter(
+    (s) => s.found && s.head_aware.lens !== null && s.head_aware.lens.completed === false,
+  );
+  md.push(
+    "The plain timer passed " + passedOutside.length + " of these holds with the face outside the step's",
+    "tolerance" +
+      (passedOutside.length === 0 ? "" : " (step " + passedOutside.map((s) => s.step).join(", step ") + ")") +
+      ". The head-aware rule did not complete " + refused.length +
+      (refused.length === 0 ? "" : " (step " + refused.map((s) => s.step).join(", step ") + ")") + ".",
+    "",
+  );
+  md.push(
+    recorded.stand_in
+      ? "A synthetic path with one error planted in it. It is not evidence about anyone."
+      : "One session of mine, on my own bed. It shows what the rule decides on a real head path. It is",
+  );
+  if (!recorded.stand_in) {
+    md.push("not evidence about anyone else.");
+  }
+  md.push("");
+}
+// What was said, which every replayed path checks against what was shown.
+const SAID_CHECKS = [
+  "said each shown step's own line once, in order",
+  "said nothing that belongs to another moment",
+  '"Ten seconds left." once in each hold over 10 s',
+  "the Moved line once for each time a step showed Moved",
+  '"Hold still." on entering Hold still',
+];
+const spokenRuns = runs.filter((r) => r.kind === "path" || r.kind === "recorded");
+const spokenChecked = spokenRuns.filter((r) =>
+  SAID_CHECKS.every((want) => r.checks.some((c) => c.text.indexOf(want) === 0)),
+);
+if (spokenChecked.length > 0) {
+  const allFive = spokenChecked.filter((r) =>
+    SAID_CHECKS.every((want) => r.checks.some((c) => c.text.indexOf(want) === 0 && c.ok)),
+  );
+  md.push("## What the Lens said");
+  md.push("");
+  md.push(
+    "Everything shown is also spoken (`visual-spec.md` 8, the Spoken column), because the eyes may be",
+    "shut while the room spins. The lines are clips recorded by a person and they are not recorded yet,",
+    "so nothing is heard today. The Lens writes each line to the log as it says it, clip or no clip, and",
+    "every replayed path checks what it said against what it showed: each shown step's own line once and",
+    'in order, for the ear being treated; "Ten seconds left." once in each 30 second hold and never in',
+    'the 5 second one; the Moved line once for each time a step showed Moved; "Hold still." on entering',
+    "Hold still and not again within 4 seconds; and nothing else. " +
+      allFive.length + " of " + spokenChecked.length + " replayed runs passed all five.",
+    "",
+  );
+  const example = (id, mode) => runs.find((r) => r.scenario === id && r.mode === mode);
+  const rows = [
+    [example("C1", "head-aware"), "a clean right-ear session"],
+    [example("C5", "head-aware"), "a drift in the middle of position 3's hold"],
+    [example("C7", "head-aware"), "the left ear"],
+    [example("C1", "timer-only"), "the plain timer, which never asks for stillness"],
+  ].filter((row) => row[0] !== undefined && row[0].said.length > 0);
+  if (rows.length > 0) {
+    md.push("| Run | What it is | The lines it said, in order |");
+    md.push("|---|---|---|");
+    for (const [r, what] of rows) {
+      md.push("| " + r.scenario + ", " + r.mode + " | " + what + " | `" + r.said.join(" ") + "` |");
+    }
+    md.push("");
+    md.push(
+      "The ids are the clips' names: the list to record is [`devpost/voice-lines.md`](../../devpost/voice-lines.md).",
+      "C9 below checks the next session's guide line, and the Stop scenario that nothing is said after Stop.",
+      "",
+    );
+  }
+}
+
 const shown = runs.filter(isShown);
 if (shown.length > 0) {
-  md.push("## The safety stops, the setup, the calibration and the next session");
+  md.push("## The safety stops, the setup, the calibration, the next session and the programme's end");
   md.push("");
   md.push(
     "These are not planted paths: they are about what the Lens shows, what a pinch does and what",
     "it remembers afterwards. Their buttons are pressed through LEAF's own interactor, which goes",
     "through the interaction kit, the Interactable on the button and the UI Kit's state machine,",
     "the same path a far-field pinch takes on the glasses. C8 and C9 are the control set's own;",
-    "the rest are beyond it, from `clinical-spec.md` Part 2 and `design-brief.md`. Every check each",
-    "one ran:",
+    "the rest are beyond it, from `clinical-spec.md` Part 2 and `design-brief.md`. The five named",
+    "`day-` are the programme's end (`clinical-spec.md` 2.5, `visual-spec.md` 9): in them the day",
+    'is moved on only by doing every session of the day and pressing "Skip ahead to 9:00 a.m.',
+    'tomorrow", so the one that reaches day 8 has done a week of sessions. Every check each one ran:',
     "",
   );
   for (const r of shown) {
@@ -604,13 +966,13 @@ if (shown.length > 0) {
     md.push("");
     if (r.scenario === "C9") {
       md.push(
-        "C9 in `control-set.md` also expects a spoken cue naming the drift. The Lens does not",
-        "speak: Lens Studio's text-to-speech is deprecated, so every line of `visual-spec.md`",
-        "section 8 is shown and none is spoken, and the extra guide reaches the person as the line",
-        '"' +
-          "Last time you drifted here." +
-          '" with the trail of grains, which is what this scenario checks. The control set is not',
-        "edited to match; this is the Lens falling short of it, written down.",
+        "C9 in `control-set.md` also expects a spoken cue naming the 30 degrees. The Lens says the",
+        "guide's line at that step, and this scenario checks that it was said once, there, in place of",
+        "the step's own line. Two things fall short of the control set, and it is not edited to match.",
+        "The lines are clips recorded by a person, because Lens Studio's text-to-speech is deprecated,",
+        'and one recording cannot name every angle, so the recorded line is "Last time you drifted',
+        'here. Take it slowly." with no number in it. And the clips are not recorded yet, so today the',
+        "line is written to the log and shown, and nothing is heard.",
         "",
       );
     }
@@ -634,8 +996,9 @@ md.push(
 
 writeFileSync(join(OUT_DIR, "README.md"), md.join("\n"), "utf8");
 
+const outRel = relative(ROOT, OUT_DIR).split("\\").join("/");
 console.log(
-  "wrote results/leaf/leaf-results.json and results/leaf/README.md: " +
+  "wrote " + outRel + "/leaf-results.json and " + outRel + "/README.md: " +
     results.passed +
     " passed, " +
     results.failed +
@@ -644,6 +1007,16 @@ console.log(
     " runs from " +
     results.log,
 );
+if (notThisSession.length > 0) {
+  console.log(
+    "left out " +
+      notThisSession.length +
+      " C10 runs that are in the log but belong to " +
+      (session === null ? "no session this repository holds" : "another session than " + session.rel) +
+      ": " +
+      [...new Set(notThisSession.map((r) => JSON.stringify(r.source) + (r.stand_in ? " (stand-in)" : "")))].join(", "),
+  );
+}
 for (const r of runs) {
   console.log(
     "  " +

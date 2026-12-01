@@ -3,16 +3,20 @@
 
 import { Scenario } from "Leaf.lspkg/Scenarios/scenario/Scenario";
 import { sleep } from "Leaf.lspkg/Utils/common/Utils";
-import { C5_HEAD_AWARE } from "./OtohomeControlSet";
 import { Report, answerTheScreens, findFlow, pinch } from "./UiRunner";
 import { findSession } from "./ScenarioRunner";
-import { SCENARIO_DAY, holdFrame, say } from "./CaptureCommon";
+import { DRIFT_AT_4, SCENARIO_DAY, holdFrame, say } from "./CaptureCommon";
 
 /**
  * Session 2 at the step that drifted last time, with the trail of grains and
- * the line "Last time you drifted here." The first session is C5, whose drift
- * is 30 degrees at step 3, and "Skip ahead" is pressed the way a person
- * presses it.
+ * the line "Last time you drifted here." The first session is the one the
+ * record card's capture shows, whose one drift is 30 degrees at position 4, so
+ * the record and the guide tell one story: the position the record names is
+ * the position the next session guides. "Skip ahead" is pressed the way a
+ * person presses it.
+ *
+ * The control set's own test of the guide is C9, which follows C5 and guides
+ * position 3. That test is unchanged; only this picture follows position 4.
  */
 @component
 export class CaptureNextSessionGuide extends Scenario {
@@ -23,23 +27,30 @@ export class CaptureNextSessionGuide extends Scenario {
     flow.restartForScenario("right", 3, SCENARIO_DAY);
     await sleep(400);
 
-    flow.useReplayForNextSession(C5_HEAD_AWARE.keyframes, 12, C5_HEAD_AWARE.endS + 4, true);
+    flow.useReplayForNextSession(DRIFT_AT_4, 12, 156, true);
     await answerTheScreens(flow, report, "capture session 1");
     while (flow.stageNow !== "record") {
       await sleep(200);
     }
     await pinch(flow, "Skip ahead to 2:00 p.m.", report);
 
-    // Step 2 completes about 40.3 s and its ring closes over the next 1.75 s,
-    // so step 3's ring is on screen from about 42.05 s; the head reaches it at
-    // 43.4 s. Frozen at 42.6 s the extra guide is up and the face is still off.
-    flow.useReplayForNextSession(C5_HEAD_AWARE.keyframes, 6, 42.6, true);
+    // Step 3 completes about 73.95 s and its ring closes over the next 1.75 s,
+    // so step 4's ring is on screen from about 75.7 s. The head leaves step
+    // 3's ring at 75.43 s and reaches step 4's at 76.9 s. Frozen at 76.2 s the
+    // extra guide is up, the ring has faded in and the face is still 42
+    // degrees off it.
+    flow.useReplayForNextSession(DRIFT_AT_4, 6, 76.2, true);
     await answerTheScreens(flow, report, "capture session 2");
     const session = findSession();
     while (!session.isFrozen()) {
       await sleep(100);
     }
-    say("next session guide", 42.6);
+    const guide = session.guideNow();
+    print(
+      "[otohome-leaf] capture next session guide: guide=" +
+        (guide === null ? "none" : "step " + guide.step + " at " + guide.drift_deg + " deg"),
+    );
+    say("next session guide", 76.2);
     await holdFrame();
   }
 }

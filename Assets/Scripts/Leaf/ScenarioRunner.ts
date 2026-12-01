@@ -13,15 +13,27 @@
 // The clock is frozen at the end of the planted path, so the Lens asks the rule
 // exactly the questions the reference asked and no more: a timer-only run whose
 // path has ended must not go on completing steps on a frozen head.
+//
+// C10, my recorded session, goes through here too. It is replayed a step at a
+// time, so each of its runs starts the Lens at its own step, and what it
+// asserts is what tools/holdrule/replay_session.py wrote down before the run:
+// the seconds counted and the seconds still but off target, and whether the
+// hold completed. Each of its runs says which session folder its path came
+// from, so tests/tools/leaf-results.mjs can never report one session's run as
+// another's.
 
 import { expect } from "Leaf.lspkg/Utils/common/Expect";
 import { findSceneObjectByName, sleep } from "Leaf.lspkg/Utils/common/Utils";
 import { StepLog } from "../Logic/HoldRule";
-import { Session, StateMark } from "../Session";
+import { SAY_HOLD_STILL, SAY_MOVED, SAY_TEN_SECONDS, instructionSayId } from "../Logic/Words";
+import { SaidMark, Session, StateMark } from "../Session";
 import { ScenarioRun, StepRange } from "./OtohomeControlSet";
 
 /** Seconds of session time per second of real time, for every scenario. */
 export const REPLAY_SPEED = 6;
+
+/** What a run's `source` reads when its path is one of the control set's own. */
+const CONTROL_SET_SOURCE = "devpost/control-set.json";
 
 const LEAD_IN_MS = 1500;
 const POLL_MS = 100;
@@ -33,6 +45,11 @@ const SLACK_S = 20;
 const STATE_HOLD_STILL = "Hold still";
 const STATE_COUNTING = "Counting";
 const STATE_MOVED = "Moved";
+const STATE_DONE = "Done";
+
+/** As Session.ts has them (visual-spec.md 8, the Spoken column). */
+const HOLD_STILL_AGAIN_S = 4;
+const TEN_LEFT_S = 10;
 
 export function findSession(): Session {
   const o = findSceneObjectByName("Otohome");
@@ -72,8 +89,13 @@ export async function runControlSetScenario(spec: ScenarioRun): Promise<void> {
       " speed=" +
       REPLAY_SPEED.toFixed(2) +
       " keyframes=" +
-      spec.keyframes.length,
+      spec.keyframes.length +
+      " start_step=" +
+      spec.startStep,
   );
+  if (spec.source !== CONTROL_SET_SOURCE) {
+    print(tag + " session source=" + JSON.stringify(spec.source) + " stand_in=" + spec.standIn);
+  }
 
   const probes: number[][] = [];
   for (let i = 0; i < spec.timerAt.length; i += 1) {
@@ -82,11 +104,13 @@ export async function runControlSetScenario(spec: ScenarioRun): Promise<void> {
   session.setTimerProbes(probes);
 
   await sleep(LEAD_IN_MS);
+  // Only this run's lines: the list is not cleared by a session beginning.
+  session.clearSaid();
   session.startReplaySession(
     spec.keyframes,
     0,
     spec.side,
-    1,
+    spec.startStep,
     spec.headAware,
     REPLAY_SPEED,
     spec.endS,
@@ -207,6 +231,12 @@ export async function runControlSetScenario(spec: ScenarioRun): Promise<void> {
     );
   }
 
+  for (let i = 0; i < spec.timerS.length; i += 1) {
+    const r = spec.timerS[i];
+    const log = logFor(logs, r.step);
+    inRange("step " + r.step + " timer_s", log === null ? null : log.timerS, r);
+  }
+
   for (let i = 0; i < spec.drifts.length; i += 1) {
     const r = spec.drifts[i];
     const log = logFor(logs, r.step);
@@ -259,12 +289,169 @@ export async function runControlSetScenario(spec: ScenarioRun): Promise<void> {
   }
 
   checkStates(spec, logs, session.getStateLog(), report);
+  checkSaid(spec, session, logs, session.getStateLog(), session.getSaid(), report);
 
   for (let i = 0; i < problems.length; i += 1) {
     print(tag + " PROBLEM " + (i + 1) + ": " + problems[i]);
   }
   print(tag + " " + problems.length + " problems");
   expect(problems.length).toBe(0);
+}
+
+/**
+ * What was said, against what was shown (visual-spec.md 8, the Spoken column;
+ * CHARTER law 17, everything shown is also spoken). Read from the session's own
+ * list of the lines it said, which it keeps whether or not a clip exists, so
+ * this needs no audio.
+ *
+ *  - Each step whose ring was shown had its own line said once, in order, for
+ *    the ear being treated, and no other step's line was said.
+ *  - "Ten seconds left." once for each hold longer than 10 s whose count got to
+ *    its last 10 s, and never for another.
+ *  - The Moved line once for each time a step showed Moved, and never otherwise.
+ *  - "Hold still." only on entering Hold still, never twice within 4 s, and
+ *    never missing where 4 s had passed since the last one.
+ *  - Nothing else: no guide and no calibration line in a session started here.
+ */
+function checkSaid(
+  spec: ScenarioRun,
+  session: Session,
+  logs: StepLog[],
+  marks: StateMark[],
+  said: SaidMark[],
+  report: (ok: boolean, text: string) => void,
+): void {
+  // The steps whose ring was shown, in order. A step the rule had moved on to
+  // while the ring before it was still closing was never shown, so it is not
+  // one of them.
+  const shown: number[] = [];
+  for (let i = 0; i < marks.length; i += 1) {
+    if (marks[i].state !== STATE_DONE && shown.indexOf(marks[i].step) < 0) {
+      shown.push(marks[i].step);
+    }
+  }
+  const wantLines: string[] = [];
+  for (let i = 0; i < shown.length; i += 1) {
+    wantLines.push(instructionSayId(shown[i], spec.side));
+  }
+  const gotLines: string[] = [];
+  const others: string[] = [];
+  for (let i = 0; i < said.length; i += 1) {
+    const id = said[i].id;
+    if (id.indexOf("step-") === 0) {
+      gotLines.push(id);
+    } else if (id !== SAY_HOLD_STILL && id !== SAY_MOVED && id !== SAY_TEN_SECONDS) {
+      others.push(id);
+    }
+  }
+  report(
+    gotLines.join(" ") === wantLines.join(" "),
+    "said each shown step's own line once, in order: " +
+      (gotLines.length === 0 ? "nothing" : gotLines.join(" ")) +
+      (gotLines.join(" ") === wantLines.join(" ") ? "" : ", expected " + wantLines.join(" ")),
+  );
+  report(
+    others.length === 0,
+    "said nothing that belongs to another moment" +
+      (others.length === 0 ? "" : ": " + others.join(" ")),
+  );
+
+  const count = (id: string, step: number): number => {
+    let n = 0;
+    for (let i = 0; i < said.length; i += 1) {
+      if (said[i].id === id && said[i].step === step) {
+        n += 1;
+      }
+    }
+    return n;
+  };
+
+  // "Ten seconds left.", once in each long hold that reached its last 10 s.
+  const tens: string[] = [];
+  let tensRight = true;
+  for (let i = 0; i < logs.length; i += 1) {
+    const step = logs[i].step;
+    const holdS = session.stepHoldS(step);
+    const reached =
+      shown.indexOf(step) >= 0 && holdS > TEN_LEFT_S && logs[i].timerS >= holdS - TEN_LEFT_S;
+    const got = count(SAY_TEN_SECONDS, step);
+    tens.push(step + ":" + got);
+    if (got !== (reached ? 1 : 0)) {
+      tensRight = false;
+    }
+  }
+  report(
+    tensRight,
+    '"Ten seconds left." once in each hold over 10 s that reached its last 10 s, never in another ' +
+      "(step:times " + tens.join(" ") + ")",
+  );
+
+  // The Moved line, once for each time a step showed Moved.
+  let movedRight = true;
+  const moved: string[] = [];
+  for (let i = 0; i < shown.length; i += 1) {
+    let entered = 0;
+    for (let m = 0; m < marks.length; m += 1) {
+      if (marks[m].step === shown[i] && marks[m].state === STATE_MOVED) {
+        entered += 1;
+      }
+    }
+    const got = count(SAY_MOVED, shown[i]);
+    if (entered > 0 || got > 0) {
+      moved.push(shown[i] + ":" + got + " of " + entered);
+    }
+    if (got !== entered) {
+      movedRight = false;
+    }
+  }
+  report(
+    movedRight,
+    "the Moved line once for each time a step showed Moved" +
+      (moved.length === 0 ? ": no step did, and it was never said" : " (step:said of shown " + moved.join(" ") + ")"),
+  );
+
+  // "Hold still.", on entering Hold still and not again within 4 s.
+  let holdRight = true;
+  let holdSaid = 0;
+  let lastSaidS = -1;
+  for (let m = 0; m < marks.length; m += 1) {
+    if (marks[m].state !== STATE_HOLD_STILL) {
+      continue;
+    }
+    let here = 0;
+    for (let i = 0; i < said.length; i += 1) {
+      if (
+        said[i].id === SAY_HOLD_STILL &&
+        said[i].step === marks[m].step &&
+        Math.abs(said[i].tS - marks[m].tS) < 1e-6
+      ) {
+        here += 1;
+      }
+    }
+    const due = lastSaidS < 0 || marks[m].tS - lastSaidS >= HOLD_STILL_AGAIN_S;
+    if (here !== (due ? 1 : 0)) {
+      holdRight = false;
+    }
+    if (here > 0) {
+      lastSaidS = marks[m].tS;
+      holdSaid += here;
+    }
+  }
+  let holdTotal = 0;
+  for (let i = 0; i < said.length; i += 1) {
+    if (said[i].id === SAY_HOLD_STILL) {
+      holdTotal += 1;
+    }
+  }
+  report(
+    holdRight && holdTotal === holdSaid,
+    '"Hold still." on entering Hold still and not again within ' +
+      HOLD_STILL_AGAIN_S +
+      " s: said " +
+      holdTotal +
+      " times" +
+      (holdTotal === holdSaid ? "" : ", " + (holdTotal - holdSaid) + " of them not on entering Hold still"),
+  );
 }
 
 /**
