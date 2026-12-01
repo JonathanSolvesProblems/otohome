@@ -8,7 +8,7 @@
 // full length its last grain all but touched it. Assets/Scripts/Logic/Trail.ts
 // draws the trail a little shorter where the line is in the way.
 //
-// Four checks:
+// Five checks:
 //   1. The numbers are devpost/visual-spec.md's own: grains at 3, 5.5 and 8
 //      degrees, the line 9 degrees down in 24 dmm type, all at 1.5 m.
 //   2. In every direction, from the centre of the view and from wherever the
@@ -17,6 +17,9 @@
 //   3. A trail the line is not in the way of is drawn exactly as before.
 //   4. However much it is shortened, the three grains stay in a straight row,
 //      evenly spaced, in order, and never on top of one another.
+//   5. The Lens asks for the grains' places every frame the trail is up, so
+//      it hands in the three pairs to be filled and gets the same ones back:
+//      nothing is made per frame.
 //
 // Exits non-zero on any mismatch.
 
@@ -192,6 +195,48 @@ console.log("every grain clears the line's band by a grain's height");
       was.toFixed(2) +
       " cm from the band",
   );
+}
+
+console.log("the grains' places are written into the arrays handed in");
+{
+  const into = [
+    [0, 0],
+    [0, 0],
+    [0, 0],
+  ];
+  const pairs = [into[0], into[1], into[2]];
+  let same = true;
+  let equal = true;
+  let frames = 0;
+  for (const [fromX, fromY] of starts) {
+    for (let a = 0; a < 360; a += 15) {
+      const nx = Math.cos(a * DEG);
+      const ny = Math.sin(a * DEG);
+      const fresh = trailSpots(fromX, fromY, nx, ny, DISTANCE_CM, GRAIN_HEIGHT_CM);
+      const got = trailSpots(fromX, fromY, nx, ny, DISTANCE_CM, GRAIN_HEIGHT_CM, into);
+      frames += 1;
+      if (got !== into || got.length !== 3 || got[0] !== pairs[0] || got[1] !== pairs[1] || got[2] !== pairs[2]) {
+        same = false;
+      }
+      for (let i = 0; i < 3; i += 1) {
+        if (fresh[i][0] !== got[i][0] || fresh[i][1] !== got[i][1]) {
+          equal = false;
+        }
+      }
+    }
+  }
+  check(same, "over " + frames + " frames the list and its three pairs are the ones handed in, not new ones");
+  check(equal, "and they hold the same places a fresh list would");
+  // An empty list is filled out once and then used again.
+  const grown = [];
+  const first = trailSpots(0, 0, 0, 1, DISTANCE_CM, GRAIN_HEIGHT_CM, grown);
+  const firstPair = first[0];
+  const second = trailSpots(0, 0, 1, 0, DISTANCE_CM, GRAIN_HEIGHT_CM, grown);
+  check(first === grown && grown.length === 3, "an empty list handed in is filled to three pairs");
+  check(second === grown && second[0] === firstPair, "and those pairs are the ones written to the next time");
+  if (same && equal) {
+    console.log("  ok   the same three pairs every frame, holding what a fresh list would");
+  }
 }
 
 console.log("");

@@ -680,3 +680,62 @@ A cold reader of the project page could not tell from the captures that the ring
 5. Every difference from the spec, and why.
 6. Anything you found that should change the plan, stated plainly.
 ```
+
+## 01 December: Build: fixes from a third code review
+
+```text
+You are continuing the build of Otohome in this Lens Studio project, with CLAD and the Lens Studio MCP. The Lens is complete: 34 LEAF scenarios pass on their last runs (results/leaf/), and seven Node tests pass. Start by reading Assets/Scripts/Flow.ts, Assets/Scripts/Logic/Memory.ts, Assets/Scripts/Logic/Words.ts, Assets/Scripts/Sound.ts, the speech part of Assets/Scripts/Session.ts, Assets/Scripts/Leaf/ProgrammeRunner.ts, tests/unit/programme.test.mjs, devpost/visual-spec.md section 9 and devpost/clinical-spec.md Part 2. Then run every test in tests/unit/ and `node tests/tools/gen-controlset.mjs --check`. Stop and report if any fails before you change anything.
+
+An independent review of yesterday's code found the problems below. This session fixes them, each with a test that fails before the fix and passes after, then runs the whole LEAF suite once, in one sweep, and retakes one capture. Work in the order given and save the scene after each numbered item.
+
+## Safety first
+
+1. **The day goes stale across midnight** (Flow.ts around 347, with the writes at about 449 to 460, 495, 497, 525 and 535). The local day is read only in `beginSession`, and every answer stores that day. A safety "Yes" pressed at 00:01 on a screen raised at 23:58 is stored for the day before, so a session can run on the day of the "Yes"; the lying-flat question can also be skipped on a new day. Read the local day again whenever an answer is acted on, and check the standing stops again just before calibration starts, so a stop recorded at any moment before the ring wins.
+2. **A stop is lifted by Close then Start** (Flow.ts around 465 to 471 and 550 to 553; Memory.ts around 329 to 342). Close on the lying-flat stop or on "You can stop the sessions" opens the setup card already filled in, and Start lifts the stop. The spec says the stop lifts when the clinician's setup is done again; it must not be the path a person falls into by closing a card.
+   - Close on any stop card or on the end card closes the card and goes back to rest. The next start shows the same card again, as it does for a safety stop.
+   - Each of those cards gets a second outlined button of the same weight, "Set up again with my clinician", which opens the setup card with nothing chosen (no ear marked, no count marked), so the setup has to be done again on purpose. Only pressing Start on that card lifts the stop.
+   - Doing the setup again also resets the once-a-day lying-flat question for that day, so it is asked before the next session.
+   - Keep the programme's first day as it is now (a new setup starts a new programme), and say in the report that a person can still do this alone: there is no clinician sign-in, and the README's limits should say so in one line.
+3. **A failed store write can lose a safety stop** (Memory.ts around 313 to 318). A safety "Yes" must show its stop card whether or not the write succeeds: show the card first, then write, and keep the stop in memory for the rest of the run if the write throws. Guard every write with try/catch and log `[otohome] store write failed` when one fails. Trim what the store keeps so it cannot grow without end: the session records of the last 14 days, angles rounded to 0.1 degree. Load the trimmed and untrimmed forms alike.
+4. **A quick second press can replace a "Yes"** (Flow.ts around 411 to 414). If a "Yes" on a safety screen or on the lying-flat question is waiting to be acted on, a later press on the same card is ignored.
+5. **The order the Lens opens in is written out twice** (Flow.ts around 349 to 359 against `opensOn`, which the unit tests check and Flow never calls). Make `beginSession` use `opensOn`, so the tested order is the order that runs. Add a LEAF scenario in which a lying-flat stop is still standing on day 3: a start shows the lying-flat stop card, not the day question, the week card or the safety screens.
+
+## Then the smaller ones
+
+6. **The follow-up date can be in the past** (Flow.ts around 397 to 402, Words.ts around 206). When the date one month after the first session has passed, the card says "Tell your clinician now; the follow-up visit was due by 27 October 2026." Write the year whenever the date is not in the current year or is in the past.
+7. **Speech:** a step's spoken line must not be cut off by "Hold still." in the same moment (Session.ts around 955 to 957 and 1354 to 1366): hold back "Hold still." until the step's line has finished or for 2 seconds, whichever is sooner, and log only what was actually started. "You moved. The count has waited for you." is said at most once every 6 seconds. Update the speech assertions to match.
+8. **The record card's follow-up row** (visual-spec.md section 9): add "Follow-up visit" over the date if it fits the display area with nothing under 22 dmm and nothing clipped. If it does not fit, say so in the report and leave the card as it is.
+9. **Per-frame allocation** in the trail (Session.ts around 1237, `trailSpots`): reuse its arrays.
+
+## At the end
+
+- Every Node test in tests/unit/ and `gen-controlset.mjs --check` pass; add any new test file to the `lens-logic` job in .github/workflows/checks.yml.
+- **The whole LEAF suite in one sweep** after the last change, nothing re-run selectively afterwards: call `list_leaf_scenarios` before every `run_leaf_scenario`, replay speed 6, each verdict from the scenario manager's own log line. Rewrite results/leaf/ with `node tests/tools/leaf-results.mjs`, and say in the report the time the sweep began and ended.
+- **One capture:** with the preview set to the "Evening Room" scene and `depth` on, retake the step 2 frame (the existing ceiling capture scenario, about 18 grains, "12 seconds left.") into `devpost/shots/cover-evening.png`, with no cursor and no LEAF banner (or the banner kept to a strip at the very top). Look at it before keeping it. Then set the preview back to the "Sunlit Room".
+- Retake `devpost/shots/record-card.png` in the "Sunlit Room" only if item 8 changed the card.
+
+## How to drive the preview
+
+- Before the Lens refreshes, reset the preview camera: calibration happens at session start from wherever the camera points.
+- Every camera move is one batched call: `reset`, then one absolute `rotate`.
+- The Preview panel's screenshot action once ignored its output path: after saving, check the file's modification time, then look at the image.
+- LEAF 2.1.0 matches Interaction Kit 2.0.0. Do not install, upgrade or remove any package. Do not use `asset-graphql`'s `duplicateAsset`.
+
+## Rules for this session
+
+- Never call QueryRuntimeSceneTool or PreviewInteractTool.
+- If a dialog appears in Lens Studio, it blocks the MCP. Do not answer it and do not trust a plugin. Report it and stop.
+- Nothing dark: the display adds light. No dark plates behind cards, no filled buttons with dark text.
+- Do not initialise git, commit or push. Do not edit devpost/design-brief.md, devpost/visual-spec.md, devpost/control-set.md, devpost/control-set.json, devpost/epley-targets.json, devpost/clinical-spec.md, .design/ or anything under tools/.
+- Write no comments or text that name the coding tools' vendor, and no long dashes in any document.
+
+## Report
+
+Write the report as you go, one section per numbered item as it is finished, so that a session cut short still leaves its report behind; save it as `tmp/build-7-report.md` in the project (the folder is ignored by git), and give the whole report again as your final answer.
+
+1. Each numbered item: what you changed, with paths, and the test that shows it, with its result before and after the fix.
+2. The full sweep: start and end times, and every scenario with pass or fail.
+3. The capture and what it shows.
+4. Every difference from the spec, and why.
+5. Anything you found that should change the plan, stated plainly.
+```

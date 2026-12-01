@@ -40,7 +40,7 @@ import {
   StrokeLine,
 } from "./Draw";
 import { CardText, RECORD_KEY_WORDS, RecordRow, SETUP_ROWS } from "./Logic/Words";
-import { SessionRecord } from "./Logic/Memory";
+import { SessionRecord, setupChosen } from "./Logic/Memory";
 import {
   DIM,
   DRIFT,
@@ -286,6 +286,14 @@ export class Cards {
     return this.lastTaken;
   }
 
+  /**
+   * The setup card's two choices as they stand: "" and 0 where a row has
+   * nothing marked, which is how the card opens when the setup is done again.
+   */
+  get setupNow(): { ear: string; sessionsADay: number } {
+    return this.setup();
+  }
+
   get buttonLabels(): string[] {
     const out: string[] = [];
     for (let i = 0; i < this.rows.length; i += 1) {
@@ -348,10 +356,19 @@ export class Cards {
     );
   }
 
-  /** The clinician setup: the two rows of choices, then Start. */
+  /**
+   * The clinician setup: the two rows of choices, then Start.
+   *
+   * `ear` is "" and `sessionsADay` is 0 where that row has nothing marked,
+   * which is how the card opens when the setup is done again. Start is drawn
+   * only once both rows are chosen, so there is no Start to press on a setup
+   * that has not been done. Its place is kept either way, so the rows do not
+   * move under the hand when it appears.
+   */
   showSetup(card: CardText, ear: string, sessionsADay: number): void {
     this.ear = ear;
     this.sessionsADay = sessionsADay;
+    const ready = setupChosen(ear, sessionsADay);
     this.build(card, CARD_WIDTH, (parent, left, top, right) => {
       let y = this.lines(card, parent, left, top, right);
       for (let r = 0; r < SETUP_ROWS.length; r += 1) {
@@ -392,7 +409,7 @@ export class Cards {
         y -= BUTTON_H + ROW_GAP;
       }
       return y;
-    });
+    }, ready);
   }
 
   /**
@@ -741,11 +758,15 @@ export class Cards {
    * Place the card about 1 m in front of the seated person, a little below eye
    * level, facing the head and level in the room, then lay its content out from
    * one left edge and one top edge.
+   *
+   * `buttonsUp` false lays the card out with room for its buttons and draws
+   * none of them.
    */
   private build(
     card: CardText,
     width: number,
     content: (parent: SceneObject, left: number, top: number, right: number) => number,
+    buttonsUp: boolean = true,
   ): void {
     this.hide();
     this.open(card.id);
@@ -811,7 +832,7 @@ export class Cards {
         }
       }
       let x = left;
-      for (let i = 0; i < card.buttons.length; i += 1) {
+      for (let i = 0; i < card.buttons.length && buttonsUp; i += 1) {
         this.addButton(
           block,
           card.buttons[i].label,

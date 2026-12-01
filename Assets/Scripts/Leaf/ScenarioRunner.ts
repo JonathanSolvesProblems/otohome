@@ -25,6 +25,17 @@
 import { expect } from "Leaf.lspkg/Utils/common/Expect";
 import { findSceneObjectByName, sleep } from "Leaf.lspkg/Utils/common/Utils";
 import { StepLog } from "../Logic/HoldRule";
+import { FIXED_STEP_S, MAX_FRAME_S } from "../Logic/SessionClock";
+import {
+  HOLD_STILL_AGAIN_S,
+  MOVED_AGAIN_S,
+  STATE_COUNTING,
+  STATE_DONE,
+  STATE_HOLD_STILL,
+  STATE_MOVED,
+  STEP_LINE_CLEAR_S,
+  TEN_LEFT_S,
+} from "../Logic/Speech";
 import { SAY_HOLD_STILL, SAY_MOVED, SAY_TEN_SECONDS, instructionSayId } from "../Logic/Words";
 import { SaidMark, Session, StateMark } from "../Session";
 import { ScenarioRun, StepRange } from "./OtohomeControlSet";
@@ -42,14 +53,14 @@ const TAIL_MS = 700;
 /** Real seconds allowed beyond the path's own length before a run is given up. */
 const SLACK_S = 20;
 
-const STATE_HOLD_STILL = "Hold still";
-const STATE_COUNTING = "Counting";
-const STATE_MOVED = "Moved";
-const STATE_DONE = "Done";
-
-/** As Session.ts has them (visual-spec.md 8, the Spoken column). */
-const HOLD_STILL_AGAIN_S = 4;
-const TEN_LEFT_S = 10;
+/**
+ * The most session time one drawn frame can cover in a replay: the clock's cap
+ * on a frame, at the replay's speed, and one fixed step. A line that waits for
+ * a moment is said on the first frame drawn at or after it, so that is how
+ * late it can be.
+ */
+const FRAME_SLACK_S = MAX_FRAME_S * REPLAY_SPEED + FIXED_STEP_S;
+const SAME_FRAME_S = 1e-6;
 
 export function findSession(): Session {
   const o = findSceneObjectByName("Otohome");
@@ -308,10 +319,16 @@ export async function runControlSetScenario(spec: ScenarioRun): Promise<void> {
  *    the ear being treated, and no other step's line was said.
  *  - "Ten seconds left." once for each hold longer than 10 s whose count got to
  *    its last 10 s, and never for another.
- *  - The Moved line once for each time a step showed Moved, and never otherwise.
- *  - "Hold still." only on entering Hold still, never twice within 4 s, and
- *    never missing where 4 s had passed since the last one.
+ *  - The Moved line when a step shows Moved, at most once every 6 s, and never
+ *    otherwise.
+ *  - "Hold still." for an entry into Hold still, never twice within 4 s, and
+ *    never in the 2 s after the step's own line began: it waits for that line,
+ *    and where the step has left Hold still by then it is not said at all.
  *  - Nothing else: no guide and no calibration line in a session started here.
+ *
+ * The rules themselves are Logic/Speech.ts's, which tests/unit/speech.test.mjs
+ * checks frame by frame. What is checked here is that the Lens, drawing real
+ * frames, said what those rules give for the states it showed.
  */
 function checkSaid(
   spec: ScenarioRun,
@@ -386,71 +403,153 @@ function checkSaid(
       "(step:times " + tens.join(" ") + ")",
   );
 
-  // The Moved line, once for each time a step showed Moved.
-  let movedRight = true;
-  const moved: string[] = [];
-  for (let i = 0; i < shown.length; i += 1) {
-    let entered = 0;
-    for (let m = 0; m < marks.length; m += 1) {
-      if (marks[m].step === shown[i] && marks[m].state === STATE_MOVED) {
-        entered += 1;
+  /** How many times a line was said at one step, at one session time. */
+  const saidAt = (id: string, step: number, tS: number): number => {
+    let n = 0;
+    for (let i = 0; i < said.length; i += 1) {
+      if (said[i].id === id && said[i].step === step && Math.abs(said[i].tS - tS) < SAME_FRAME_S) {
+        n += 1;
       }
     }
-    const got = count(SAY_MOVED, shown[i]);
-    if (entered > 0 || got > 0) {
-      moved.push(shown[i] + ":" + got + " of " + entered);
+    return n;
+  };
+  const total = (id: string): number => {
+    let n = 0;
+    for (let i = 0; i < said.length; i += 1) {
+      if (said[i].id === id) {
+        n += 1;
+      }
     }
-    if (got !== entered) {
+    return n;
+  };
+
+  // The Moved line: on the frame a step shows Moved, unless it was said in the
+  // 6 s before.
+  let movedRight = true;
+  let movedMatched = 0;
+  let movedEntered = 0;
+  let movedLastS = -1;
+  for (let m = 0; m < marks.length; m += 1) {
+    if (marks[m].state !== STATE_MOVED) {
+      continue;
+    }
+    movedEntered += 1;
+    const due = movedLastS < 0 || marks[m].tS - movedLastS >= MOVED_AGAIN_S;
+    const here = saidAt(SAY_MOVED, marks[m].step, marks[m].tS);
+    if (here !== (due ? 1 : 0)) {
       movedRight = false;
     }
+    if (here > 0) {
+      movedLastS = marks[m].tS;
+      movedMatched += here;
+    }
   }
+  const movedTotal = total(SAY_MOVED);
   report(
-    movedRight,
-    "the Moved line once for each time a step showed Moved" +
-      (moved.length === 0 ? ": no step did, and it was never said" : " (step:said of shown " + moved.join(" ") + ")"),
+    movedRight && movedTotal === movedMatched,
+    "the Moved line when a step showed Moved, and not again within " +
+      MOVED_AGAIN_S +
+      " s" +
+      (movedEntered === 0 && movedTotal === 0
+        ? ": no step did, and it was never said"
+        : ": said " + movedTotal + " times for " + movedEntered + " times shown") +
+      (movedTotal === movedMatched ? "" : ", " + (movedTotal - movedMatched) + " of them not on a step showing Moved"),
   );
 
-  // "Hold still.", on entering Hold still and not again within 4 s.
+  // "Hold still.": due on entering Hold still unless it was said in the 4 s
+  // before; then said on the first frame drawn once the step's own line is 2 s
+  // old, if the step is still in Hold still on that frame, and otherwise not
+  // at all. With no clips recorded every line is given its whole 2 s.
+  const lineAtS = (step: number): number => {
+    for (let i = 0; i < said.length; i += 1) {
+      if (said[i].step === step && said[i].id.indexOf("step-") === 0) {
+        return said[i].tS;
+      }
+    }
+    return -1;
+  };
   let holdRight = true;
-  let holdSaid = 0;
-  let lastSaidS = -1;
+  let holdMatched = 0;
+  let holdEntered = 0;
+  let holdWaited = 0;
+  let holdDropped = 0;
+  let holdLastS = -1;
+  const holdWrong: string[] = [];
   for (let m = 0; m < marks.length; m += 1) {
     if (marks[m].state !== STATE_HOLD_STILL) {
       continue;
     }
-    let here = 0;
+    holdEntered += 1;
+    const fromS = marks[m].tS;
+    // The state lasts until the next mark, or to where the clock stopped.
+    const untilS = m + 1 < marks.length ? marks[m + 1].tS : session.getSessionTimeS() + SAME_FRAME_S;
+    const here: number[] = [];
     for (let i = 0; i < said.length; i += 1) {
       if (
         said[i].id === SAY_HOLD_STILL &&
         said[i].step === marks[m].step &&
-        Math.abs(said[i].tS - marks[m].tS) < 1e-6
+        said[i].tS >= fromS - SAME_FRAME_S &&
+        said[i].tS < untilS - SAME_FRAME_S
       ) {
-        here += 1;
+        here.push(said[i].tS);
       }
     }
-    const due = lastSaidS < 0 || marks[m].tS - lastSaidS >= HOLD_STILL_AGAIN_S;
-    if (here !== (due ? 1 : 0)) {
+    const due = holdLastS < 0 || fromS - holdLastS >= HOLD_STILL_AGAIN_S;
+    const line = lineAtS(marks[m].step);
+    const clearS = line < 0 ? fromS : Math.max(fromS, line + STEP_LINE_CLEAR_S);
+    let ok = true;
+    if (!due) {
+      ok = here.length === 0;
+    } else if (clearS <= fromS + SAME_FRAME_S) {
+      // Nothing to wait for: said on the frame it entered.
+      ok = here.length === 1 && Math.abs(here[0] - fromS) < SAME_FRAME_S;
+    } else if (clearS >= untilS) {
+      // It had left Hold still before the step's line was clear.
+      ok = here.length === 0;
+      holdDropped += 1;
+    } else {
+      // Said on the first frame at or after the line is clear. Where the state
+      // ended within one frame of that moment, there may have been no such frame.
+      const mustBeSaid = untilS - clearS > FRAME_SLACK_S;
+      ok =
+        (here.length === 1 && here[0] >= clearS - SAME_FRAME_S && here[0] <= clearS + FRAME_SLACK_S) ||
+        (here.length === 0 && !mustBeSaid);
+      if (here.length === 1) {
+        holdWaited += 1;
+      } else {
+        holdDropped += 1;
+      }
+    }
+    if (!ok) {
       holdRight = false;
+      holdWrong.push(
+        "step " + marks[m].step + " at " + fromS.toFixed(2) + " s said " + here.length +
+          (here.length > 0 ? " at " + here[0].toFixed(2) : "") + ", line clear at " + clearS.toFixed(2),
+      );
     }
-    if (here > 0) {
-      lastSaidS = marks[m].tS;
-      holdSaid += here;
-    }
-  }
-  let holdTotal = 0;
-  for (let i = 0; i < said.length; i += 1) {
-    if (said[i].id === SAY_HOLD_STILL) {
-      holdTotal += 1;
+    if (here.length > 0) {
+      holdLastS = here[0];
+      holdMatched += here.length;
     }
   }
+  const holdTotal = total(SAY_HOLD_STILL);
   report(
-    holdRight && holdTotal === holdSaid,
-    '"Hold still." on entering Hold still and not again within ' +
+    holdRight && holdTotal === holdMatched,
+    '"Hold still." on entering Hold still, after the step\'s own line has had ' +
+      STEP_LINE_CLEAR_S +
+      " s, and not again within " +
       HOLD_STILL_AGAIN_S +
       " s: said " +
       holdTotal +
-      " times" +
-      (holdTotal === holdSaid ? "" : ", " + (holdTotal - holdSaid) + " of them not on entering Hold still"),
+      " times for " +
+      holdEntered +
+      " entries, " +
+      holdWaited +
+      " of them held back and " +
+      holdDropped +
+      " never said because the count had begun" +
+      (holdTotal === holdMatched ? "" : ", " + (holdTotal - holdMatched) + " of them not in Hold still") +
+      (holdWrong.length === 0 ? "" : " (" + holdWrong.join("; ") + ")"),
   );
 }
 

@@ -3,10 +3,12 @@
 //
 //   node tests/unit/words.test.mjs
 //
-// Six checks, in order:
+// Seven checks, in order:
 //   1. Every line of every card in Assets/Scripts/Logic/Words.ts appears, word
 //      for word, in devpost/visual-spec.md. That file is the authority; this is
-//      the reading of it against the Lens.
+//      the reading of it against the Lens. One button is the exception, and is
+//      held here by its own wording: "Set up again with my clinician", on the
+//      lying-flat stop and on the end card and nowhere else.
 //   2. The left-ear instructions are the right-ear ones with left and right
 //      swapped, which is all visual-spec.md section 8 says about them.
 //   3. Assets/Scripts/Logic/Memory.ts round-trips, refuses what it cannot read,
@@ -21,6 +23,10 @@
 //      rest of that day after an emergency or clinician "Yes", and until the
 //      setup is done again after a lying-flat "Yes" (clinical-spec.md 2.1,
 //      2.3).
+//   7. A write that fails is logged and never thrown, and what it would have
+//      written is kept for the run. The store cannot grow without end: it
+//      keeps the session records of the last 14 days, with angles to 0.1 of a
+//      degree, and a store written before that rule loads as the same memory.
 //
 // Exits non-zero on any mismatch.
 
@@ -29,7 +35,10 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 import {
+  ANSWER_CLOSE,
+  ANSWER_SETUP_AGAIN,
   FLAT_QUESTION,
+  SETUP_AGAIN_LABEL,
   SAFETY_1,
   SAFETY_2,
   SETUP,
@@ -59,6 +68,7 @@ import {
   stopCardById,
 } from "../../Assets/Scripts/Logic/Words.ts";
 import {
+  MEMORY_KEY,
   Store,
   decode,
   emptyMemory,
@@ -139,7 +149,7 @@ const CARDS = [
   SETUP,
   // The programme's end. tests/unit/programme.test.mjs checks what these do.
   SPIN_QUESTION,
-  sessionsEndCard("27 December"),
+  sessionsEndCard([2026, 12, 27], [2026, 11, 28]),
   WEEK_CARD,
 ];
 
@@ -158,8 +168,43 @@ for (const card of CARDS) {
     inSpec(item, card.id + " list item");
   }
   for (const button of card.buttons) {
+    if (button.answer === ANSWER_SETUP_AGAIN) {
+      continue; // the one label the spec does not carry: checked just below
+    }
     inSpec(button.label, card.id + " button");
   }
+}
+
+// "Set up again with my clinician" is the one label here that visual-spec.md
+// does not carry. Section 9 gives the lying-flat stop and the end card one
+// button each, Close, and Close used to open the setup card already filled in,
+// so a person fell into lifting the stop by closing a card. The second button
+// came from a review on 1 December 2026, after the spec, and the spec is not
+// this test's to edit. Until the spec gains the line the wording is held here:
+// on those two cards, after Close, and on no other card. A stop for the day
+// (the emergency and the clinician cards) has no way round it.
+is(SETUP_AGAIN_LABEL, "Set up again with my clinician", "the second button's wording");
+for (const card of CARDS) {
+  const lifted = card.id === "stop-flat" || card.id === "sessions-end";
+  is(
+    JSON.stringify(card.buttons.filter((b) => b.answer === ANSWER_SETUP_AGAIN).map((b) => b.label)),
+    JSON.stringify(lifted ? [SETUP_AGAIN_LABEL] : []),
+    card.id + (lifted ? " carries the way to the setup" : " carries no way to the setup"),
+  );
+  if (lifted) {
+    is(
+      JSON.stringify(card.buttons.map((b) => b.answer)),
+      JSON.stringify([ANSWER_CLOSE, ANSWER_SETUP_AGAIN]),
+      card.id + ": Close first, then the setup",
+    );
+  }
+}
+for (const card of [STOP_EMERGENCY, STOP_CLINICIAN]) {
+  is(
+    JSON.stringify(card.buttons.map((b) => [b.label, b.answer])),
+    JSON.stringify([["Close", ANSWER_CLOSE]]),
+    card.id + " carries one button, Close",
+  );
 }
 
 // The stop cards are the only framed ones (visual-spec.md 9, CHARTER law 28).
@@ -569,7 +614,205 @@ is(stopHolding(new Store(io).current, 40), "stop-flat", "and across a restart");
 flat.setup("right", 3);
 is(stopHolding(flat.current, 40), "", "doing the setup again is what lifts it");
 is(flat.current.stopCard, "", "and the stop is forgotten with it");
+
+// A setup is the two rows chosen, and it starts the day's questions again. A
+// stop for the day is not its to lift.
+const again = new Store(null);
+again.setup("left", 2);
+again.markFlatAsked(10);
+is(flatQuestionDue(again.current, 10), false, "the lying-flat question was answered today");
+is(again.setup("", 0), false, "a setup with nothing chosen is refused");
+is(again.setup("right", 5), false, "and one with a count that is not offered");
+is(again.current.ear + " " + again.current.sessionsADay, "left 2", "and what is kept is as it was");
+is(flatQuestionDue(again.current, 10), false, "with the lying-flat question still answered");
+again.stopForDay("stop-emergency", 10);
+is(again.setup("right", 4), true, "a whole setup is taken");
+is(flatQuestionDue(again.current, 10), true, "and the lying-flat question is asked again that day");
+is(stopHolding(again.current, 10), "stop-emergency", "a stop for the day outlasts a setup done that day");
+is(stopHolding(again.current, 11), "", "and ends with its day");
 ok("the day is the local one, and each stop holds for exactly as long as it should");
+
+// ---------------------------------------------------------------- 7. the writes
+
+console.log("a write that fails, and a store that cannot grow without end");
+const failuresBeforeWrites = failures;
+
+// Every write is guarded. A store that refuses a write must not take the
+// moment with it: the stop card of a safety "Yes" is drawn by the same call.
+{
+  const lines = [];
+  const disk = new Map();
+  let refuse = true;
+  const shaky = new Store(
+    {
+      has: (k) => disk.has(k),
+      getString: (k) => disk.get(k),
+      putString: (k, v) => {
+        if (refuse) {
+          throw new Error("the store is full");
+        }
+        disk.set(k, v);
+      },
+    },
+    (line) => lines.push(line),
+  );
+  const writes = [
+    ["setup", () => shaky.setup("left", 2)],
+    ["add", () => shaky.add(5, session(held(true, true, true, true), 0, 0))],
+    ["markFlatAsked", () => shaky.markFlatAsked(5)],
+    ["markSpinAsked", () => shaky.markSpinAsked(5)],
+    ["markWeekShown", () => shaky.markWeekShown(5)],
+    ["endProgramme", () => shaky.endProgramme(5)],
+    ["stopForDay", () => shaky.stopForDay("stop-emergency", 5)],
+    ["stopUntilSetupDone", () => shaky.stopUntilSetupDone("stop-flat", 5)],
+  ];
+  for (const [name, write] of writes) {
+    checks += 1;
+    try {
+      write();
+    } catch (e) {
+      fail("Store." + name + " threw when the write failed: " + e);
+    }
+  }
+  is(lines.length, writes.length, "each failed write is logged, once");
+  isTrue(
+    lines.length > 0 && lines.every((line) => line.indexOf("[otohome] store write failed") === 0),
+    'the log line opens with "[otohome] store write failed": ' + JSON.stringify(lines[0]),
+  );
+  is(disk.size, 0, "nothing reached the store");
+  is(shaky.current.ear, "left", "what the setup would have written is kept for the run");
+  is(sessionsToday(shaky.current, 5).length, 1, "and the session");
+  is(shaky.current.ended, true, "and the end of the programme");
+  is(stopHolding(shaky.current, 9), "stop-flat", "and the stop, which is the one that matters");
+
+  // The store comes back: the next write carries all of it.
+  refuse = false;
+  shaky.markWeekShown(6);
+  const reread = decode(disk.get(MEMORY_KEY));
+  is(stopHolding(reread, 9), "stop-flat", "the next write that succeeds carries the stop");
+  is(reread.ear, "left", "and the setup");
+  is(lines.length, writes.length, "and a write that succeeds logs nothing");
+
+  // Forgetting is a write too.
+  refuse = true;
+  checks += 1;
+  try {
+    shaky.reset();
+  } catch (e) {
+    fail("Store.reset threw when the write failed: " + e);
+  }
+  is(shaky.current.setupDone, false, "a reset that could not be written still forgets for the run");
+
+  // With no logger handed in, a failed write is still not thrown.
+  const quiet = new Store({
+    has: () => false,
+    getString: () => "",
+    putString: () => {
+      throw new Error("no");
+    },
+  });
+  checks += 1;
+  try {
+    quiet.stopForDay("stop-clinician", 5);
+  } catch (e) {
+    fail("a Store with no logger threw when the write failed: " + e);
+  }
+  is(stopHolding(quiet.current, 5), "stop-clinician", "and keeps the stop");
+}
+
+// The record cannot grow without end: the last 14 days of it are kept.
+{
+  const disk = new Map();
+  const io = {
+    has: (k) => disk.has(k),
+    getString: (k) => disk.get(k),
+    putString: (k, v) => disk.set(k, v),
+  };
+  const long = new Store(io);
+  long.setup("right", 3);
+  const three = (day) => {
+    long.add(day, session(held(true, true, true, true), 0, 0));
+    long.add(day, session(held(true, true, false, true), 2, 30.04, 2, 2, 30));
+    long.add(day, session(held(true, true, true, true), 4, 12.26, 1, 5, 41));
+  };
+  for (let day = 100; day < 140; day += 1) {
+    three(day);
+  }
+  is(long.current.days.length, 14, "forty days of sessions: the record keeps fourteen days");
+  is(long.current.days[0].day, 126, "the oldest day kept is thirteen before the newest");
+  is(long.current.days[13].day, 139, "and the newest is the last one done");
+  is(sessionsToday(long.current, 139).length, 3, "with every session of each day it keeps");
+  is(long.current.firstDay, 100, "the day of the first session is kept, though its record is not");
+  is(recordDays(long.current).length, 14, "the record card still has its days to draw");
+  is(lastSession(long.current).guideStep, 5, "and the last session still carries the next one's guide");
+  const after40 = disk.get(MEMORY_KEY).length;
+  for (let day = 140; day < 500; day += 1) {
+    three(day);
+  }
+  const after400 = disk.get(MEMORY_KEY).length;
+  is(long.current.days.length, 14, "four hundred days of sessions: still fourteen days");
+  isTrue(
+    after400 === after40,
+    "the stored text is no longer after 400 days than after 40: " + after40 + " and " + after400 + " characters",
+  );
+  is(new Store(io).current.days.length, 14, "and it reads back as fourteen days");
+
+  // The fourteen days are days of the calendar, not fourteen entries.
+  const gaps = new Store(null);
+  gaps.setup("right", 3);
+  gaps.add(100, session(held(true, true, true, true), 0, 0));
+  gaps.add(101, session(held(true, true, true, true), 0, 0));
+  gaps.add(114, session(held(true, true, true, true), 0, 0));
+  is(gaps.current.days.map((d) => d.day).join(" "), "101 114", "a day fourteen days before the newest is let go, one thirteen before is kept");
+
+  // Angles to 0.1 of a degree.
+  is(sessionsToday(long.current, 499)[1].driftDeg, 30, "30.04 degrees is kept as 30");
+  is(sessionsToday(long.current, 499)[2].driftDeg, 12.3, "12.26 degrees is kept as 12.3");
+  isTrue(!/\d\.\d\d/.test(disk.get(MEMORY_KEY)), "no number in the store carries more than one decimal");
+}
+
+// A store written before the rule loads as the same memory as its trimmed form.
+{
+  const days = [];
+  for (let day = 300; day < 330; day += 1) {
+    days.push({ day: day, sessions: [session(held(true, true, true, true), 3, 21.4567, 1, 3, 21.4567)] });
+  }
+  const before = {
+    version: 1,
+    ear: "left",
+    sessionsADay: 2,
+    setupDone: true,
+    flatAskedOnDay: 329,
+    stopCard: "stop-flat",
+    stopDay: 329,
+    stopUntilSetup: true,
+    firstDay: 300,
+    ended: false,
+    spinAskedOnDay: 329,
+    weekShownOnDay: 329,
+    days: days,
+  };
+  const loaded = decode(JSON.stringify(before));
+  is(loaded.days.length, 14, "thirty days written before the rule load as fourteen");
+  is(loaded.days[0].day, 316, "the last fourteen");
+  is(loaded.days[0].sessions[0].driftDeg, 21.5, "with their angles to 0.1 of a degree");
+  is(loaded.days[0].sessions[0].guideDeg, 21.5, "the guide's too");
+  is(loaded.firstDay, 300, "the first day is as it was written");
+  is(stopHolding(loaded, 400), "stop-flat", "and so is the stop");
+  is(loaded.ear + " " + loaded.sessionsADay, "left 2", "and the setup");
+  const trimmed = encode(loaded);
+  is(JSON.stringify(decode(trimmed)), JSON.stringify(loaded), "its trimmed form loads as the same memory");
+  isTrue(trimmed.length < JSON.stringify(before).length / 2, "and is less than half the size");
+
+  // Written before the first day was kept: the first day is the oldest record
+  // of the whole store, read before the old days are let go.
+  const older = { ...before };
+  delete older.firstDay;
+  is(decode(JSON.stringify(older)).firstDay, 300, "an older store's first day is its oldest record's, not the oldest one kept");
+}
+if (failures === failuresBeforeWrites) {
+  ok("failed writes are logged, not thrown; fourteen days are kept; an untrimmed store loads the same");
+}
 
 // ---------------------------------------------------------------- the verdict
 

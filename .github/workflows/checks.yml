@@ -54,5 +54,9 @@ jobs:
         run: node tests/unit/programme.test.mjs
       - name: Every spoken line has an id, for both ears, and the list to record matches
         run: node tests/unit/voice.test.mjs
+      - name: What the flow decides (the day across midnight, the stops, a failed write, a quick second press)
+        run: node tests/unit/flowrule.test.mjs
+      - name: When the Lens speaks (a step line is not cut off, the Moved line at most once in 6 s)
+        run: node tests/unit/speech.test.mjs
       - name: The generated LEAF tests are current with the control set
         run: node tests/tools/gen-controlset.mjs --check

@@ -5,8 +5,8 @@
  "log": "LensStudioLog-2026-12-01-07-59-42-744-92ddd.txt",
  "replay_speed": 6,
  "fixed_step_s": 0.03333333333333333,
- "scenarios": 34,
- "passed": 34,
+ "scenarios": 35,
+ "passed": 35,
  "failed": 0,
  "ablation": {
   "about": "Holds each mode called complete on the same recorded paths, and how many of them it called complete with the face outside the step's own tolerance from epley-targets.json. Step 5 is judged on elevation only, as the rule judges it.",
@@ -70,10 +70,10 @@
    "leaf_id": "otohome-c1-head-aware",
    "scenario": "C1",
    "mode": "head-aware",
-   "ran_at": "11:41:19.427",
+   "ran_at": "13:58:14.694",
    "verdict": "PASSED",
-   "wall_s": 25.771,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.771s][otohome-c1-head-aware] PASSED",
+   "wall_s": 26.256,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 26.256s][otohome-c1-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=142.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
@@ -177,11 +177,11 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.30 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.60 s, counting from 2.27 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.73 s, counting from 10.40 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.63 s, counting from 10.43 s)",
      "ok": true
     },
     {
@@ -189,11 +189,11 @@
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.70 s, counting from 77.37 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.63 s, counting from 77.40 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 109.70 s, counting from 110.90 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 109.67 s, counting from 110.90 s)",
      "ok": true
     },
     {
@@ -209,28 +209,23 @@
      "ok": true
     },
     {
-     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
      "ok": true
     },
     {
-     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 5 times",
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 0 times for 5 entries, 0 of them held back and 5 never said because the count had begun",
      "ok": true
     }
    ],
    "said": [
     "step-1-right",
-    "hold-still",
     "step-2-right",
-    "hold-still",
     "ten-seconds",
     "step-3-right",
-    "hold-still",
     "ten-seconds",
     "step-4-right",
-    "hold-still",
     "ten-seconds",
     "step-5",
-    "hold-still",
     "ten-seconds"
    ],
    "steps": [
@@ -355,14 +350,14 @@
    "leaf_id": "otohome-c1-timer-only",
    "scenario": "C1",
    "mode": "timer-only",
-   "ran_at": "11:42:13.945",
+   "ran_at": "13:59:06.843",
    "verdict": "PASSED",
-   "wall_s": 23.098,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.098s][otohome-c1-timer-only] PASSED",
+   "wall_s": 23.123,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.123s][otohome-c1-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=142.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
-   "session_s": 126.97,
+   "session_s": 126.93,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
@@ -454,11 +449,11 @@
      "ok": true
     },
     {
-     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
      "ok": true
     },
     {
-     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 0 times",
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 0 times for 0 entries, 0 of them held back and 0 never said because the count had begun",
      "ok": true
     }
    ],
@@ -590,10 +585,10 @@
    "leaf_id": "otohome-c1b-head-aware",
    "scenario": "C1b",
    "mode": "head-aware",
-   "ran_at": "11:43:00.206",
+   "ran_at": "13:59:54.801",
    "verdict": "PASSED",
-   "wall_s": 25.547,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.547s][otohome-c1b-head-aware] PASSED",
+   "wall_s": 25.572,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.572s][otohome-c1b-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=141.32 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 141.32,
@@ -697,23 +692,23 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.57 s, counting from 2.20 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.20 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.70 s, counting from 10.37 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.67 s, counting from 10.37 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.13 s, counting from 44.00 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.13 s, counting from 43.97 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.60 s, counting from 77.40 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.67 s, counting from 77.33 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 109.20 s, counting from 109.87 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 109.27 s, counting from 109.80 s)",
      "ok": true
     },
     {
@@ -729,28 +724,23 @@
      "ok": true
     },
     {
-     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
      "ok": true
     },
     {
-     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 5 times",
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 0 times for 5 entries, 0 of them held back and 5 never said because the count had begun",
      "ok": true
     }
    ],
    "said": [
     "step-1-right",
-    "hold-still",
     "step-2-right",
-    "hold-still",
     "ten-seconds",
     "step-3-right",
-    "hold-still",
     "ten-seconds",
     "step-4-right",
-    "hold-still",
     "ten-seconds",
     "step-5",
-    "hold-still",
     "ten-seconds"
    ],
    "steps": [
@@ -875,10 +865,10 @@
    "leaf_id": "otohome-c1b-timer-only",
    "scenario": "C1b",
    "mode": "timer-only",
-   "ran_at": "11:43:47.883",
+   "ran_at": "14:00:45.449",
    "verdict": "PASSED",
-   "wall_s": 23.12,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.120s][otohome-c1b-timer-only] PASSED",
+   "wall_s": 23.121,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.121s][otohome-c1b-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=141.32 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 141.32,
@@ -974,11 +964,11 @@
      "ok": true
     },
     {
-     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
      "ok": true
     },
     {
-     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 0 times",
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 0 times for 0 entries, 0 of them held back and 0 never said because the count had begun",
      "ok": true
     }
    ],
@@ -1110,10 +1100,10 @@
    "leaf_id": "otohome-c2-head-aware",
    "scenario": "C2",
    "mode": "head-aware",
-   "ran_at": "10:58:11.467",
+   "ran_at": "14:01:33.669",
    "verdict": "PASSED",
-   "wall_s": 36.653,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 36.653s][otohome-c2-head-aware] PASSED",
+   "wall_s": 36.821,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 36.821s][otohome-c2-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=205.34 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 205.34,
@@ -1225,23 +1215,23 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.37 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.20 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 10.40 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.70 s, counting from 10.47 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.20 s, counting from 43.90 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.23 s, counting from 43.87 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 136.77 s, counting from 137.30 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 136.70 s, counting from 137.37 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 172.53 s, counting from 173.83 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 172.60 s, counting from 173.87 s)",
      "ok": true
     },
     {
@@ -1257,22 +1247,19 @@
      "ok": true
     },
     {
-     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
      "ok": true
     },
     {
-     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 5 times",
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 2 times for 5 entries, 0 of them held back and 3 never said because the count had begun",
      "ok": true
     }
    ],
    "said": [
     "step-1-right",
-    "hold-still",
     "step-2-right",
-    "hold-still",
     "ten-seconds",
     "step-3-right",
-    "hold-still",
     "ten-seconds",
     "step-4-right",
     "hold-still",
@@ -1408,22 +1395,22 @@
    "leaf_id": "otohome-c2-timer-only",
    "scenario": "C2",
    "mode": "timer-only",
-   "ran_at": "08:56:02.422",
+   "ran_at": "14:02:35.705",
    "verdict": "PASSED",
-   "wall_s": 23.13,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.130s][otohome-c2-timer-only] PASSED",
+   "wall_s": 23.11,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.110s][otohome-c2-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=205.34 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 205.34,
-   "session_s": 126.93,
+   "session_s": 127,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
    "source": null,
    "stand_in": null,
-   "start_step": null,
-   "checks_run": 18,
+   "start_step": 1,
+   "checks_run": 23,
    "problems": [],
    "checks": [
     {
@@ -1497,9 +1484,39 @@
     {
      "text": "step 5 recorded no drift, so it must never show Moved",
      "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-right step-2-right step-3-right step-4-right step-5",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:1 4:1 5:1)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 0 times for 0 entries, 0 of them held back and 0 never said because the count had begun",
+     "ok": true
     }
    ],
-   "said": [],
+   "said": [
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds"
+   ],
    "steps": [
     {
      "step": 1,
@@ -1621,10 +1638,10 @@
    "leaf_id": "otohome-c3-head-aware",
    "scenario": "C3",
    "mode": "head-aware",
-   "ran_at": "10:49:29.814",
+   "ran_at": "14:03:24.313",
    "verdict": "PASSED",
-   "wall_s": 32.463,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 32.463s][otohome-c3-head-aware] PASSED",
+   "wall_s": 33.01,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 33.010s][otohome-c3-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=182.37 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 182.37,
@@ -1732,23 +1749,23 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.23 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.57 s, counting from 2.20 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 50.13 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.67 s, counting from 50.13 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 83.13 s, counting from 84.00 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 83.10 s, counting from 83.90 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 116.63 s, counting from 117.33 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 116.63 s, counting from 117.30 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 149.63 s, counting from 150.97 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 149.67 s, counting from 150.83 s)",
      "ok": true
     },
     {
@@ -1764,28 +1781,24 @@
      "ok": true
     },
     {
-     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
      "ok": true
     },
     {
-     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 5 times",
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 1 times for 5 entries, 1 of them held back and 4 never said because the count had begun",
      "ok": true
     }
    ],
    "said": [
     "step-1-right",
-    "hold-still",
     "step-2-right",
     "hold-still",
     "ten-seconds",
     "step-3-right",
-    "hold-still",
     "ten-seconds",
     "step-4-right",
-    "hold-still",
     "ten-seconds",
     "step-5",
-    "hold-still",
     "ten-seconds"
    ],
    "steps": [
@@ -1911,22 +1924,22 @@
    "leaf_id": "otohome-c3-timer-only",
    "scenario": "C3",
    "mode": "timer-only",
-   "ran_at": "08:57:19.608",
+   "ran_at": "14:04:22.748",
    "verdict": "PASSED",
-   "wall_s": 23.087,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.087s][otohome-c3-timer-only] PASSED",
+   "wall_s": 23.097,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.097s][otohome-c3-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=182.37 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 182.37,
-   "session_s": 127.03,
+   "session_s": 126.93,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
    "capped_s": 0,
    "source": null,
    "stand_in": null,
-   "start_step": null,
-   "checks_run": 18,
+   "start_step": 1,
+   "checks_run": 23,
    "problems": [],
    "checks": [
     {
@@ -2000,9 +2013,39 @@
     {
      "text": "step 5 recorded no drift, so it must never show Moved",
      "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-right step-2-right step-3-right step-4-right step-5",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:1 4:1 5:1)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 0 times for 0 entries, 0 of them held back and 0 never said because the count had begun",
+     "ok": true
     }
    ],
-   "said": [],
+   "said": [
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds"
+   ],
    "steps": [
     {
      "step": 1,
@@ -2121,10 +2164,10 @@
    "leaf_id": "otohome-c4-head-aware",
    "scenario": "C4",
    "mode": "head-aware",
-   "ran_at": "08:57:56.242",
+   "ran_at": "14:05:11.667",
    "verdict": "PASSED",
-   "wall_s": 11.31,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.310s][otohome-c4-head-aware] PASSED",
+   "wall_s": 11.373,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.373s][otohome-c4-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=54.35 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 54.35,
@@ -2135,8 +2178,8 @@
    "capped_s": 0,
    "source": null,
    "stand_in": null,
-   "start_step": null,
-   "checks_run": 9,
+   "start_step": 1,
+   "checks_run": 14,
    "problems": [],
    "checks": [
     {
@@ -2172,11 +2215,34 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.23 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.57 s, counting from 2.20 s)",
+     "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-right step-2-right",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:0)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 0 times for 1 entries, 0 of them held back and 1 never said because the count had begun",
      "ok": true
     }
    ],
-   "said": [],
+   "said": [
+    "step-1-right",
+    "step-2-right"
+   ],
    "steps": [
     {
      "step": 1,
@@ -2228,10 +2294,10 @@
    "leaf_id": "otohome-c4-timer-only",
    "scenario": "C4",
    "mode": "timer-only",
-   "ran_at": "10:57:21.387",
+   "ran_at": "14:05:46.280",
    "verdict": "PASSED",
-   "wall_s": 11.321,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.321s][otohome-c4-timer-only] PASSED",
+   "wall_s": 11.32,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.320s][otohome-c4-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=54.35 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 54.35,
@@ -2303,11 +2369,11 @@
      "ok": true
     },
     {
-     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
      "ok": true
     },
     {
-     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 0 times",
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 0 times for 0 entries, 0 of them held back and 0 never said because the count had begun",
      "ok": true
     }
    ],
@@ -2392,10 +2458,10 @@
    "leaf_id": "otohome-c5-head-aware",
    "scenario": "C5",
    "mode": "head-aware",
-   "ran_at": "10:47:49.070",
+   "ran_at": "14:06:21.655",
    "verdict": "PASSED",
-   "wall_s": 27.314,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 27.314s][otohome-c5-head-aware] PASSED",
+   "wall_s": 27.911,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 27.911s][otohome-c5-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=151.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 151.4,
@@ -2503,19 +2569,19 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.60 s, counting from 2.27 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.30 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.63 s, counting from 10.43 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.67 s, counting from 10.47 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.10 s, counting from 43.93 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.13 s, counting from 43.93 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 85.73 s, counting from 86.37 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 85.67 s, counting from 86.33 s)",
      "ok": true
     },
     {
@@ -2535,22 +2601,19 @@
      "ok": true
     },
     {
-     "text": "the Moved line once for each time a step showed Moved (step:said of shown 3:1 of 1)",
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: said 1 times for 1 times shown",
      "ok": true
     },
     {
-     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 7 times",
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 3 times for 7 entries, 0 of them held back and 4 never said because the count had begun",
      "ok": true
     }
    ],
    "said": [
     "step-1-right",
-    "hold-still",
     "step-2-right",
-    "hold-still",
     "ten-seconds",
     "step-3-right",
-    "hold-still",
     "hold-still",
     "moved",
     "hold-still",
@@ -2559,7 +2622,6 @@
     "hold-still",
     "ten-seconds",
     "step-5",
-    "hold-still",
     "ten-seconds"
    ],
    "steps": [
@@ -2698,14 +2760,14 @@
    "leaf_id": "otohome-c5-timer-only",
    "scenario": "C5",
    "mode": "timer-only",
-   "ran_at": "10:56:29.174",
+   "ran_at": "14:07:16.938",
    "verdict": "PASSED",
-   "wall_s": 23.09,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.090s][otohome-c5-timer-only] PASSED",
+   "wall_s": 23.116,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.116s][otohome-c5-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=151.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 151.4,
-   "session_s": 127.13,
+   "session_s": 126.93,
    "frozen": false,
    "session_complete": true,
    "capped_frames": 0,
@@ -2797,11 +2859,11 @@
      "ok": true
     },
     {
-     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
      "ok": true
     },
     {
-     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 0 times",
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 0 times for 0 entries, 0 of them held back and 0 never said because the count had begun",
      "ok": true
     }
    ],
@@ -2933,10 +2995,10 @@
    "leaf_id": "otohome-c6a-head-aware",
    "scenario": "C6a",
    "mode": "head-aware",
-   "ran_at": "08:59:55.510",
+   "ran_at": "14:08:29.299",
    "verdict": "PASSED",
-   "wall_s": 20.951,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.951s][otohome-c6a-head-aware] PASSED",
+   "wall_s": 20.902,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.902s][otohome-c6a-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.58 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 111.58,
@@ -2947,8 +3009,8 @@
    "capped_s": 0,
    "source": null,
    "stand_in": null,
-   "start_step": null,
-   "checks_run": 19,
+   "start_step": 1,
+   "checks_run": 24,
    "problems": [],
    "checks": [
     {
@@ -3012,23 +3074,53 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.53 s, counting from 2.33 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.30 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.73 s, counting from 10.37 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.63 s, counting from 10.47 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.97 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 44.00 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.63 s, counting from 77.10 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.63 s, counting from 77.03 s)",
+     "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-right step-2-right step-3-right step-4-right step-5",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:1 4:1 5:0)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 1 times for 4 entries, 1 of them held back and 3 never said because the count had begun",
      "ok": true
     }
    ],
-   "said": [],
+   "said": [
+    "step-1-right",
+    "hold-still",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5"
+   ],
    "steps": [
     {
      "step": 1,
@@ -3140,10 +3232,10 @@
    "leaf_id": "otohome-c6a-timer-only",
    "scenario": "C6a",
    "mode": "timer-only",
-   "ran_at": "09:00:28.858",
+   "ran_at": "14:09:16.261",
    "verdict": "PASSED",
-   "wall_s": 20.916,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.916s][otohome-c6a-timer-only] PASSED",
+   "wall_s": 20.909,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.909s][otohome-c6a-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.58 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 111.58,
@@ -3154,8 +3246,8 @@
    "capped_s": 0,
    "source": null,
    "stand_in": null,
-   "start_step": null,
-   "checks_run": 16,
+   "start_step": 1,
+   "checks_run": 21,
    "problems": [],
    "checks": [
     {
@@ -3221,9 +3313,38 @@
     {
      "text": "step 5 recorded no drift, so it must never show Moved",
      "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-right step-2-right step-3-right step-4-right step-5",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:1 4:1 5:0)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 0 times for 0 entries, 0 of them held back and 0 never said because the count had begun",
+     "ok": true
     }
    ],
-   "said": [],
+   "said": [
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5"
+   ],
    "steps": [
     {
      "step": 1,
@@ -3339,10 +3460,10 @@
    "leaf_id": "otohome-c6b-head-aware",
    "scenario": "C6b",
    "mode": "head-aware",
-   "ran_at": "09:01:01.540",
+   "ran_at": "14:10:03.296",
    "verdict": "PASSED",
-   "wall_s": 20.892,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.892s][otohome-c6b-head-aware] PASSED",
+   "wall_s": 20.918,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.918s][otohome-c6b-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.55 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 111.55,
@@ -3353,8 +3474,8 @@
    "capped_s": 0,
    "source": null,
    "stand_in": null,
-   "start_step": null,
-   "checks_run": 17,
+   "start_step": 1,
+   "checks_run": 22,
    "problems": [],
    "checks": [
     {
@@ -3414,19 +3535,47 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.60 s, counting from 2.30 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.57 s, counting from 2.27 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 10.37 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.67 s, counting from 10.47 s)",
      "ok": true
     },
     {
      "text": "step 3 showed Hold still before it began Counting (at 43.10 s, counting from 43.87 s)",
      "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-right step-2-right step-3-right step-4-right",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:1 4:0)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 1 times for 3 entries, 1 of them held back and 2 never said because the count had begun",
+     "ok": true
     }
    ],
-   "said": [],
+   "said": [
+    "step-1-right",
+    "hold-still",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right"
+   ],
    "steps": [
     {
      "step": 1,
@@ -3520,10 +3669,10 @@
    "leaf_id": "otohome-c6b-timer-only",
    "scenario": "C6b",
    "mode": "timer-only",
-   "ran_at": "09:02:23.536",
+   "ran_at": "14:10:50.133",
    "verdict": "PASSED",
-   "wall_s": 20.894,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.894s][otohome-c6b-timer-only] PASSED",
+   "wall_s": 20.875,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.875s][otohome-c6b-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.55 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 111.55,
@@ -3534,8 +3683,8 @@
    "capped_s": 0,
    "source": null,
    "stand_in": null,
-   "start_step": null,
-   "checks_run": 16,
+   "start_step": 1,
+   "checks_run": 21,
    "problems": [],
    "checks": [
     {
@@ -3601,9 +3750,38 @@
     {
      "text": "step 5 recorded no drift, so it must never show Moved",
      "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-right step-2-right step-3-right step-4-right step-5",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:1 4:1 5:0)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 0 times for 0 entries, 0 of them held back and 0 never said because the count had begun",
+     "ok": true
     }
    ],
-   "said": [],
+   "said": [
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5"
+   ],
    "steps": [
     {
      "step": 1,
@@ -3719,10 +3897,10 @@
    "leaf_id": "otohome-c6c-head-aware",
    "scenario": "C6c",
    "mode": "head-aware",
-   "ran_at": "10:50:35.513",
+   "ran_at": "14:11:37.916",
    "verdict": "PASSED",
-   "wall_s": 20.87,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.870s][otohome-c6c-head-aware] PASSED",
+   "wall_s": 21.526,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 21.526s][otohome-c6c-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=6.00 freeze=111.68 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 111.68,
@@ -3802,19 +3980,19 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.57 s, counting from 2.30 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.60 s, counting from 2.23 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.67 s, counting from 10.47 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 10.43 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.97 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.87 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.67 s, counting from 77.20 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.63 s, counting from 77.13 s)",
      "ok": true
     },
     {
@@ -3830,25 +4008,21 @@
      "ok": true
     },
     {
-     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
      "ok": true
     },
     {
-     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 4 times",
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 0 times for 4 entries, 0 of them held back and 4 never said because the count had begun",
      "ok": true
     }
    ],
    "said": [
     "step-1-right",
-    "hold-still",
     "step-2-right",
-    "hold-still",
     "ten-seconds",
     "step-3-right",
-    "hold-still",
     "ten-seconds",
     "step-4-right",
-    "hold-still",
     "ten-seconds",
     "step-5"
    ],
@@ -3964,10 +4138,10 @@
    "leaf_id": "otohome-c6c-timer-only",
    "scenario": "C6c",
    "mode": "timer-only",
-   "ran_at": "09:03:32.519",
+   "ran_at": "14:12:25.832",
    "verdict": "PASSED",
-   "wall_s": 20.979,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.979s][otohome-c6c-timer-only] PASSED",
+   "wall_s": 21.59,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 21.590s][otohome-c6c-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=6.00 freeze=111.68 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 111.68,
@@ -3978,8 +4152,8 @@
    "capped_s": 0,
    "source": null,
    "stand_in": null,
-   "start_step": null,
-   "checks_run": 15,
+   "start_step": 1,
+   "checks_run": 20,
    "problems": [],
    "checks": [
     {
@@ -4041,9 +4215,38 @@
     {
      "text": "step 5 recorded no drift, so it must never show Moved",
      "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-right step-2-right step-3-right step-4-right step-5",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:1 4:1 5:0)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 0 times for 0 entries, 0 of them held back and 0 never said because the count had begun",
+     "ok": true
     }
    ],
-   "said": [],
+   "said": [
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5"
+   ],
    "steps": [
     {
      "step": 1,
@@ -4155,10 +4358,10 @@
    "leaf_id": "otohome-c7-head-aware",
    "scenario": "C7",
    "mode": "head-aware",
-   "ran_at": "10:48:40.877",
+   "ran_at": "14:13:20.046",
    "verdict": "PASSED",
-   "wall_s": 25.701,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.701s][otohome-c7-head-aware] PASSED",
+   "wall_s": 25.727,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.727s][otohome-c7-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=head-aware speed=6.00 freeze=142.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
@@ -4262,23 +4465,23 @@
      "ok": true
     },
     {
-     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.20 s)",
+     "text": "step 1 showed Hold still before it began Counting (at 1.50 s, counting from 2.30 s)",
      "ok": true
     },
     {
-     "text": "step 2 showed Hold still before it began Counting (at 9.60 s, counting from 10.40 s)",
+     "text": "step 2 showed Hold still before it began Counting (at 9.70 s, counting from 10.50 s)",
      "ok": true
     },
     {
-     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.90 s)",
+     "text": "step 3 showed Hold still before it began Counting (at 43.17 s, counting from 43.87 s)",
      "ok": true
     },
     {
-     "text": "step 4 showed Hold still before it began Counting (at 76.60 s, counting from 77.37 s)",
+     "text": "step 4 showed Hold still before it began Counting (at 76.60 s, counting from 77.33 s)",
      "ok": true
     },
     {
-     "text": "step 5 showed Hold still before it began Counting (at 109.70 s, counting from 110.90 s)",
+     "text": "step 5 showed Hold still before it began Counting (at 109.77 s, counting from 110.93 s)",
      "ok": true
     },
     {
@@ -4294,11 +4497,11 @@
      "ok": true
     },
     {
-     "text": "the Moved line once for each time a step showed Moved: no step did, and it was never said",
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
      "ok": true
     },
     {
-     "text": "\"Hold still.\" on entering Hold still and not again within 4 s: said 5 times",
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 1 times for 5 entries, 1 of them held back and 4 never said because the count had begun",
      "ok": true
     }
    ],
@@ -4306,16 +4509,12 @@
     "step-1-left",
     "hold-still",
     "step-2-left",
-    "hold-still",
     "ten-seconds",
     "step-3-left",
-    "hold-still",
     "ten-seconds",
     "step-4-left",
-    "hold-still",
     "ten-seconds",
     "step-5",
-    "hold-still",
     "ten-seconds"
    ],
    "steps": [
@@ -4440,10 +4639,10 @@
    "leaf_id": "otohome-c7-timer-only",
    "scenario": "C7",
    "mode": "timer-only",
-   "ran_at": "09:04:46.371",
+   "ran_at": "14:14:12.871",
    "verdict": "PASSED",
-   "wall_s": 23.097,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.097s][otohome-c7-timer-only] PASSED",
+   "wall_s": 23.045,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 23.045s][otohome-c7-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=timer-only speed=6.00 freeze=142.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": 6,
    "path_end_s": 142.4,
@@ -4454,8 +4653,8 @@
    "capped_s": 0,
    "source": null,
    "stand_in": null,
-   "start_step": null,
-   "checks_run": 17,
+   "start_step": 1,
+   "checks_run": 22,
    "problems": [],
    "checks": [
     {
@@ -4525,9 +4724,39 @@
     {
      "text": "step 5 recorded no drift, so it must never show Moved",
      "ok": true
+    },
+    {
+     "text": "said each shown step's own line once, in order: step-1-left step-2-left step-3-left step-4-left step-5",
+     "ok": true
+    },
+    {
+     "text": "said nothing that belongs to another moment",
+     "ok": true
+    },
+    {
+     "text": "\"Ten seconds left.\" once in each hold over 10 s that reached its last 10 s, never in another (step:times 1:0 2:1 3:1 4:1 5:1)",
+     "ok": true
+    },
+    {
+     "text": "the Moved line when a step showed Moved, and not again within 6 s: no step did, and it was never said",
+     "ok": true
+    },
+    {
+     "text": "\"Hold still.\" on entering Hold still, after the step's own line has had 2 s, and not again within 4 s: said 0 times for 0 entries, 0 of them held back and 0 never said because the count had begun",
+     "ok": true
     }
    ],
-   "said": [],
+   "said": [
+    "step-1-left",
+    "step-2-left",
+    "ten-seconds",
+    "step-3-left",
+    "ten-seconds",
+    "step-4-left",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds"
+   ],
    "steps": [
     {
      "step": 1,
@@ -4645,10 +4874,10 @@
    "leaf_id": "otohome-c8-ui",
    "scenario": "C8",
    "mode": "both-modes",
-   "ran_at": "10:44:49.544",
+   "ran_at": "14:15:04.845",
    "verdict": "PASSED",
-   "wall_s": 3.468,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [  3.468s][otohome-c8-ui] PASSED",
+   "wall_s": 3.784,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  3.784s][otohome-c8-ui] PASSED",
    "session_start_line": null,
    "replay_speed": null,
    "path_end_s": null,
@@ -4745,10 +4974,10 @@
    "leaf_id": "otohome-c9-head-aware",
    "scenario": "C9",
    "mode": "head-aware",
-   "ran_at": "10:51:17.623",
+   "ran_at": "14:16:00.464",
    "verdict": "PASSED",
-   "wall_s": 42.809,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 42.809s][otohome-c9-head-aware] PASSED",
+   "wall_s": 44.986,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 44.986s][otohome-c9-head-aware] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=3.00 freeze=50.00 calibration=replay-identity depth=on guide=step3@30deg",
    "replay_speed": null,
    "path_end_s": null,
@@ -4843,12 +5072,9 @@
    "said": [
     "calibrate",
     "step-1-right",
-    "hold-still",
     "step-2-right",
-    "hold-still",
     "ten-seconds",
     "step-3-right",
-    "hold-still",
     "hold-still",
     "moved",
     "hold-still",
@@ -4857,16 +5083,13 @@
     "hold-still",
     "ten-seconds",
     "step-5",
-    "hold-still",
     "ten-seconds",
     "calibrate",
     "step-1-right",
     "hold-still",
     "step-2-right",
-    "hold-still",
     "ten-seconds",
-    "guide",
-    "hold-still"
+    "guide"
    ],
    "steps": [],
    "timer_at": [],
@@ -4880,10 +5103,10 @@
    "leaf_id": "otohome-c9-timer-only",
    "scenario": "C9",
    "mode": "timer-only",
-   "ran_at": "10:52:23.564",
+   "ran_at": "14:17:20.174",
    "verdict": "PASSED",
-   "wall_s": 40.117,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 40.117s][otohome-c9-timer-only] PASSED",
+   "wall_s": 41.947,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 41.947s][otohome-c9-timer-only] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=3.00 freeze=50.00 calibration=replay-identity depth=on guide=none",
    "replay_speed": null,
    "path_end_s": null,
@@ -4992,10 +5215,10 @@
    "leaf_id": "otohome-stop-control",
    "scenario": "Stop",
    "mode": "both-modes",
-   "ran_at": "10:53:28.490",
+   "ran_at": "14:18:36.988",
    "verdict": "PASSED",
-   "wall_s": 9.442,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [  9.442s][otohome-stop-control] PASSED",
+   "wall_s": 9.329,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  9.329s][otohome-stop-control] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=head-aware speed=4.00 freeze=142.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": null,
    "path_end_s": null,
@@ -5063,7 +5286,7 @@
      "ok": true
     },
     {
-     "text": "the session clock stopped where Stop was pressed = \"4.50\", expected \"4.50\"",
+     "text": "the session clock stopped where Stop was pressed = \"4.13\", expected \"4.13\"",
      "ok": true
     },
     {
@@ -5112,10 +5335,10 @@
    "leaf_id": "otohome-safety-2-yes",
    "scenario": "safety-2-yes",
    "mode": "both-modes",
-   "ran_at": "10:08:09.485",
+   "ran_at": "14:19:47.190",
    "verdict": "PASSED",
-   "wall_s": 5.393,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [  5.393s][otohome-safety-2-yes] PASSED",
+   "wall_s": 4.492,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [  4.492s][otohome-safety-2-yes] PASSED",
    "session_start_line": null,
    "replay_speed": null,
    "path_end_s": null,
@@ -5220,10 +5443,10 @@
    "leaf_id": "otohome-flat-yes",
    "scenario": "flat-yes",
    "mode": "both-modes",
-   "ran_at": "10:07:10.858",
+   "ran_at": "14:20:23.961",
    "verdict": "PASSED",
-   "wall_s": 8.766,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [  8.766s][otohome-flat-yes] PASSED",
+   "wall_s": 14.344,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 14.344s][otohome-flat-yes] PASSED",
    "session_start_line": null,
    "replay_speed": null,
    "path_end_s": null,
@@ -5235,7 +5458,7 @@
    "source": null,
    "stand_in": null,
    "start_step": null,
-   "checks_run": 17,
+   "checks_run": 41,
    "problems": [],
    "checks": [
     {
@@ -5283,6 +5506,22 @@
      "ok": true
     },
     {
+     "text": "it carries Close and the way to the clinician's setup = \"[\\\"Close\\\",\\\"Set up again with my clinician\\\"]\", expected \"[\\\"Close\\\",\\\"Set up again with my clinician\\\"]\"",
+     "ok": true
+    },
+    {
+     "text": "Close leaves nothing up = \"\", expected \"\"",
+     "ok": true
+    },
+    {
+     "text": "and the flow at rest = \"idle\", expected \"idle\"",
+     "ok": true
+    },
+    {
+     "text": "the stop stands after Close",
+     "ok": true
+    },
+    {
      "text": "a new start the same day shows it again = \"stop-flat\", expected \"stop-flat\"",
      "ok": true
     },
@@ -5295,15 +5534,95 @@
      "ok": true
     },
     {
-     "text": "Close opens the clinician's screen = \"setup\", expected \"setup\"",
+     "text": "\"Set up again with my clinician\" opens the clinician's screen = \"setup\", expected \"setup\"",
      "ok": true
     },
     {
-     "text": "the setup done again lifts the stop = \"safety-1\", expected \"safety-1\"",
+     "text": "with no ear marked and no count marked = \"{\\\"ear\\\":\\\"\\\",\\\"sessionsADay\\\":0}\", expected \"{\\\"ear\\\":\\\"\\\",\\\"sessionsADay\\\":0}\"",
      "ok": true
     },
     {
-     "text": "and the stop is forgotten with it",
+     "text": "and no Start to press: [\"Left\",\"Right\",\"2\",\"3\",\"4\"]",
+     "ok": true
+    },
+    {
+     "text": "opening it lifts nothing",
+     "ok": true
+    },
+    {
+     "text": "with only the ear chosen there is still no Start, and the stop stands",
+     "ok": true
+    },
+    {
+     "text": "with both chosen, Start is offered",
+     "ok": true
+    },
+    {
+     "text": "and the stop still stands until it is pressed",
+     "ok": true
+    },
+    {
+     "text": "Start on the setup done again goes on to the safety screens = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "and that is what lifts the stop",
+     "ok": true
+    },
+    {
+     "text": "the ear chosen again is the ear kept = \"left\", expected \"left\"",
+     "ok": true
+    },
+    {
+     "text": "a second time, on one day: the card after Yes = \"stop-flat\", expected \"stop-flat\"",
+     "ok": true
+    },
+    {
+     "text": "the question is on record as asked that day",
+     "ok": true
+    },
+    {
+     "text": "\"Set up again with my clinician\" opens the clinician's screen = \"setup\", expected \"setup\"",
+     "ok": true
+    },
+    {
+     "text": "with no ear marked and no count marked = \"{\\\"ear\\\":\\\"\\\",\\\"sessionsADay\\\":0}\", expected \"{\\\"ear\\\":\\\"\\\",\\\"sessionsADay\\\":0}\"",
+     "ok": true
+    },
+    {
+     "text": "and no Start to press: [\"Left\",\"Right\",\"2\",\"3\",\"4\"]",
+     "ok": true
+    },
+    {
+     "text": "opening it lifts nothing",
+     "ok": true
+    },
+    {
+     "text": "with only the ear chosen there is still no Start, and the stop stands",
+     "ok": true
+    },
+    {
+     "text": "with both chosen, Start is offered",
+     "ok": true
+    },
+    {
+     "text": "and the stop still stands until it is pressed",
+     "ok": true
+    },
+    {
+     "text": "Start on the setup done again goes on to the safety screens = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "and that is what lifts the stop",
+     "ok": true
+    },
+    {
+     "text": "after the setup is done again the lying-flat question is asked again the same day = \"flat-question\", expected \"flat-question\"",
+     "ok": true
+    },
+    {
+     "text": "and no ring before it is answered",
      "ok": true
     }
    ],
@@ -5313,14 +5632,14 @@
    "title": "\"Yes\" to the lying-flat question stops the program until setup is done again",
    "side": "right",
    "kind": "beyond the control set",
-   "expected": "clinical-spec.md 2.3: \"If yes: stop the Epley program and contact the clinician.\" The stop does not end with the day; only doing the clinician setup again lifts it.",
+   "expected": "clinical-spec.md 2.3: \"If yes: stop the Epley program and contact the clinician.\" The stop does not end with the day; only doing the clinician setup again lifts it. Close is not the way there: it closes the card. The card's second button, \"Set up again with my clinician\", opens the setup with nothing chosen and no Start until both rows are, and that Start is what lifts the stop. The lying-flat question is then asked again, even the same day.",
    "expected_session_complete": null
   },
   {
    "leaf_id": "otohome-double-pinch",
    "scenario": "double-pinch",
    "mode": "both-modes",
-   "ran_at": "10:39:49.897",
+   "ran_at": "14:21:09.015",
    "verdict": "PASSED",
    "wall_s": 3.53,
    "scenario_manager_line": "[DefaultLeafScenarioManager] [  3.530s][otohome-double-pinch] PASSED",
@@ -5339,7 +5658,7 @@
    "problems": [],
    "checks": [
     {
-     "text": "the second pinch landed 0.17 s after safety-2 appeared, inside the 0.4 s it ignores (attempt 1)",
+     "text": "the second pinch landed 0.18 s after safety-2 appeared, inside the 0.4 s it ignores (attempt 1)",
      "ok": true
     },
     {
@@ -5376,10 +5695,10 @@
    "leaf_id": "otohome-clinician-setup",
    "scenario": "clinician-setup",
    "mode": "both-modes",
-   "ran_at": "10:10:00.673",
+   "ran_at": "14:21:47.730",
    "verdict": "PASSED",
-   "wall_s": 21.543,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 21.543s][otohome-clinician-setup] PASSED",
+   "wall_s": 20.731,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 20.731s][otohome-clinician-setup] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=left step=1 mode=replay rule=head-aware speed=12.00 freeze=146.40 calibration=replay-identity depth=on guide=none",
    "replay_speed": null,
    "path_end_s": null,
@@ -5459,7 +5778,18 @@
      "ok": true
     }
    ],
-   "said": [],
+   "said": [
+    "calibrate",
+    "step-1-left",
+    "step-2-left",
+    "ten-seconds",
+    "step-3-left",
+    "ten-seconds",
+    "step-4-left",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds"
+   ],
    "steps": [],
    "timer_at": [],
    "title": "The ear and the sessions a day the clinician set are the ones the Lens uses",
@@ -5472,10 +5802,10 @@
    "leaf_id": "otohome-calibration",
    "scenario": "calibration",
    "mode": "both-modes",
-   "ran_at": "10:54:06.848",
+   "ran_at": "14:22:36.752",
    "verdict": "PASSED",
-   "wall_s": 11.503,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 11.503s][otohome-calibration] PASSED",
+   "wall_s": 10.689,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 10.689s][otohome-calibration] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=device rule=head-aware speed=1.00 freeze=off calibration=look-along-bed depth=on guide=none",
    "replay_speed": null,
    "path_end_s": null,
@@ -5543,10 +5873,10 @@
    "leaf_id": "otohome-day-1",
    "scenario": "day-1",
    "mode": "both-modes",
-   "ran_at": "10:00:53.470",
+   "ran_at": "14:23:16.422",
    "verdict": "PASSED",
-   "wall_s": 9.897,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [  9.897s][otohome-day-1] PASSED",
+   "wall_s": 10.658,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 10.658s][otohome-day-1] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=60.00 freeze=132.00 calibration=replay-identity depth=on guide=none",
    "replay_speed": null,
    "path_end_s": null,
@@ -5614,7 +5944,18 @@
      "ok": true
     }
    ],
-   "said": [],
+   "said": [
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds"
+   ],
    "steps": [],
    "timer_at": [],
    "title": "On the first day \"A day without spinning\" is not asked",
@@ -5627,10 +5968,10 @@
    "leaf_id": "otohome-day-2-yes",
    "scenario": "day-2-yes",
    "mode": "both-modes",
-   "ran_at": "10:01:31.027",
+   "ran_at": "14:23:55.276",
    "verdict": "PASSED",
-   "wall_s": 25.258,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.258s][otohome-day-2-yes] PASSED",
+   "wall_s": 25.043,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 25.043s][otohome-day-2-yes] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=60.00 freeze=132.00 calibration=replay-identity depth=on guide=none",
    "replay_speed": null,
    "path_end_s": null,
@@ -5782,7 +6123,38 @@
      "ok": true
     }
    ],
-   "said": [],
+   "said": [
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds"
+   ],
    "steps": [],
    "timer_at": [],
    "title": "On the second day \"Yes, it has\" goes on to the safety screens and a session",
@@ -5795,10 +6167,10 @@
    "leaf_id": "otohome-day-2-no",
    "scenario": "day-2-no",
    "mode": "both-modes",
-   "ran_at": "10:26:14.243",
+   "ran_at": "14:24:51.533",
    "verdict": "PASSED",
-   "wall_s": 27.004,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 27.004s][otohome-day-2-no] PASSED",
+   "wall_s": 29.773,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 29.773s][otohome-day-2-no] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=60.00 freeze=132.00 calibration=replay-identity depth=on guide=none",
    "replay_speed": null,
    "path_end_s": null,
@@ -5810,7 +6182,7 @@
    "source": null,
    "stand_in": null,
    "start_step": null,
-   "checks_run": 44,
+   "checks_run": 51,
    "problems": [],
    "checks": [
     {
@@ -5898,7 +6270,7 @@
      "ok": true
     },
     {
-     "text": "it carries one button, Close",
+     "text": "it carries Close and the way to the clinician's setup = \"[\\\"Close\\\",\\\"Set up again with my clinician\\\"]\", expected \"[\\\"Close\\\",\\\"Set up again with my clinician\\\"]\"",
      "ok": true
     },
     {
@@ -5914,7 +6286,15 @@
      "ok": true
     },
     {
-     "text": "Close opens the clinician's screen = \"setup\", expected \"setup\"",
+     "text": "Close leaves nothing up = \"\", expected \"\"",
+     "ok": true
+    },
+    {
+     "text": "and the flow at rest = \"idle\", expected \"idle\"",
+     "ok": true
+    },
+    {
+     "text": "the programme is still ended after Close",
      "ok": true
     },
     {
@@ -5930,7 +6310,11 @@
      "ok": true
     },
     {
-     "text": "with the same follow-up date, counted from the first session",
+     "text": "the card has words to read",
+     "ok": true
+    },
+    {
+     "text": "its body, now that the follow-up date has passed = \"24 hours without positional spinning is where the home sessions end. Tell your clinician now; the follow-up visit was due by 27 October 1972. If the spinning comes back, contact them before you start again.\", expected \"24 hours without positional spinning is where the home sessions end. Tell your clinician now; the follow-up visit was due by 27 October 1972. If the spinning comes back, contact them before you start again.\"",
      "ok": true
     },
     {
@@ -5938,7 +6322,23 @@
      "ok": true
     },
     {
-     "text": "Close opens the clinician's screen again = \"setup\", expected \"setup\"",
+     "text": "\"Set up again with my clinician\" opens the clinician's screen = \"setup\", expected \"setup\"",
+     "ok": true
+    },
+    {
+     "text": "with no ear marked and no count marked = \"{\\\"ear\\\":\\\"\\\",\\\"sessionsADay\\\":0}\", expected \"{\\\"ear\\\":\\\"\\\",\\\"sessionsADay\\\":0}\"",
+     "ok": true
+    },
+    {
+     "text": "and no Start to press: [\"Left\",\"Right\",\"2\",\"3\",\"4\"]",
+     "ok": true
+    },
+    {
+     "text": "opening it lifts nothing",
+     "ok": true
+    },
+    {
+     "text": "with both chosen, Start is offered",
      "ok": true
     },
     {
@@ -5990,23 +6390,54 @@
      "ok": true
     }
    ],
-   "said": [],
+   "said": [
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds"
+   ],
    "steps": [],
    "timer_at": [],
    "title": "On the second day \"No, not once\" ends the programme until setup is done again",
    "side": "right",
    "kind": "beyond the control set",
-   "expected": "clinical-spec.md 2.5: \"stop sessions after 24 h with no positional vertigo\". The end card shows the follow-up date, one month after the first session; every later start shows it again and no ring; the clinician setup done again lifts it, keeps the record and starts the count of days again.",
+   "expected": "clinical-spec.md 2.5: \"stop sessions after 24 h with no positional vertigo\". The end card shows the follow-up date, one month after the first session; every later start shows it again and no ring, and once that date has passed the card says so, with the year. Close closes the card; the second button opens the setup with nothing chosen; the setup done again lifts the end, keeps the record and starts the count of days again.",
    "expected_session_complete": null
   },
   {
    "leaf_id": "otohome-day-8",
    "scenario": "day-8",
    "mode": "both-modes",
-   "ran_at": "10:04:14.538",
+   "ran_at": "14:25:56.056",
    "verdict": "PASSED",
-   "wall_s": 121.053,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [121.053s][otohome-day-8] PASSED",
+   "wall_s": 108.669,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [108.669s][otohome-day-8] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=60.00 freeze=132.00 calibration=replay-identity depth=on guide=none",
    "replay_speed": null,
    "path_end_s": null,
@@ -6538,7 +6969,148 @@
      "ok": true
     }
    ],
-   "said": [],
+   "said": [
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds"
+   ],
    "steps": [],
    "timer_at": [],
    "title": "On the eighth day the week card is shown once, then the safety screens",
@@ -6551,10 +7123,10 @@
    "leaf_id": "otohome-day-2-double-pinch",
    "scenario": "day-2-double-pinch",
    "mode": "both-modes",
-   "ran_at": "10:40:20.637",
+   "ran_at": "14:28:25.592",
    "verdict": "PASSED",
-   "wall_s": 16.943,
-   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 16.943s][otohome-day-2-double-pinch] PASSED",
+   "wall_s": 19.607,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 19.607s][otohome-day-2-double-pinch] PASSED",
    "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=60.00 freeze=132.00 calibration=replay-identity depth=on guide=none",
    "replay_speed": null,
    "path_end_s": null,
@@ -6658,13 +7230,223 @@
      "ok": true
     }
    ],
-   "said": [],
+   "said": [
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds"
+   ],
    "steps": [],
    "timer_at": [],
    "title": "A double pinch on the card before it cannot answer \"No, not once\"",
    "side": "right",
    "kind": "beyond the control set",
    "expected": "\"No, not once\" ends the programme on the person's own word, so a press made in the first 0.4 s of the question is ignored and nothing is written; read and then answered, the same button ends it.",
+   "expected_session_complete": null
+  },
+  {
+   "leaf_id": "otohome-day-3-flat-stop",
+   "scenario": "day-3-flat-stop",
+   "mode": "both-modes",
+   "ran_at": "14:29:13.700",
+   "verdict": "PASSED",
+   "wall_s": 21.712,
+   "scenario_manager_line": "[DefaultLeafScenarioManager] [ 21.712s][otohome-day-3-flat-stop] PASSED",
+   "session_start_line": "[otohome] t=0.00 session start side=right step=1 mode=replay rule=timer-only speed=60.00 freeze=132.00 calibration=replay-identity depth=on guide=none",
+   "replay_speed": null,
+   "path_end_s": null,
+   "session_s": null,
+   "frozen": null,
+   "session_complete": null,
+   "capped_frames": null,
+   "capped_s": null,
+   "source": null,
+   "stand_in": null,
+   "start_step": null,
+   "checks_run": 34,
+   "problems": [],
+   "checks": [
+    {
+     "text": "day 1, session 1: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the lying-flat question is asked before the day's first session = \"flat-question\", expected \"flat-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: 1 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 1: the next session the same day opens on the safety screens = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the first safety screen is up = \"safety-1\", expected \"safety-1\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the second safety screen is up = \"safety-2\", expected \"safety-2\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the session began, with no further question",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: the session ran to its record card = \"record\", expected \"record\"",
+     "ok": true
+    },
+    {
+     "text": "day 1, session 2: 2 sessions are on record for the day",
+     "ok": true
+    },
+    {
+     "text": "day 1: the last record card of the day offers \"Skip ahead to 9:00 a.m. tomorrow\"",
+     "ok": true
+    },
+    {
+     "text": "Skip ahead moved the day on by one: 1000 to 1001",
+     "ok": true
+    },
+    {
+     "text": "day 2 opens on the question = \"spin-question\", expected \"spin-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 2: the lying-flat question before the day's first session = \"flat-question\", expected \"flat-question\"",
+     "ok": true
+    },
+    {
+     "text": "day 2: the card after Yes = \"stop-flat\", expected \"stop-flat\"",
+     "ok": true
+    },
+    {
+     "text": "the stop is written down, until the setup is done again",
+     "ok": true
+    },
+    {
+     "text": "Close leaves nothing up = \"\", expected \"\"",
+     "ok": true
+    },
+    {
+     "text": "it is day 3 of the programme: 3",
+     "ok": true
+    },
+    {
+     "text": "the day question is due that morning, so the check means something",
+     "ok": true
+    },
+    {
+     "text": "a start on day 3 shows the lying-flat stop card = \"stop-flat\", expected \"stop-flat\"",
+     "ok": true
+    },
+    {
+     "text": "as a stop = \"stopped-safety\", expected \"stopped-safety\"",
+     "ok": true
+    },
+    {
+     "text": "not the day question, the week card or the safety screens",
+     "ok": true
+    },
+    {
+     "text": "which is what opensOn, the order the unit tests check, says a start opens on = \"stop\", expected \"stop\"",
+     "ok": true
+    },
+    {
+     "text": "the card has words to read",
+     "ok": true
+    },
+    {
+     "text": "its title = \"Not today\", expected \"Not today\"",
+     "ok": true
+    },
+    {
+     "text": "its body, from clinical-spec.md 2.3 = \"Stop the sessions and contact your clinician. Spinning from turning the head while flat can mean a different canal, which needs a different manoeuvre.\", expected \"Stop the sessions and contact your clinician. Spinning from turning the head while flat can mean a different canal, which needs a different manoeuvre.\"",
+     "ok": true
+    },
+    {
+     "text": "it is framed, as the stop cards are",
+     "ok": true
+    },
+    {
+     "text": "and no ring",
+     "ok": true
+    },
+    {
+     "text": "closed and started again on day 3, it is the stop card again = \"stop-flat\", expected \"stop-flat\"",
+     "ok": true
+    },
+    {
+     "text": "on day 9 the day question and the week card are both due behind it",
+     "ok": true
+    },
+    {
+     "text": "and a start on day 9 still shows the lying-flat stop card = \"stop-flat\", expected \"stop-flat\"",
+     "ok": true
+    },
+    {
+     "text": "with no ring",
+     "ok": true
+    }
+   ],
+   "said": [
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds",
+    "calibrate",
+    "step-1-right",
+    "step-2-right",
+    "ten-seconds",
+    "step-3-right",
+    "ten-seconds",
+    "step-4-right",
+    "ten-seconds",
+    "step-5",
+    "ten-seconds"
+   ],
+   "steps": [],
+   "timer_at": [],
+   "title": "A lying-flat stop still standing on day 3 is what a start opens on",
+   "side": "right",
+   "kind": "beyond the control set",
+   "expected": "clinical-spec.md 2.3 and visual-spec.md 9: the lying-flat stop holds until the clinician setup is done again, and a stop comes before everything the programme's end added. On day 3 a start shows the lying-flat stop card, not the day question that is due that morning, the week card or the safety screens, and the same on day 9 with the week card due as well. The order is Memory.ts's opensOn, which the unit tests check and the flow now asks.",
    "expected_session_complete": null
   }
  ]

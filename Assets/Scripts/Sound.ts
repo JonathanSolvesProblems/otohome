@@ -19,8 +19,10 @@
 // line's id in Logic/Words.ts, handed in as one list. A line whose clip is in
 // the list is played once, from where the ring is, as the tick is; a line with
 // no clip is silent, and the shown line carries the step on its own. A new
-// line stops the one before it, so the Lens never talks over itself. Until the
-// clips are recorded the list is empty and nothing is spoken.
+// line stops the one before it, so the Lens never talks over itself, which is
+// why Logic/Speech.ts holds "Hold still." back while a step's own line is
+// still playing: isSaying() is how it knows. Until the clips are recorded the
+// list is empty and nothing is spoken.
 
 /** No two ticks closer than this in real time: the file itself is 40 ms. */
 const MIN_TICK_GAP_S = 0.05;
@@ -44,6 +46,8 @@ export class Sound {
   private clipNames: string[] = [];
   private voiceObject: SceneObject;
   private voiceAudio: AudioComponent;
+  /** The id of the line whose clip was last started, or "". */
+  private sayingId = "";
 
   constructor(
     cameraObject: SceneObject,
@@ -114,7 +118,13 @@ export class Sound {
     this.voiceObject.getTransform().setWorldPosition(from);
     this.voiceAudio.audioTrack = clip;
     this.voiceAudio.play(1);
+    this.sayingId = id;
     return true;
+  }
+
+  /** True while the clip of the line with this id is still playing. */
+  isSaying(id: string): boolean {
+    return this.sayingId === id && this.voiceAudio.isPlaying();
   }
 
   /** Stop the line being said, at once. */
@@ -122,6 +132,7 @@ export class Sound {
     if (this.voiceAudio.isPlaying()) {
       this.voiceAudio.stop(false);
     }
+    this.sayingId = "";
   }
 
   /**

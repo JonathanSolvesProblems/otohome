@@ -45,6 +45,7 @@ import { ProgrammeDay2YesScenario } from "./ProgrammeDay2YesScenario";
 import { ProgrammeDay2NoScenario } from "./ProgrammeDay2NoScenario";
 import { ProgrammeDay8Scenario } from "./ProgrammeDay8Scenario";
 import { ProgrammeDoublePinchScenario } from "./ProgrammeDoublePinchScenario";
+import { ProgrammeDay3FlatStopScenario } from "./ProgrammeDay3FlatStopScenario";
 import { CaptureHold } from "./CaptureHold";
 import { CaptureCeiling } from "./CaptureCeiling";
 import { CaptureFloor } from "./CaptureFloor";
@@ -200,6 +201,10 @@ export class LeafIndex extends BaseScriptComponent {
     {
       id: "otohome-day-2-double-pinch",
       typename: ProgrammeDoublePinchScenario.getTypeName(),
+    },
+    {
+      id: "otohome-day-3-flat-stop",
+      typename: ProgrammeDay3FlatStopScenario.getTypeName(),
     },
     {
       id: "otohome-capture-hold",

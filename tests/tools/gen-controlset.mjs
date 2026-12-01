@@ -52,8 +52,9 @@ const GUIDE_WANTED = ["C9"];
  * Scenarios written by hand that LEAF must still list: the captures, which hold
  * a frame for a screenshot, the Stop control, the safety and setup scenarios
  * that design-brief.md and clinical-spec.md ask for and the control set does
- * not cover, and the five about the programme's end (clinical-spec.md 2.5). The generator owns LeafIndex.ts, so anything registered
- * there has to be named here too.
+ * not cover, and the six about the programme's end (clinical-spec.md 2.5).
+ * The generator owns LeafIndex.ts, so anything registered there has to be
+ * named here too.
  */
 const HAND_WRITTEN = [
   { id: "otohome-stop-control", cls: "StopControlScenario", from: "./StopControlScenario" },
@@ -70,6 +71,11 @@ const HAND_WRITTEN = [
     id: "otohome-day-2-double-pinch",
     cls: "ProgrammeDoublePinchScenario",
     from: "./ProgrammeDoublePinchScenario",
+  },
+  {
+    id: "otohome-day-3-flat-stop",
+    cls: "ProgrammeDay3FlatStopScenario",
+    from: "./ProgrammeDay3FlatStopScenario",
   },
   { id: "otohome-capture-hold", cls: "CaptureHold", from: "./CaptureHold" },
   { id: "otohome-capture-ceiling", cls: "CaptureCeiling", from: "./CaptureCeiling" },

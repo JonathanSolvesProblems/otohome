@@ -248,7 +248,10 @@ const BEYOND = {
     title: '"Yes" to the lying-flat question stops the program until setup is done again',
     expected:
       'clinical-spec.md 2.3: "If yes: stop the Epley program and contact the clinician." The stop ' +
-      "does not end with the day; only doing the clinician setup again lifts it.",
+      "does not end with the day; only doing the clinician setup again lifts it. Close is not the " +
+      'way there: it closes the card. The card\'s second button, "Set up again with my clinician", ' +
+      "opens the setup with nothing chosen and no Start until both rows are, and that Start is what " +
+      "lifts the stop. The lying-flat question is then asked again, even the same day.",
   },
   "double-pinch": {
     title: "A quick second pinch does not answer the screen it has not read",
@@ -286,8 +289,9 @@ const BEYOND = {
     expected:
       'clinical-spec.md 2.5: "stop sessions after 24 h with no positional vertigo". The end card ' +
       "shows the follow-up date, one month after the first session; every later start shows it " +
-      "again and no ring; the clinician setup done again lifts it, keeps the record and starts " +
-      "the count of days again.",
+      "again and no ring, and once that date has passed the card says so, with the year. Close " +
+      "closes the card; the second button opens the setup with nothing chosen; the setup done " +
+      "again lifts the end, keeps the record and starts the count of days again.",
   },
   "day-8": {
     title: "On the eighth day the week card is shown once, then the safety screens",
@@ -303,6 +307,15 @@ const BEYOND = {
       '"No, not once" ends the programme on the person\'s own word, so a press made in the first ' +
       "0.4 s of the question is ignored and nothing is written; read and then answered, the same " +
       "button ends it.",
+  },
+  "day-3-flat-stop": {
+    title: "A lying-flat stop still standing on day 3 is what a start opens on",
+    expected:
+      "clinical-spec.md 2.3 and visual-spec.md 9: the lying-flat stop holds until the clinician " +
+      "setup is done again, and a stop comes before everything the programme's end added. On day " +
+      "3 a start shows the lying-flat stop card, not the day question that is due that morning, " +
+      "the week card or the safety screens, and the same on day 9 with the week card due as " +
+      "well. The order is Memory.ts's opensOn, which the unit tests check and the flow now asks.",
   },
 };
 
@@ -894,7 +907,7 @@ const SAID_CHECKS = [
   "said each shown step's own line once, in order",
   "said nothing that belongs to another moment",
   '"Ten seconds left." once in each hold over 10 s',
-  "the Moved line once for each time a step showed Moved",
+  "the Moved line when a step showed Moved",
   '"Hold still." on entering Hold still',
 ];
 const spokenRuns = runs.filter((r) => r.kind === "path" || r.kind === "recorded");
@@ -913,8 +926,9 @@ if (spokenChecked.length > 0) {
     "so nothing is heard today. The Lens writes each line to the log as it says it, clip or no clip, and",
     "every replayed path checks what it said against what it showed: each shown step's own line once and",
     'in order, for the ear being treated; "Ten seconds left." once in each 30 second hold and never in',
-    'the 5 second one; the Moved line once for each time a step showed Moved; "Hold still." on entering',
-    "Hold still and not again within 4 seconds; and nothing else. " +
+    'the 5 second one; the Moved line when a step showed Moved, at most once every 6 seconds; "Hold',
+    'still." on entering Hold still, once the step\'s own line has had 2 seconds, and not again within 4',
+    "seconds (where the count has begun by then it is not said at all); and nothing else. " +
       allFive.length + " of " + spokenChecked.length + " replayed runs passed all five.",
     "",
   );
@@ -949,7 +963,7 @@ if (shown.length > 0) {
     "it remembers afterwards. Their buttons are pressed through LEAF's own interactor, which goes",
     "through the interaction kit, the Interactable on the button and the UI Kit's state machine,",
     "the same path a far-field pinch takes on the glasses. C8 and C9 are the control set's own;",
-    "the rest are beyond it, from `clinical-spec.md` Part 2 and `design-brief.md`. The five named",
+    "the rest are beyond it, from `clinical-spec.md` Part 2 and `design-brief.md`. The six named",
     "`day-` are the programme's end (`clinical-spec.md` 2.5, `visual-spec.md` 9): in them the day",
     'is moved on only by doing every session of the day and pressing "Skip ahead to 9:00 a.m.',
     'tomorrow", so the one that reaches day 8 has done a week of sessions. Every check each one ran:',

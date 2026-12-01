@@ -10,6 +10,16 @@
 // passes global.persistentStorageSystem.store; Node passes a plain map. Nothing
 // here touches a Lens Studio global, so Node can run it directly.
 //
+// A write can fail, and a failed write must never take the moment with it: the
+// call that writes a safety stop down is the call that shows its card. So every
+// write is guarded, a failure is logged as "[otohome] store write failed", and
+// what was to be written stays in the memory for the rest of the run.
+//
+// The store cannot grow without end. It keeps the session records of the last
+// RECORD_DAYS_KEPT days, with angles to 0.1 of a degree, and the day of the
+// first session is kept beside them, so the programme's days are still counted
+// from a record that has been let go.
+//
 // Only a device shows this working. In the preview the store is empty every time
 // the Lens restarts, which is why "Skip ahead" carries session 2 inside one run
 // (design-brief.md, "Risks and open questions").
@@ -99,6 +109,17 @@ export interface Memory {
 
 export const MEMORY_KEY = "otohome.memory.v1";
 export const MEMORY_VERSION = 1;
+
+/**
+ * How many days of session records are kept, counted back from the newest day
+ * on record. The record card draws the last three and hold rule 8 reads the
+ * last session, so fourteen is room to spare for both and for a clinician to
+ * look back over two weeks.
+ */
+export const RECORD_DAYS_KEPT = 14;
+
+/** What a failed write is logged as. The reason follows it. */
+export const WRITE_FAILED = "[otohome] store write failed";
 
 export function emptyMemory(): Memory {
   return {
@@ -197,9 +218,38 @@ function read(text: string): Memory {
   }
   if (!firstKnown) {
     // Written before the first session's day was kept, or with it damaged.
+    // Read off the whole record, before any of it is let go.
     m.firstDay = oldestRecordDay(m);
   }
+  // A store written before the record was trimmed holds every day there ever
+  // was. It loads as its trimmed form would, so the two are one memory.
+  trimRecord(m);
   return m;
+}
+
+/**
+ * Let go of every day more than RECORD_DAYS_KEPT - 1 days older than the
+ * newest day on record. The days kept stay in the order they were added.
+ */
+function trimRecord(m: Memory): void {
+  let newest = -Infinity;
+  for (let i = 0; i < m.days.length; i += 1) {
+    if (m.days[i].day > newest) {
+      newest = m.days[i].day;
+    }
+  }
+  const kept: DayRecord[] = [];
+  for (let i = 0; i < m.days.length; i += 1) {
+    if (m.days[i].day > newest - RECORD_DAYS_KEPT) {
+      kept.push(m.days[i]);
+    }
+  }
+  m.days = kept;
+}
+
+/** An angle as the store keeps it: to 0.1 of a degree. */
+function tenth(v: number): number {
+  return Math.round(v * 10) / 10;
 }
 
 /** The day of the oldest session a memory holds, or -1 where it holds none. */
@@ -237,9 +287,9 @@ function dayEntry(d: unknown): DayRecord | null {
         held: fourFlags(one.held),
         driftPosition: clampPosition(one.driftPosition),
         driftCount: Math.max(0, whole(one.driftCount, 0)),
-        driftDeg: number(one.driftDeg, 0),
+        driftDeg: tenth(number(one.driftDeg, 0)),
         guideStep: clampStep(one.guideStep),
-        guideDeg: number(one.guideDeg, 0),
+        guideDeg: tenth(number(one.guideDeg, 0)),
       });
     }
   }
@@ -277,6 +327,18 @@ function clampStep(v: unknown): number {
   return n >= 1 && n <= 5 ? n : 0;
 }
 
+/**
+ * True where the setup card's two rows are both chosen: an ear, and two, three
+ * or four sessions a day. The card can be up with neither marked (after "Set up
+ * again with my clinician"), and Start means nothing until both are.
+ */
+export function setupChosen(ear: string, sessionsADay: number): boolean {
+  return (
+    (ear === "left" || ear === "right") &&
+    (sessionsADay === 2 || sessionsADay === 3 || sessionsADay === 4)
+  );
+}
+
 // ---------------------------------------------------------------- the store
 
 /**
@@ -288,9 +350,12 @@ export class Store {
   readonly persists: boolean;
   private backing: KeyValueStore | null;
   private memory: Memory;
+  /** Where a failed write is reported. The Lens hands in its print. */
+  private log: ((line: string) => void) | null;
 
-  constructor(backing: KeyValueStore | null) {
+  constructor(backing: KeyValueStore | null, log?: (line: string) => void) {
     this.backing = backing;
+    this.log = log === undefined ? null : log;
     this.persists = backing !== null;
     // Reading the store itself can fail as readily as the text in it, and this
     // runs before the Lens has drawn anything, so neither may throw.
@@ -309,11 +374,32 @@ export class Store {
     return this.memory;
   }
 
-  /** Change the memory and write it through in one step. */
+  /**
+   * Change the memory and write it through in one step. The change is made
+   * first and stays made whatever the write does, so a stop the store refused
+   * still stands for the rest of the run, and the next write that succeeds
+   * carries it.
+   */
   change(f: (m: Memory) => void): void {
     f(this.memory);
-    if (this.backing !== null) {
+    this.write();
+  }
+
+  /**
+   * The one place the store is written. It never throws: the callers are in
+   * the middle of showing a person something, and a full or failing store is
+   * not a reason to stop showing it.
+   */
+  private write(): void {
+    if (this.backing === null) {
+      return;
+    }
+    try {
       this.backing.putString(MEMORY_KEY, encode(this.memory));
+    } catch (e) {
+      if (this.log !== null) {
+        this.log(WRITE_FAILED + ": " + e);
+      }
     }
   }
 
@@ -325,20 +411,34 @@ export class Store {
    * It is also what starts the programme, the first time and every time after:
    * an ended programme is lifted the same way, and the days are counted again
    * from the next session done. The record of the sessions already held stays.
+   *
+   * A setup with a row not chosen is not a setup: nothing is changed and false
+   * comes back. The lying-flat question is asked again before the next
+   * session, whatever was answered earlier that day, because the answer that
+   * was on record belongs to the setup before this one. A stop for the day (an
+   * emergency or clinician "Yes") is not lifted: it ends with its day and with
+   * nothing else.
    */
-  setup(ear: string, sessionsADay: number): void {
+  setup(ear: string, sessionsADay: number): boolean {
+    if (!setupChosen(ear, sessionsADay)) {
+      return false;
+    }
     this.change((m) => {
-      m.ear = ear === "left" ? "left" : "right";
+      m.ear = ear;
       m.sessionsADay = sessionsADay;
       m.setupDone = true;
-      m.stopCard = "";
-      m.stopDay = -1;
-      m.stopUntilSetup = false;
+      if (m.stopUntilSetup) {
+        m.stopCard = "";
+        m.stopDay = -1;
+        m.stopUntilSetup = false;
+      }
+      m.flatAskedOnDay = -1;
       m.firstDay = -1;
       m.ended = false;
       m.spinAskedOnDay = -1;
       m.weekShownOnDay = -1;
     });
+    return true;
   }
 
   /**
@@ -352,19 +452,26 @@ export class Store {
         d = { day: day, sessions: [] };
         m.days.push(d);
       }
-      d.sessions.push(record);
+      // The store's own copy, with its angles to 0.1 of a degree.
+      d.sessions.push({
+        held: record.held,
+        driftPosition: record.driftPosition,
+        driftCount: record.driftCount,
+        driftDeg: tenth(record.driftDeg),
+        guideStep: record.guideStep,
+        guideDeg: tenth(record.guideDeg),
+      });
       if (m.firstDay < 0) {
         m.firstDay = day;
       }
+      trimRecord(m);
     });
   }
 
   /** Forget everything. A scenario needs a known memory to start from. */
   reset(): void {
     this.memory = emptyMemory();
-    if (this.backing !== null) {
-      this.backing.putString(MEMORY_KEY, encode(this.memory));
-    }
+    this.write();
   }
 
   markFlatAsked(day: number): void {
@@ -412,9 +519,14 @@ export class Store {
     });
   }
 
-  /** A lying-flat "Yes": the program stops until the setup is done again. */
+  /**
+   * A lying-flat "Yes": the program stops until the setup is done again. The
+   * question was asked and answered that day, and that is written in the same
+   * step, so the answer is one write and not two.
+   */
   stopUntilSetupDone(cardId: string, day: number): void {
     this.change((m) => {
+      m.flatAskedOnDay = day;
       m.stopCard = cardId;
       m.stopDay = day;
       m.stopUntilSetup = true;

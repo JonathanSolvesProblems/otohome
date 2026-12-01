@@ -14,7 +14,8 @@
 //      end and a year end, and by the local day, not the UTC one.
 //   3. The follow-up visit is one month after the day of the first session,
 //      written as a day and a month, and a month with no such day gives its
-//      last one.
+//      last one. The year is written whenever the date is not this year's or
+//      has passed, and once it has passed the end card says so.
 //   4. An ended programme survives the Lens being closed, and is lifted only
 //      by the clinician setup done again, which keeps the record and starts
 //      the count of days again.
@@ -34,9 +35,12 @@ import {
   ANSWER_CLEAR,
   ANSWER_CLOSE,
   ANSWER_OK,
+  ANSWER_SETUP_AGAIN,
   ANSWER_SPINNING,
   SPIN_QUESTION,
   WEEK_CARD,
+  datePassed,
+  dateWords,
   dayAndMonth,
   sessionsEndCard,
 } from "../../Assets/Scripts/Logic/Words.ts";
@@ -118,12 +122,17 @@ const session = (pos = 0, deg = 0) => ({
 
 console.log("the three cards against devpost/visual-spec.md");
 {
-  const end = sessionsEndCard("27 December");
+  // The spec's own example: the follow-up on 27 December, read on 28 November.
+  const end = sessionsEndCard([2026, 12, 27], [2026, 11, 28]);
   for (const card of [SPIN_QUESTION, end, WEEK_CARD]) {
     inSpec(card.title, card.id + " title");
     inSpec(card.body, card.id + " body");
     for (const button of card.buttons) {
-      inSpec(button.label, card.id + " button");
+      // The end card's second button is the one label the spec does not carry
+      // yet: tests/unit/words.test.mjs holds its wording and says why.
+      if (button.answer !== ANSWER_SETUP_AGAIN) {
+        inSpec(button.label, card.id + " button");
+      }
     }
     is(card.framed, false, card.id + " is not framed: only a stop for danger is");
     is(card.lead, "", card.id + " has no lead");
@@ -141,8 +150,11 @@ console.log("the three cards against devpost/visual-spec.md");
   is(end.title, "You can stop the sessions", "the end card's title");
   is(
     JSON.stringify(end.buttons.map((b) => [b.label, b.answer])),
-    JSON.stringify([["Close", ANSWER_CLOSE]]),
-    "the end card carries one button, Close",
+    JSON.stringify([
+      ["Close", ANSWER_CLOSE],
+      ["Set up again with my clinician", ANSWER_SETUP_AGAIN],
+    ]),
+    "the end card carries Close, and the way to the clinician's setup",
   );
   is(end.body.indexOf("by 27 December") > 0, true, "the end card names the follow-up date");
   is(
@@ -152,7 +164,7 @@ console.log("the three cards against devpost/visual-spec.md");
   );
   // With no first session on record the sentence carries no date, not a wrong one.
   is(
-    sessionsEndCard("").body,
+    sessionsEndCard(null, [2026, 11, 28]).body,
     "24 hours without positional spinning is where the home sessions end. Tell your clinician " +
       "at your follow-up visit. If the spinning comes back, contact them before you start again.",
     "the end card with no date to give",
@@ -242,7 +254,65 @@ console.log("the follow-up visit, one month after the first session");
   is(followUpDay(m), -1, "with no first session there is no follow-up date");
   m.firstDay = dayOfDate(2026, 11, 27);
   is(followUpDay(m), dayOfDate(2026, 12, 27), "the follow-up day is a month after the first");
-  ok("27 November gives 27 December, and 31 January gives the end of February");
+
+  // The date as a card writes it. The year is written whenever the date is
+  // not in the current year or is in the past.
+  is(dateWords([2026, 12, 27], [2026, 11, 28]), "27 December", "this year's and still to come: a day and a month");
+  is(dateWords([2026, 12, 27], [2026, 12, 27]), "27 December", "today itself has not passed");
+  is(dateWords([2027, 1, 15], [2026, 12, 16]), "15 January 2027", "next year's: with its year");
+  is(dateWords([2026, 10, 27], [2026, 12, 1]), "27 October 2026", "passed, this year: with its year");
+  is(dateWords([2026, 12, 27], [2027, 1, 3]), "27 December 2026", "passed, last year: with its year");
+  is(dateWords([2026, 13, 27], [2026, 12, 1]), "", "a month that does not exist gives nothing");
+  is(datePassed([2026, 12, 27], [2026, 12, 27]), false, "the day itself is not past");
+  is(datePassed([2026, 12, 27], [2026, 12, 28]), true, "the day after is");
+  is(datePassed([2026, 12, 27], [2027, 1, 1]), true, "and so is the next year");
+  is(datePassed([2027, 1, 1], [2026, 12, 31]), false, "a later year is not past, whatever its month");
+  is(datePassed([2026, 11, 30], [2026, 12, 1]), true, "an earlier month is past, whatever its day");
+
+  // And the end card's sentence about it.
+  const LEAD = "24 hours without positional spinning is where the home sessions end. ";
+  const TAIL = " If the spinning comes back, contact them before you start again.";
+  const body = (followUp, today) => sessionsEndCard(followUp, today).body;
+  is(
+    body([2026, 12, 27], [2026, 11, 28]),
+    LEAD + "Tell your clinician at your follow-up visit, by 27 December." + TAIL,
+    "still to come: the spec's own sentence",
+  );
+  is(
+    body([2026, 12, 27], [2026, 12, 27]),
+    LEAD + "Tell your clinician at your follow-up visit, by 27 December." + TAIL,
+    "on the day itself it is still to come",
+  );
+  is(
+    body([2027, 1, 15], [2026, 12, 16]),
+    LEAD + "Tell your clinician at your follow-up visit, by 15 January 2027." + TAIL,
+    "still to come, next year: with the year",
+  );
+  is(
+    body([2026, 10, 27], [2026, 12, 1]),
+    LEAD + "Tell your clinician now; the follow-up visit was due by 27 October 2026." + TAIL,
+    "passed: tell them now, and when it was due, with the year",
+  );
+  is(
+    body([2026, 12, 27], [2026, 12, 28]),
+    LEAD + "Tell your clinician now; the follow-up visit was due by 27 December 2026." + TAIL,
+    "passed by one day",
+  );
+
+  // From the memory, as the Lens builds it: a first session on 27 September
+  // 2026 and an end card read on 1 December.
+  const late = emptyMemory();
+  late.firstDay = dayOfDate(2026, 9, 27);
+  is(
+    body(dateOfDay(followUpDay(late)), dateOfDay(dayOfDate(2026, 12, 1))),
+    LEAD + "Tell your clinician now; the follow-up visit was due by 27 October 2026." + TAIL,
+    "a first session on 27 September, read on 1 December",
+  );
+  for (const card of [sessionsEndCard([2026, 10, 27], [2026, 12, 1]), sessionsEndCard([2027, 1, 15], [2026, 12, 16])]) {
+    is(card.title, "You can stop the sessions", "the title does not change with the date");
+    is(card.framed, false, "and the card is still not framed");
+  }
+  ok("27 November gives 27 December, 31 January gives the end of February, and a date that has passed says so with its year");
 }
 
 // ---------------------------------------------------------------- 4. ended

@@ -5,6 +5,10 @@
 // and never a ring, until the clinician setup is done again. Doing the setup
 // again keeps the record and starts the count of days again.
 //
+// Close is not the way to that setup: it closes the card and the next start
+// shows it again. The way on is the card's second button, "Set up again with
+// my clinician", and a setup card that opens with nothing chosen.
+//
 // The day is moved the way it moves inside Lens Studio: every session of day 1
 // is done, and "Skip ahead to 9:00 a.m. tomorrow" is pressed. Once the
 // programme has ended there is no record card to skip ahead from, so the later
@@ -19,6 +23,7 @@ import { SCENARIO_DAY } from "./CaptureCommon";
 import { quickSession, sessionsOfTheDay, skipToTomorrow } from "./ProgrammeRunner";
 
 const TITLE = "You can stop the sessions";
+const SETUP_AGAIN = "Set up again with my clinician";
 
 @component
 export class ProgrammeDay2NoScenario extends Scenario {
@@ -61,9 +66,10 @@ export class ProgrammeDay2NoScenario extends Scenario {
       report.is(card.body, body, "its body, with the follow-up date " + followUp);
       report.check(!card.framed, "it has no frame: it is not a stop for danger");
     }
-    report.check(
-      flow.cardsNow.buttonLabels.length === 1 && flow.cardsNow.buttonLabels[0] === "Close",
-      "it carries one button, Close",
+    report.is(
+      JSON.stringify(flow.cardsNow.buttonLabels),
+      JSON.stringify(["Close", SETUP_AGAIN]),
+      "it carries Close and the way to the clinician's setup",
     );
     report.check(flow.storeNow.current.ended, "the programme is marked ended");
     report.check(!session.isRunning() && !session.ringVisible(), "no ring appears");
@@ -72,37 +78,66 @@ export class ProgrammeDay2NoScenario extends Scenario {
       "no session was done on the day it ended",
     );
 
-    // Close is not a way back in. It opens the clinician's own screen, as Close
-    // on the lying-flat stop does, and a new start shows the end card again.
+    // Close is not a way back in, and not the way to the setup either. It
+    // closes the card, and a new start shows the end card again.
     if (!(await pinch(flow, "Close", report))) {
       report.finish();
       return;
     }
-    report.is(flow.cardsNow.shownId, "setup", "Close opens the clinician's screen");
+    report.is(flow.cardsNow.shownId, "", "Close leaves nothing up");
+    report.is(flow.stageNow, "idle", "and the flow at rest");
+    report.check(flow.storeNow.current.ended, "the programme is still ended after Close");
     flow.begin();
     await sleep(400);
     report.is(flow.cardsNow.shownId, "sessions-end", "a new start the same day shows the end card again");
     report.check(!session.isRunning() && !session.ringVisible(), "and no ring");
 
-    // A month of starts later it is still the end card, with the same date.
+    // A month of starts later it is still the end card. The follow-up date,
+    // counted from the first session, was yesterday by then, so the card no
+    // longer gives it as a visit to come: it says to tell the clinician now,
+    // and when the visit was due, with the year.
     flow.setDay(SCENARIO_DAY + 31);
     flow.begin();
     await sleep(400);
     report.is(flow.cardsNow.shownId, "sessions-end", "and a month later it is still up");
     const later = flow.cardsNow.shownText;
-    report.check(
-      later !== null && later.body === body,
-      "with the same follow-up date, counted from the first session",
-    );
+    const overdue =
+      "24 hours without positional spinning is where the home sessions end. Tell your clinician " +
+      "now; the follow-up visit was due by " +
+      followUp +
+      " " +
+      date[0] +
+      ". If the spinning comes back, contact them before you start again.";
+    report.check(later !== null, "the card has words to read");
+    if (later !== null) {
+      report.is(later.body, overdue, "its body, now that the follow-up date has passed");
+    }
     report.check(!session.ringVisible(), "no ring, a month of starts later");
 
-    // The setup done again is what starts the programme again.
+    // The setup done again is what starts the programme again, and the way
+    // to it is the second button: a setup card with nothing chosen and no
+    // Start until both rows are.
     const daysBefore = recordDays(flow.storeNow.current).length;
-    if (!(await pinch(flow, "Close", report))) {
+    if (!(await pinch(flow, SETUP_AGAIN, report))) {
       report.finish();
       return;
     }
-    report.is(flow.cardsNow.shownId, "setup", "Close opens the clinician's screen again");
+    report.is(flow.cardsNow.shownId, "setup", JSON.stringify(SETUP_AGAIN) + " opens the clinician's screen");
+    report.is(
+      JSON.stringify(flow.cardsNow.setupNow),
+      JSON.stringify({ ear: "", sessionsADay: 0 }),
+      "with no ear marked and no count marked",
+    );
+    report.check(
+      flow.cardsNow.buttonLabels.indexOf("Start") < 0,
+      "and no Start to press: " + JSON.stringify(flow.cardsNow.buttonLabels),
+    );
+    report.check(flow.storeNow.current.ended, "opening it lifts nothing");
+    if (!(await pinch(flow, "Right", report)) || !(await pinch(flow, "2", report))) {
+      report.finish();
+      return;
+    }
+    report.check(flow.cardsNow.buttonLabels.indexOf("Start") >= 0, "with both chosen, Start is offered");
     if (!(await pinch(flow, "Start", report))) {
       report.finish();
       return;

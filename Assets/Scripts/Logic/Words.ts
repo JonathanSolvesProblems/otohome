@@ -59,6 +59,8 @@ export const ANSWER_SPINNING = "spinning";
 /** "No, not once": a day has passed without it. */
 export const ANSWER_CLEAR = "clear";
 export const ANSWER_OK = "ok";
+/** "Set up again with my clinician": the one way to the setup card from a stop. */
+export const ANSWER_SETUP_AGAIN = "setup-again";
 
 /** The two equal-weight answers both safety screens carry. */
 const SAFETY_BUTTONS: ButtonText[] = [
@@ -67,6 +69,22 @@ const SAFETY_BUTTONS: ButtonText[] = [
 ];
 
 const CLOSE_BUTTON: ButtonText[] = [{ label: "Close", answer: ANSWER_CLOSE }];
+
+/**
+ * The two buttons of a card whose stop is lifted by the clinician's setup done
+ * again: the lying-flat stop and the end of the programme. Close closes the
+ * card and nothing more, and the next start shows the card again. The second
+ * button, of the same weight, is the way to the setup card, which then opens
+ * with nothing chosen, so the setup is done again on purpose and is never
+ * where a person lands by closing a card. A stop for the day (the emergency
+ * and the clinician cards) carries Close alone: nothing lifts it but the day
+ * ending.
+ */
+export const SETUP_AGAIN_LABEL = "Set up again with my clinician";
+const CLOSE_OR_SETUP_AGAIN: ButtonText[] = [
+  { label: "Close", answer: ANSWER_CLOSE },
+  { label: SETUP_AGAIN_LABEL, answer: ANSWER_SETUP_AGAIN },
+];
 
 // ---------------------------------------------------------------- the cards
 
@@ -134,7 +152,7 @@ export const STOP_FLAT: CardText = card({
   title: "Not today",
   body:
     "Stop the sessions and contact your clinician. Spinning from turning the head while flat can mean a different canal, which needs a different manoeuvre.",
-  buttons: CLOSE_BUTTON,
+  buttons: CLOSE_OR_SETUP_AGAIN,
   framed: true,
 });
 
@@ -197,22 +215,61 @@ export function dayAndMonth(dayOfMonth: number, month: number): string {
 }
 
 /**
+ * True where a date is before today. Both are [year, month 1 to 12, day of the
+ * month], as Memory.ts's dateOfDay gives them. The day itself has not passed.
+ */
+export function datePassed(date: readonly number[], today: readonly number[]): boolean {
+  for (let i = 0; i < 3; i += 1) {
+    if (date[i] !== today[i]) {
+      return date[i] < today[i];
+    }
+  }
+  return false;
+}
+
+/**
+ * A date as a card writes it: a day and a month, "27 December", and its year
+ * as well whenever it is not this year's or has already passed, "27 October
+ * 2026". A date a year away, or one that has gone by, read without its year
+ * is read as the wrong day.
+ */
+export function dateWords(date: readonly number[], today: readonly number[]): string {
+  const words = dayAndMonth(date[2], date[1]);
+  if (words === "") {
+    return "";
+  }
+  return date[0] !== today[0] || datePassed(date, today) ? words + " " + date[0] : words;
+}
+
+/**
  * The sessions end. An ordinary card with no frame: it is not a stop for
  * danger. It reports the person's own answer and the protocol's rule, and says
- * nothing about a cure. The follow-up visit's date is given as a day and a
- * month; where no first session is on record the sentence carries no date
- * rather than a wrong one.
+ * nothing about a cure.
+ *
+ * `followUp` is the date of the follow-up visit, one month after the first
+ * session, and `today` the day the card is shown on. While the date is still
+ * to come the card gives it as the visit to tell the clinician at. This card
+ * is shown at every start for as long as the programme stays ended, which can
+ * be long after that date, so once it has passed the card says to tell them
+ * now, and when the visit was due. Where no first session is on record
+ * (`followUp` null) the sentence carries no date rather than a wrong one.
  */
-export function sessionsEndCard(followUp: string): CardText {
+export function sessionsEndCard(followUp: readonly number[] | null, today: readonly number[]): CardText {
+  const when = followUp === null ? "" : dateWords(followUp, today);
+  let tell = "Tell your clinician at your follow-up visit.";
+  if (followUp !== null && when !== "") {
+    tell = datePassed(followUp, today)
+      ? "Tell your clinician now; the follow-up visit was due by " + when + "."
+      : "Tell your clinician at your follow-up visit, by " + when + ".";
+  }
   return card({
     id: "sessions-end",
     title: "You can stop the sessions",
     body:
-      "24 hours without positional spinning is where the home sessions end. Tell your clinician " +
-      "at your follow-up visit" +
-      (followUp === "" ? "" : ", by " + followUp) +
-      ". If the spinning comes back, contact them before you start again.",
-    buttons: CLOSE_BUTTON,
+      "24 hours without positional spinning is where the home sessions end. " +
+      tell +
+      " If the spinning comes back, contact them before you start again.",
+    buttons: CLOSE_OR_SETUP_AGAIN,
   });
 }
 
@@ -386,7 +443,8 @@ export const SPOKEN_LINES: SpokenLine[] = [
     {
       id: SAY_HOLD_STILL,
       text: LINE_HOLD_STILL,
-      when: "When the face reaches the ring and the head is still moving. Not again within 4 seconds.",
+      when:
+        "When the face reaches the ring and the head is still moving. Held back while the step's own line is being said, 2 seconds at most. Not again within 4 seconds.",
     },
     {
       id: SAY_TEN_SECONDS,
@@ -396,7 +454,7 @@ export const SPOKEN_LINES: SpokenLine[] = [
     {
       id: SAY_MOVED,
       text: "You moved. The count has waited for you.",
-      when: "When the face leaves the ring after the count has begun.",
+      when: "When the face leaves the ring after the count has begun. Not again within 6 seconds.",
     },
     {
       id: SAY_GUIDE,

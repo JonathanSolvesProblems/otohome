@@ -22,84 +22,42 @@
 // sessions" and no ring, until the clinician setup is done again. A safety
 // stop that is still standing is shown before any of that.
 //
-// What the flow decides is kept here and the drawing is kept in Cards.ts and
-// Session.ts, so a reading of the order is a reading of this file.
+// What the flow decides is kept in Logic/FlowRule.ts, which Node can run, so
+// the order a test reads is the order that runs. The drawing is kept in
+// Cards.ts and Session.ts. This file joins them: it draws what the rule
+// decides, measures the bed frame, and runs the session.
 
-import { Cards, CardPress } from "./Cards";
+import { Cards } from "./Cards";
 import { Session } from "./Session";
 import { Sound } from "./Sound";
 import { BedFrame, HeadPose } from "./HeadPose";
 import { buildQuad } from "./Draw";
 import { nextSessionGuide } from "./Logic/HoldRule";
+import { FlowRule, STAGE_CALIBRATE, STAGE_RUN } from "./Logic/FlowRule";
 import {
-  ANSWER_BACK,
-  ANSWER_CLEAR,
-  ANSWER_CLOSE,
-  ANSWER_DONE,
-  ANSWER_NONE,
-  ANSWER_OK,
-  ANSWER_SKIP,
-  ANSWER_SPINNING,
-  ANSWER_START,
-  ANSWER_YES,
   CALIBRATE_LINE,
-  CardText,
   RecordRow,
-  FLAT_QUESTION,
   HELD_SUBTITLE,
   SAY_CALIBRATE,
   SPOKEN_LINES,
-  SAFETY_1,
-  SAFETY_2,
   SETUP,
-  SPIN_QUESTION,
-  STOPPED,
-  STOP_CLINICIAN,
-  STOP_EMERGENCY,
-  STOP_FLAT,
   STOP_LABEL,
-  WEEK_CARD,
-  dayAndMonth,
   driftRow,
   nextSessionRow,
   recordCard,
   sessionRow,
-  sessionsEndCard,
-  stopCardById,
 } from "./Logic/Words";
 import {
-  OPENS_END,
-  OPENS_SPIN,
-  OPENS_WEEK,
   Store,
-  dateOfDay,
-  flatQuestionDue,
-  followUpDay,
   lastSession,
   localDay,
-  moreToday,
   nextSessionTime,
-  opensAfterStops,
   programmeDay,
   recordDays,
   sessionsToday,
   stopHolding,
 } from "./Logic/Memory";
 import { heldCount } from "./Logic/RecordRing";
-
-const STAGE_IDLE = "idle";
-const STAGE_SETUP = "setup";
-const STAGE_SPIN = "spin-question";
-const STAGE_WEEK = "week";
-const STAGE_ENDED = "ended";
-const STAGE_SAFETY_1 = "safety-1";
-const STAGE_SAFETY_2 = "safety-2";
-const STAGE_FLAT = "flat";
-const STAGE_STOPPED_SAFETY = "stopped-safety";
-const STAGE_CALIBRATE = "calibrate";
-const STAGE_RUN = "run";
-const STAGE_RECORD = "record";
-const STAGE_STOPPED = "stopped";
 
 /** The head has to be this still for this long before the bed frame is set. */
 const CALIBRATE_WINDOW_S = 1;
@@ -121,13 +79,6 @@ const CALIBRATE_SETTLE_S = 1.5;
  * horizontal).
  */
 const CALIBRATE_LEVEL_DEG = 15;
-
-/**
- * Frames between a button being pressed and the flow acting on it. The
- * interaction kit finishes a press over the next few frames, and taking the
- * button's scene object away inside the handler leaves it holding nothing.
- */
-const PRESS_DELAY_FRAMES = 4;
 
 @component
 export class Flow extends BaseScriptComponent {
@@ -167,14 +118,9 @@ export class Flow extends BaseScriptComponent {
   private sound!: Sound;
   private store!: Store;
 
-  private stage = STAGE_IDLE;
+  /** What the flow decides: Logic/FlowRule.ts. */
+  private rule!: FlowRule;
 
-  /**
-   * The day the session being started belongs to, read at the start of every
-   * session rather than once at awake: a Lens left running past midnight, and
-   * one started again the next morning, both have to see the new day.
-   */
-  private day = 0;
   /** A scenario's own day, or -1 to read the clock. */
   private dayOverride = -1;
   /** Days "Skip ahead to tomorrow" has moved on, which only the editor has. */
@@ -185,10 +131,6 @@ export class Flow extends BaseScriptComponent {
   private stopControlUp = false;
   /** The rows the record card last showed, kept so a scenario can read them. */
   private lastRows: RecordRow[] = [];
-
-  /** A press waiting for the interaction kit to finish with its button. */
-  private pending: CardPress | null = null;
-  private pendingFrames = 0;
 
   /** Set by a scenario: the planted path the next session replays. */
   private replayKeyframes: readonly (readonly number[])[] | null = null;
@@ -213,7 +155,7 @@ export class Flow extends BaseScriptComponent {
       this.fillMat,
       this.grainMat,
       quad,
-      (p) => this.pressed(p),
+      (p) => this.rule.pressed(p),
     );
     // The Stop control gets its own Cards: it is up at the same time as nothing
     // else, and showing a card must not take it down or move it.
@@ -223,7 +165,7 @@ export class Flow extends BaseScriptComponent {
       this.fillMat,
       this.grainMat,
       quad,
-      (p) => this.pressed(p),
+      (p) => this.rule.pressed(p),
     );
     this.sound = new Sound(
       this.cameraObject,
@@ -234,8 +176,30 @@ export class Flow extends BaseScriptComponent {
     this.session.attach(this.sound, this.stopCards, () => this.afterStop());
 
     const system = global.persistentStorageSystem;
-    this.store = new Store(system && system.store ? system.store : null);
-    this.day = this.dayNow();
+    // The store reports a write that failed through the Lens's own log.
+    this.store = new Store(system && system.store ? system.store : null, (line) => print(line));
+    this.rule = new FlowRule(this.store, {
+      today: () => this.dayNow(),
+      skipToTomorrow: () => {
+        this.dayShift += 1;
+      },
+      isUp: (cardKey) => cardKey === this.cards.shownKey || cardKey === this.stopCards.shownKey,
+      showCard: (card) => {
+        this.session.showLine("");
+        this.cards.show(card);
+      },
+      showSetup: (ear, sessionsADay) => {
+        this.session.showLine("");
+        this.cards.showSetup(SETUP, ear, sessionsADay);
+      },
+      rest: () => {
+        this.cards.hide();
+        this.session.showLine("");
+      },
+      calibrate: () => this.startCalibration(),
+      stopSession: () => this.session.stopPressed(),
+      log: (line) => print("[otohome-flow] " + line),
+    });
 
     print(
       "[otohome-flow] ready memory=" +
@@ -247,15 +211,15 @@ export class Flow extends BaseScriptComponent {
         " sessions_a_day=" +
         this.store.current.sessionsADay +
         " day=" +
-        this.day +
+        this.rule.day +
         " sessions_today=" +
-        sessionsToday(this.store.current, this.day).length +
+        sessionsToday(this.store.current, this.rule.day).length +
         " stop=" +
-        (stopHolding(this.store.current, this.day) === ""
+        (stopHolding(this.store.current, this.rule.day) === ""
           ? "none"
-          : stopHolding(this.store.current, this.day)) +
+          : stopHolding(this.store.current, this.rule.day)) +
         " programme_day=" +
-        programmeDay(this.store.current, this.day) +
+        programmeDay(this.store.current, this.rule.day) +
         " ended=" +
         (this.store.current.ended ? "yes" : "no") +
         " where=" +
@@ -319,256 +283,12 @@ export class Flow extends BaseScriptComponent {
 
   /** The first thing a person sees: the setup once, then the safety screens. */
   begin(): void {
-    if (!this.store.current.setupDone) {
-      this.showSetup();
-      return;
-    }
-    this.beginSession();
+    this.rule.begin();
   }
 
-  private showSetup(): void {
-    this.go(STAGE_SETUP);
-    this.session.showLine("");
-    this.cards.showSetup(SETUP, this.store.current.ear, this.store.current.sessionsADay);
-  }
-
-  /**
-   * Every session opens on the safety screens, three times a day, unless a
-   * "Yes" already stopped the sessions: then it opens on that stop card again,
-   * for the rest of the day it was answered on, or until the setup is done
-   * again where the answer was the lying-flat one.
-   *
-   * With no stop standing, what comes before the safety screens is the
-   * programme's end (Logic/Memory.ts, opensAfterStops): the end card of a
-   * programme that has ended, the day-without-spinning question once a day
-   * from the second day, and the week card once a day from the eighth.
-   */
+  /** A session's start: whatever the rule says it opens on. */
   beginSession(): void {
-    this.day = this.dayNow();
-    this.session.showLine("");
-    const holding = stopHolding(this.store.current, this.day);
-    if (holding !== "") {
-      const card = stopCardById(holding);
-      if (card !== null) {
-        print("[otohome-flow] day " + this.day + ": " + holding + " is still standing");
-        this.go(STAGE_STOPPED_SAFETY);
-        this.cards.show(card);
-        return;
-      }
-    }
-    const opens = opensAfterStops(this.store.current, this.day);
-    if (opens === OPENS_END) {
-      print("[otohome-flow] day " + this.day + ": the programme has ended");
-      this.showEnd();
-      return;
-    }
-    if (opens === OPENS_SPIN) {
-      print(
-        "[otohome-flow] day " +
-          this.day +
-          " is day " +
-          programmeDay(this.store.current, this.day) +
-          " of the programme: the day-without-spinning question",
-      );
-      this.go(STAGE_SPIN);
-      this.cards.show(SPIN_QUESTION);
-      return;
-    }
-    if (opens === OPENS_WEEK) {
-      print(
-        "[otohome-flow] day " +
-          this.day +
-          " is day " +
-          programmeDay(this.store.current, this.day) +
-          " of the programme: a week of sessions",
-      );
-      this.go(STAGE_WEEK);
-      this.cards.show(WEEK_CARD);
-      return;
-    }
-    this.go(STAGE_SAFETY_1);
-    this.cards.show(SAFETY_1);
-  }
-
-  /**
-   * "You can stop the sessions", with the follow-up visit's date: one month
-   * after the day of the first session, as a day and a month.
-   */
-  private showEnd(): void {
-    const followUp = followUpDay(this.store.current);
-    const date = followUp < 0 ? [0, 0, 0] : dateOfDay(followUp);
-    this.go(STAGE_ENDED);
-    this.cards.show(sessionsEndCard(followUp < 0 ? "" : dayAndMonth(date[2], date[1])));
-  }
-
-  // ------------------------------------------------------------ the answers
-
-  /**
-   * A press is acted on a few frames later, not inside the handler. Acting at
-   * once destroys the button that is still being pressed, and the interaction
-   * kit is then left holding a scene object that has gone.
-   */
-  private pressed(p: CardPress): void {
-    this.pending = p;
-    this.pendingFrames = PRESS_DELAY_FRAMES;
-  }
-
-  private act(p: CardPress): void {
-    // A press belongs to the card it was made on. The two safety screens carry
-    // the same two answers in the same two places, so a second pinch inside the
-    // few frames a press waits would otherwise answer the next screen as well
-    // as this one, and two quick pinches would reach a ring with the second
-    // screen unread.
-    if (p.cardKey !== this.cards.shownKey && p.cardKey !== this.stopCards.shownKey) {
-      print("[otohome-flow] a press from " + p.cardKey + " arrived after that card went");
-      return;
-    }
-
-    // A setup row only changes a choice: redraw that card and wait for Start.
-    if (p.answer === "setup-changed") {
-      this.cards.showSetup(SETUP, p.setup.ear, p.setup.sessionsADay);
-      return;
-    }
-    print("[otohome-flow] " + this.stage + ": " + p.cardId + " -> " + p.answer);
-
-    // Stop beside the ring ends the session wherever it had got to.
-    if (p.cardId === "stop-control") {
-      this.session.stopPressed();
-      return;
-    }
-    if (this.stage === STAGE_SETUP && p.answer === ANSWER_START) {
-      this.store.setup(p.setup.ear, p.setup.sessionsADay);
-      this.beginSession();
-      return;
-    }
-    if (this.stage === STAGE_SPIN) {
-      // Either answer is written before anything is done with it, so the
-      // question is asked once a day whatever happens to the Lens next, and
-      // an ended programme cannot be lost by closing its card.
-      if (p.answer === ANSWER_CLEAR) {
-        this.store.endProgramme(this.day);
-        this.showEnd();
-      } else if (p.answer === ANSWER_SPINNING) {
-        this.store.markSpinAsked(this.day);
-        this.beginSession();
-      }
-      return;
-    }
-    if (this.stage === STAGE_WEEK) {
-      // A prompt, not a stop: its one button goes on to the safety screens.
-      if (p.answer === ANSWER_OK) {
-        this.store.markWeekShown(this.day);
-        this.beginSession();
-      }
-      return;
-    }
-    if (this.stage === STAGE_ENDED) {
-      // Close does not bring the sessions back. What it opens is the
-      // clinician's own screen, as Close on the lying-flat stop does, because
-      // doing the setup again is what starts the programme again.
-      if (p.answer === ANSWER_CLOSE) {
-        this.showSetup();
-      }
-      return;
-    }
-    if (this.stage === STAGE_SAFETY_1) {
-      if (p.answer === ANSWER_YES) {
-        this.stopForToday(STOP_EMERGENCY);
-      } else if (p.answer === ANSWER_NONE) {
-        this.go(STAGE_SAFETY_2);
-        this.cards.show(SAFETY_2);
-      }
-      return;
-    }
-    if (this.stage === STAGE_SAFETY_2) {
-      if (p.answer === ANSWER_YES) {
-        this.stopForToday(STOP_CLINICIAN);
-      } else if (p.answer === ANSWER_NONE) {
-        this.afterSafety();
-      }
-      return;
-    }
-    if (this.stage === STAGE_FLAT) {
-      // The answer is written before anything is done with it, so a Yes cannot
-      // be lost by closing its card (clinical-spec.md 2.3: "stop the Epley
-      // program and contact the clinician").
-      this.store.markFlatAsked(this.day);
-      if (p.answer === ANSWER_YES) {
-        this.store.stopUntilSetupDone(STOP_FLAT.id, this.day);
-        this.showStop(STOP_FLAT);
-      } else {
-        this.startCalibration();
-      }
-      return;
-    }
-    if (this.stage === STAGE_STOPPED_SAFETY && p.answer === ANSWER_CLOSE) {
-      this.closeStop();
-      return;
-    }
-    if (this.stage === STAGE_RECORD) {
-      if (p.answer === ANSWER_SKIP) {
-        this.skipAhead();
-      } else if (p.answer === ANSWER_DONE) {
-        this.go(STAGE_IDLE);
-        this.cards.hide();
-        this.session.showLine("");
-      }
-      return;
-    }
-    if (this.stage === STAGE_STOPPED && p.answer === ANSWER_BACK) {
-      this.beginSession();
-    }
-  }
-
-  /** Both safety screens answered: the once-a-day question, then calibration. */
-  private afterSafety(): void {
-    if (flatQuestionDue(this.store.current, this.day)) {
-      this.go(STAGE_FLAT);
-      this.cards.show(FLAT_QUESTION);
-      return;
-    }
-    this.startCalibration();
-  }
-
-  /** A "Yes" on a safety screen: the card, and the stop written down with it. */
-  private stopForToday(card: CardText): void {
-    this.store.stopForDay(card.id, this.day);
-    this.showStop(card);
-  }
-
-  private showStop(card: CardText): void {
-    this.go(STAGE_STOPPED_SAFETY);
-    this.cards.show(card);
-  }
-
-  /**
-   * Close on a stop card. The session does not come back: the stop is written
-   * down, and the next start shows the same card again. The one thing Close
-   * opens is the clinician's own screen, and only after a lying-flat "Yes",
-   * because doing the setup again is what lifts that stop.
-   */
-  private closeStop(): void {
-    if (this.store.current.stopUntilSetup) {
-      this.showSetup();
-      return;
-    }
-    this.go(STAGE_IDLE);
-    this.cards.hide();
-    this.session.showLine("");
-  }
-
-  /**
-   * "Skip ahead", which stands in for the clock inside Lens Studio. Past the
-   * last session of the day it skips to tomorrow's first, so the day moves on
-   * with it and the lying-flat question is asked again.
-   */
-  private skipAhead(): void {
-    const memory = this.store.current;
-    const done = sessionsToday(memory, this.day).length;
-    if (!moreToday(memory.sessionsADay, done)) {
-      this.dayShift += 1;
-    }
-    this.beginSession();
+    this.rule.beginSession();
   }
 
   // ------------------------------------------------------------ calibration
@@ -582,7 +302,6 @@ export class Flow extends BaseScriptComponent {
    * the same line stays up and nothing else is said: there is one thing to do.
    */
   private startCalibration(): void {
-    this.go(STAGE_CALIBRATE);
     this.cards.hide();
     this.session.showLine(CALIBRATE_LINE);
     // Said as it appears, from straight ahead: there is no ring yet for it to
@@ -593,16 +312,11 @@ export class Flow extends BaseScriptComponent {
   }
 
   private onUpdate(): void {
-    if (this.pending !== null) {
-      this.pendingFrames -= 1;
-      if (this.pendingFrames <= 0) {
-        const p = this.pending;
-        this.pending = null;
-        this.act(p);
-      }
+    // A press waiting to be acted on, or acted on this frame: nothing else.
+    if (this.rule.frame()) {
       return;
     }
-    if (this.stage === STAGE_CALIBRATE && this.calibratePose !== null) {
+    if (this.rule.stage === STAGE_CALIBRATE && this.calibratePose !== null) {
       // The second of stillness is counted from the readings taken after the
       // line has been up a while, not from the moment it appeared.
       if (getTime() - this.calibrateFrom < CALIBRATE_SETTLE_S) {
@@ -618,7 +332,7 @@ export class Flow extends BaseScriptComponent {
       }
       return;
     }
-    if (this.stage === STAGE_RUN) {
+    if (this.rule.stage === STAGE_RUN) {
       // The Stop control needs the ring's place, which the first drawn frame
       // sets, so it goes up on the frame after the session starts.
       if (!this.stopControlUp && this.session.isRunning()) {
@@ -641,7 +355,7 @@ export class Flow extends BaseScriptComponent {
       previous === null || previous.guideStep === 0
         ? null
         : { step: previous.guideStep, drift_deg: previous.guideDeg };
-    this.go(STAGE_RUN);
+    this.rule.running();
     this.stopControlUp = false;
     print(
       "[otohome-flow] calibrated after " +
@@ -677,9 +391,9 @@ export class Flow extends BaseScriptComponent {
   /** After step 5's "Sit up slowly." and its 30 seconds. */
   private showRecord(): void {
     const record = this.session.sessionRecord();
-    this.store.add(this.day, record);
+    this.rule.sessionDone(record);
     const memory = this.store.current;
-    const done = sessionsToday(memory, this.day).length;
+    const done = sessionsToday(memory, this.rule.day).length;
     const nextTime = nextSessionTime(memory.sessionsADay, done);
     const rows = [
       sessionRow(done, memory.sessionsADay),
@@ -687,7 +401,6 @@ export class Flow extends BaseScriptComponent {
       nextSessionRow(nextTime),
     ];
     this.lastRows = rows;
-    this.go(STAGE_RECORD);
     this.session.showLine("");
     this.cards.showRecord(
       recordCard(nextTime, this.inEditor()),
@@ -717,13 +430,7 @@ export class Flow extends BaseScriptComponent {
   }
 
   private afterStop(): void {
-    this.go(STAGE_STOPPED);
-    this.session.showLine("");
-    this.cards.show(STOPPED);
-  }
-
-  private go(stage: string): void {
-    this.stage = stage;
+    this.rule.stopped();
   }
 
   /** Today, with the days "Skip ahead to tomorrow" has moved on added. */
@@ -747,7 +454,7 @@ export class Flow extends BaseScriptComponent {
   // ------------------------------------------------------------ for the tests
 
   get stageNow(): string {
-    return this.stage;
+    return this.rule.stage;
   }
 
   get cardsNow(): Cards {
@@ -778,14 +485,14 @@ export class Flow extends BaseScriptComponent {
 
   /** The day the flow is counting now, for a scenario to read. */
   get dayNowForTest(): number {
-    return this.day;
+    return this.rule.day;
   }
 
   /** The day the flow counts as today, so a scenario can move it. */
   setDay(day: number): void {
     this.dayOverride = day;
     this.dayShift = 0;
-    this.day = this.dayNow();
+    this.rule.day = this.dayNow();
   }
 
   /** True inside Lens Studio, for a scenario to read. */
@@ -819,7 +526,7 @@ export class Flow extends BaseScriptComponent {
     this.stopCards.hide();
     this.store.reset();
     this.setDay(day);
-    this.go(STAGE_IDLE);
+    this.rule.toIdle();
   }
 
   /**

@@ -413,3 +413,279 @@ No report: the session was stopped by the account's usage limit before it wrote 
 ## 01 December: Build: the programme's end, my session's path, the spoken lines
 
 No report: the session was stopped by the account's usage limit before it wrote one.
+
+## 01 December: Build: fixes from a third code review
+
+All nine items are done: eight fixed, each with a test that failed before and passes after, and item 8 measured and left as it was because the row does not fit. The one sweep passed 35 of 35, the evening capture is retaken, and nothing was committed or pushed. The report below is the same text as `tmp/build-7-report.md`.
+
+### Otohome, build 7: the review's fixes
+
+Written as the session went, one section per item as it was finished. 1 December 2026.
+
+#### Before anything was changed
+
+All seven Node tests in `tests/unit/` passed and `node tests/tools/gen-controlset.mjs --check` reported "25 generated files are current". Nothing was changed before that.
+
+#### How the flow fixes are tested
+
+`Flow.ts` is a Lens Studio component, so Node cannot load it, and until today its decisions (which card a start opens on, what each answer leads to) could only be tested in the preview. That is also what item 5 found: the order the unit tests checked was not the order that ran.
+
+So the first step, before any fix, was to move those decisions unchanged into `Assets/Scripts/Logic/FlowRule.ts`, which touches no Lens Studio global, and to make `Flow.ts` draw what that file decides. `tests/unit/flowrule.test.mjs` drives the rule the way the Lens does (a start, a press, a frame) against a stand-in Lens with a clock that can be moved and a store whose writes can be made to fail.
+
+"Before" for items 1 to 5 below is that test run against the unchanged copy of the old decisions: 79 of 247 comparisons failed, each one a finding of the review reproduced (the full output is in `tmp/build7/before-flowrule.txt`). The seven existing tests still passed after the move.
+
+`FlowRule.ts` imports `Memory.ts` and `Words.ts` by name, which Node cannot resolve without an extension, so the test loads a 20-line resolver first (`tests/tools/ts-imports.mjs`). Nothing is compiled.
+
+#### 1. The day goes stale across midnight
+
+**Changed.** `Assets/Scripts/Logic/FlowRule.ts`: the local day is read again at the top of every answer acted on (`act`), as well as at every start, and again when a finished session is written down (`sessionDone`). Nothing carries the day from a card going up to its answer. `toCalibration`, the one way to the ring, now checks the standing stops first and shows the stop card instead of the calibration if one stands. `Assets/Scripts/Flow.ts` keeps no day of its own any more; it hands the rule a clock.
+
+**Test.** `tests/unit/flowrule.test.mjs`, block 1. The clock is moved past midnight between a card going up and its answer.
+
+- Before: 18 failures. Among them: a safety "Yes" pressed past midnight was stored for the day before (`got 20788, expected 20789`), and a start on the day of the "Yes" showed `safety-1`, not the stop card; the lying-flat question was skipped on the new day and the calibration started; a stop recorded before the last answer was followed by the calibration.
+- After: 0 failures.
+
+One decision of mine inside it: a session that runs past midnight is recorded on the day it finished, since that is when it is written. The lying-flat question is then still due before the new day's next session.
+
+Compiled in Lens Studio and the scene saved.
+
+#### 2. A stop is lifted by Close then Start
+
+**Changed.**
+
+- `Assets/Scripts/Logic/FlowRule.ts`: Close on a stop card or on the end card closes the card and goes to rest (`toRest`); the next start shows the same card. "Set up again with my clinician" opens the setup card with nothing chosen (`showSetupAgain`). Start does nothing until both rows are chosen, and only then lifts the stop.
+- `Assets/Scripts/Logic/Words.ts`: the lying-flat stop card and the end card carry two buttons, "Close" and "Set up again with my clinician" (`ANSWER_SETUP_AGAIN`).
+- `Assets/Scripts/Logic/Memory.ts`: `Store.setup` refuses a setup with a row not chosen (new `setupChosen`), resets the lying-flat question for that day, and keeps the first day as it was (a new setup starts a new programme).
+- `Assets/Scripts/Cards.ts`: the setup card can be drawn with no ear and no count marked. Start is drawn only once both are chosen; its place is kept so the rows do not move when it appears.
+- `Assets/Scripts/Leaf/FlatYesScenario.ts` and `ProgrammeDay2NoScenario.ts`: both used Close as the way to the setup, and now check the opposite (they run in the sweep).
+- `README.md`: one line in the opening limits, that there is no clinician sign-in.
+
+**Test.** `tests/unit/flowrule.test.mjs`, block 2, and `tests/unit/words.test.mjs` (the buttons, and the setup in section 6).
+
+- Before: 34 failures in block 2. Close on the lying-flat stop left the setup card up (`got "setup", expected ""`), Start was there to press, and after it the stop was gone and the next start showed `safety-1`. The end card behaved the same way.
+- After: 0 failures in block 2. `words.test.mjs` 235 comparisons, 0 failures; `programme.test.mjs` 153, 0 failures (the counts at that point; the final ones are in the table near the end).
+
+**Two readings I took, both on the safe side.**
+
+- "Each of those cards gets a second button": I gave it to the two cards whose stop the setup lifts, the lying-flat stop and the end card. The emergency and clinician cards keep Close alone. A setup button on "Call 911" would be a new way to lift a stop on the day it was made.
+- For the same reason `Store.setup` no longer clears a stop for the day. Nothing in the Lens reaches the setup while one stands, so this changes no path a person can take; it closes the door in the memory as well as in the flow.
+
+**A person can still do this alone.** There is no clinician sign-in. "Set up again with my clinician" is a button, and a person who presses it, marks an ear and a count and presses Start has lifted the stop by themselves. What changed is that it now takes four deliberate presses on a card that says whose job it is, and closing a card no longer does it. The README says so in one line.
+
+Compiled in Lens Studio and the scene saved.
+
+#### 3. A failed store write can lose a safety stop
+
+**Changed.**
+
+- `Assets/Scripts/Logic/FlowRule.ts`: a safety "Yes" (either screen, and the lying-flat question) shows its stop card first and writes second (`stopForToday`, and the lying-flat branch of `act`).
+- `Assets/Scripts/Logic/Memory.ts`: every write goes through one guarded `write()`. It never throws; a failure is logged as `[otohome] store write failed: <reason>` through a logger the Lens hands in (`Flow.ts` passes its `print`). The change is made in the memory before the write, so the stop holds for the rest of the run, and the next write that succeeds carries it. `reset()` is guarded the same way.
+- Trimming, same file: `add` and `decode` keep the session records of the last 14 days, counted back from the newest day on record (`RECORD_DAYS_KEPT`, `trimRecord`), and angles are kept to 0.1 of a degree (`tenth`). The day of the first session is a field of its own, so the programme's days are still counted from a record that has been let go. A store written before the rule loads as the same memory as its trimmed form; an older store with no first day has it read off the whole record before the old days are let go.
+- A lying-flat "Yes" is now one write, not two (`stopUntilSetupDone` also records that the question was asked that day).
+
+**Test.** `tests/unit/flowrule.test.mjs`, block 3 (through the flow, with a store that refuses every write), and `tests/unit/words.test.mjs`, new section 7 (the store alone).
+
+- Before, block 3: 18 failures. With the store refusing the write, the "Yes" threw `Error: the store is full` into the frame and the safety screen stayed up (`got "safety-1", expected "stop-emergency"`). On the lying-flat question the stop was not even in the memory, because the first of its two writes threw before the second. With a working store the order was `write, show stop-emergency`.
+- Before, section 7: 29 failures. Every `Store` method threw; forty days of sessions were forty days on record; the stored text was 14,129 characters after 40 days and 139,409 after 400.
+- After: block 3, 0 failures. Section 7, 0 failures: the text is the same length after 400 days as after 40.
+
+**What it does not do.** If the write of a stop fails and the Lens is closed before any later write succeeds, the stop is not there when the Lens is opened again. Nothing in a Lens can keep what its only store refused. The log line is the trace.
+
+The 14 days are days of the calendar. Sessions within one day are not capped; a day holds only so many.
+
+Compiled in Lens Studio and the scene saved.
+
+#### 4. A quick second press can replace a "Yes"
+
+**Changed.** `Assets/Scripts/Logic/FlowRule.ts`, `pressed`: while a "Yes" on a safety screen or on the lying-flat question is waiting its few frames, any later press is ignored and logged. The ignored press does not start the wait again, so the "Yes" is acted on when it was going to be. The other way round is unchanged: a "Yes" pressed after another answer still takes its place, which is the safe direction.
+
+**Test.** `tests/unit/flowrule.test.mjs`, block 4: "Yes", one frame, then the other answer, on all three cards.
+
+- Before: 7 failures. `safety-1: got "safety-2", expected "stop-emergency"`; on the lying-flat question the calibration started (`and no ring: got 1, expected 0`).
+- After: 0 failures, and the "Yes" is acted on 4 frames after it was pressed.
+
+No LEAF scenario covers this one: LEAF's pinch takes about eight frames and the wait is four, so the preview cannot land a second press inside it. The Node test is the test.
+
+Compiled in Lens Studio and the scene saved.
+
+#### 5. The order the Lens opens in is written out twice
+
+**Changed.**
+
+- `Assets/Scripts/Logic/FlowRule.ts`, `beginSession`: asks `opensOn` (in `Memory.ts`, the function `tests/unit/programme.test.mjs` checks) and draws what it names. The order is written nowhere else: `opensAfterStops` is no longer named by the rule or by `Flow.ts`. The check before the calibration (item 1) asks the same function.
+- New LEAF scenario `otohome-day-3-flat-stop` (`Assets/Scripts/Leaf/ProgrammeDay3FlatStopScenario.ts`), registered in `tests/tools/gen-controlset.mjs` and described in `tests/tools/leaf-results.mjs`. Day 1's sessions are done, the day is skipped ahead, on day 2 "Yes" is given to the lying-flat question, and a start on day 3 must show the lying-flat stop card, not the day question (which is due that morning), the week card or the safety screens. It checks day 9 as well, where the week card is due behind the stop too.
+
+**Test.** `tests/unit/flowrule.test.mjs`, block 5.
+
+- Before: 2 failures, both on the source: `FlowRule.ts asks opensOn what a start opens on: got false`, and it put the order together itself.
+- After: 0 failures.
+
+There was no wrong behaviour to catch here, and I am not claiming one. The two orders agreed; the defect was that the tested one was not the running one. So the check that fails before is a reading of the source. Beside it the block starts the rule 112 times, over every kind of memory, stop and day, and compares the card shown with what `opensOn` names. That passed before and passes now; it is there so the two cannot drift apart again without a test saying so. The same goes for the new LEAF scenario: it would have passed yesterday.
+
+Compiled in Lens Studio and the scene saved.
+
+#### 6. The follow-up date can be in the past
+
+**Changed.**
+
+- `Assets/Scripts/Logic/Words.ts`: `sessionsEndCard` takes the follow-up date and today's date. While the date is still to come the sentence is the spec's: "Tell your clinician at your follow-up visit, by 27 December." Once it has passed: "Tell your clinician now; the follow-up visit was due by 27 October 2026." New `dateWords` writes the year whenever the date is not in the current year or is in the past; new `datePassed` (the day itself has not passed).
+- `Assets/Scripts/Logic/FlowRule.ts`, `showEnd`: hands the card the day it is being shown on.
+- `Assets/Scripts/Leaf/ProgrammeDay2NoScenario.ts`: it read the end card 31 days after the first session and expected "by 27 October" on 28 October. It now expects the overdue sentence, with the year.
+
+**Test.** `tests/unit/programme.test.mjs`, section 3, and `tests/unit/flowrule.test.mjs`, block 6 (through the rule, with the clock moved).
+
+- Before: block 6, 2 failures. On 1 December the card read "Tell your clinician at your follow-up visit, by 27 October."; a follow-up on 15 January of the next year was written without its year. `programme.test.mjs` could not load at all before (it imports the two new functions).
+- After: block 6, 0 failures. `programme.test.mjs` 174 comparisons, 0 failures.
+
+Compiled in Lens Studio and the scene saved.
+
+#### 7. Speech
+
+**Changed.**
+
+- New `Assets/Scripts/Logic/Speech.ts`: which lines a drawn frame starts. It was `Session.speak`, moved unchanged first (the same step as for the flow) so Node could run it, then fixed. `Session.ts` asks it each frame and says what it hands back; `say` is called only for a line that is started, so only those are kept and logged.
+- "Hold still." is held back while the step's own line is still being said, 2 seconds at most (`STEP_LINE_CLEAR_S`). If the step has left Hold still by the time the line is clear, it is not said and not logged. It is still due only on entering Hold still, and not again within 4 seconds.
+- "You moved. The count has waited for you." is said at most once every 6 seconds (`MOVED_AGAIN_S`), across steps: it is one voice.
+- `Assets/Scripts/Sound.ts`: `isSaying(id)`, so the session can tell whether a step's clip has finished.
+- `Assets/Scripts/Logic/Words.ts`: the two lines' "when" notes say the new rules.
+- The speech assertions, `Assets/Scripts/Leaf/ScenarioRunner.ts` (`checkSaid`), rewritten to match: the Moved line on a step showing Moved unless it was said in the 6 seconds before; "Hold still." on the first frame drawn once the step's line is 2 seconds old, if the step is still in Hold still then, and otherwise not at all. The states' names and the four times are imported from `Speech.ts` now, not copied. `tests/tools/leaf-results.mjs` describes the new rules.
+
+**Test.** New `tests/unit/speech.test.mjs`: timelines of frames at 30 a second.
+
+- Before (the old timing, unchanged): 10 of 27 failed. A ring that appeared with the head already on it gave `40.00 step-3-right, 40.00 hold-still`: both lines on one frame, so the step's line was cut off unheard. The Moved line was said at 20, 23 and 26.5 seconds.
+- After: 0 of 27. The same timeline gives `40.00 step-3-right, 42.00 hold-still`; where the count began within the second, only the step's line; the Moved line at 20 and 26.5.
+
+**Three choices of mine, to check.**
+
+- The 2 seconds, like the 4 and the 6, are session seconds, the clock the hold rule runs on. On the glasses that is real time. In a replay at six times speed it is a third of a real second, which keeps what is said the same at any replay speed.
+- "Until the step's line has finished" needs a clip to finish. There are no clips yet, so a line with no clip is given the whole 2 seconds. Every recorded line will be longer than 2 seconds, so the Lens will say the same lines at the same times before the recordings as after, and the LEAF assertions will not need changing when they arrive. The early release for a clip shorter than 2 seconds is in the code and in the Node test (a 0.9 second line is followed at 0.9).
+- After 2 seconds "Hold still." does cut the step's line short. That is what "whichever is sooner" asks; a person on the ring has to hear it while it is true.
+
+Compiled in Lens Studio and the scene saved. The LEAF side of this is in the sweep below.
+
+#### 8. The record card's follow-up row
+
+**Not added. It does not fit, and the card is as it was.** `devpost/shots/record-card.png` is not retaken.
+
+The numbers, from `Cards.ts` and the existing capture. The display area is 18.3 degrees up and down, which at the card's 1 m is 33.1 cm each way. The card's centre sits 5 degrees below eye level, 8.7 cm down, so a card can be at most 2 x (33.1 - 8.7) = 48.6 cm tall before its lower edge leaves the display. The record card today: the count 8.6, the subtitle on two lines 6.0, a gap 1.8, three rows of 10.1 (its label wraps), 7.1 and 7.1, then the buttons 2.6 + 5.2. That is 48.5 cm. In the capture the buttons' lower edge is on the bottom edge of the frame, which agrees.
+
+A fourth row is 7.1 cm (a 22 dmm label, a 22 dmm value and the gap). The card would be 55.6 cm and its buttons would be cut by about 3.5 cm at the bottom. Nothing can be taken from the type: every row is already at the 22 dmm floor, and all the gaps on the card together are 7.7 cm.
+
+Two ways it would fit, neither of which I took because both change the design and the brief says to leave the card: under the ring record's key in the left column, where about 12 cm is free; or by moving the record card up so it is centred on the view. The last section of this report says which I would pick.
+
+#### 9. Per-frame allocation in the trail
+
+**Changed.** `Assets/Scripts/Logic/Trail.ts`: `trailSpots` takes a list to write the three places into and hands the same list back. `Assets/Scripts/Session.ts` makes that list once (`trailPlaces`) and one `vec3` (`trailPlace`) that all three grains are set from, where it used to make a list, three pairs and three `vec3` every frame the trail was up.
+
+**Test.** `tests/unit/trail.test.mjs`, new check 5.
+
+- Before: 3 failures (`the list and its three pairs are the ones handed in, not new ones`).
+- After: 0 failures of 173,077 comparisons. The places are the same numbers a fresh list holds, over 600 frames.
+
+Compiled in Lens Studio and the scene saved.
+
+#### At the end: the Node tests and CI
+
+All nine files in `tests/unit/` pass, and `node tests/tools/gen-controlset.mjs --check` reports "25 generated files are current".
+
+| Test | Comparisons | Failures |
+|---|---|---|
+| `flowrule.test.mjs` (new) | 254 | 0 |
+| `holdrule.test.mjs` | 1,297 | 0 |
+| `programme.test.mjs` | 174 | 0 |
+| `sessionclock.test.mjs` | 18 | 0 |
+| `solid.test.mjs` | 641 | 0 |
+| `speech.test.mjs` (new) | 27 | 0 |
+| `trail.test.mjs` | 173,077 | 0 |
+| `voice.test.mjs` | 344 | 0 |
+| `words.test.mjs` | 281 | 0 |
+
+The two new files are in the `lens-logic` job of `.github/workflows/checks.yml`. `python tools/check_repo.py` reports no problems on the tracked files. The new files are not tracked yet, so that check has not read them; I scanned every new and changed file myself for long dashes and vendor names and found none. Nothing was committed or pushed. The README lists the two new commands, says 35 scenarios, and names the new files.
+
+#### The full sweep
+
+**35 of 35 passed, in one sweep, each scenario run once.** It began at 13:57:48 and ended at 14:29:37 (the first scenario's own start line is 13:58:14, the last verdict line 14:29:35). Replay speed 6. `list_leaf_scenarios` was called before every run, and each verdict is the scenario manager's own log line. Nothing was re-run afterwards. `results/leaf/` was rewritten with `node tests/tools/leaf-results.mjs`, and all 35 runs it reports started inside that window.
+
+The last change to anything the Lens runs was written at 13:43 and compiled then, before the trial runs and the sweep. The sweep was driven in three batches back to back (13:57:48 to 14:07:42, 14:08:05 to 14:18:48, 14:19:13 to 14:29:37) so that the scenario listings stayed out of my context.
+
+Before the sweep I ran ten trial runs, 13:46 to 13:57, of the scenarios whose code had changed (C8, the new day-3 scenario twice, flat-yes, day-2-no, C1, C5, C2 and C9 head-aware, clinician-setup), so that a mistake in my new assertions would not cost a whole sweep. All ten passed. None of them is in `results/leaf/`: every scenario's reported run is its run in the sweep.
+
+| Scenario | Verdict | Real s |
+|---|---|---|
+| otohome-c1-head-aware | PASSED | 26.3 |
+| otohome-c1-timer-only | PASSED | 23.1 |
+| otohome-c1b-head-aware | PASSED | 25.6 |
+| otohome-c1b-timer-only | PASSED | 23.1 |
+| otohome-c2-head-aware | PASSED | 36.8 |
+| otohome-c2-timer-only | PASSED | 23.1 |
+| otohome-c3-head-aware | PASSED | 33.0 |
+| otohome-c3-timer-only | PASSED | 23.1 |
+| otohome-c4-head-aware | PASSED | 11.4 |
+| otohome-c4-timer-only | PASSED | 11.3 |
+| otohome-c5-head-aware | PASSED | 27.9 |
+| otohome-c5-timer-only | PASSED | 23.1 |
+| otohome-c6a-head-aware | PASSED | 20.9 |
+| otohome-c6a-timer-only | PASSED | 20.9 |
+| otohome-c6b-head-aware | PASSED | 20.9 |
+| otohome-c6b-timer-only | PASSED | 20.9 |
+| otohome-c6c-head-aware | PASSED | 21.5 |
+| otohome-c6c-timer-only | PASSED | 21.6 |
+| otohome-c7-head-aware | PASSED | 25.7 |
+| otohome-c7-timer-only | PASSED | 23.0 |
+| otohome-c8-ui | PASSED | 3.8 |
+| otohome-c9-head-aware | PASSED | 45.0 |
+| otohome-c9-timer-only | PASSED | 41.9 |
+| otohome-stop-control | PASSED | 9.3 |
+| otohome-safety-2-yes | PASSED | 4.5 |
+| otohome-flat-yes | PASSED | 14.3 |
+| otohome-double-pinch | PASSED | 3.5 |
+| otohome-clinician-setup | PASSED | 20.7 |
+| otohome-calibration | PASSED | 10.7 |
+| otohome-day-1 | PASSED | 10.7 |
+| otohome-day-2-yes | PASSED | 25.0 |
+| otohome-day-2-no | PASSED | 29.8 |
+| otohome-day-8 | PASSED | 108.7 |
+| otohome-day-2-double-pinch | PASSED | 19.6 |
+| otohome-day-3-flat-stop (new) | PASSED | 21.7 |
+
+The ablation is unchanged: the plain timer called 7 of its 44 completed holds complete with the face out of position, the head-aware rule 0 of its 42. All 20 replayed path runs passed the five speech checks under the new rules. Both double-pinch scenarios landed their second pinch inside the 0.4 s on the first attempt (0.18 s and 0.16 s).
+
+No dialog appeared in Lens Studio at any point, and neither QueryRuntimeSceneTool nor PreviewInteractTool was called.
+
+#### The capture
+
+`devpost/shots/cover-evening.png` was retaken at 14:31, with the preview set to the "Evening Room" and `depth` on (the Lens printed `forms depth=on` after the room changed). The scenario is the existing `otohome-capture-ceiling`; its held frame logged `step=2 state=Counting line="12 seconds left." grains=18 view_yaw=108.879 view_pitch=41.644`. The preview camera was turned to those two angles in one batched call (`reset`, then `rotate`) before the screenshot.
+
+I took it to a scratch path first, checked the file's time (14:31:12, fresh) and looked at it before copying it over the old one. It shows the dark evening room's ceiling behind the ring; the ring as a Calcein tube with its gap up and to the right; 18 crystal grains piled inside it (rows of 1, 5, 4, 3, 4 and 1); "12 seconds left." under it in Stone; and the outlined Stop control below that. No cursor and no LEAF banner are in the frame.
+
+The preview is back on the "Sunlit Room" (read back from the panel), the camera is reset, and the preview's stored memory was cleared at the end with `otohome-capture-setup`, so it opens on the first setup card.
+
+`devpost/shots/record-card.png` was not retaken: item 8 did not change the card.
+
+#### Every difference from the spec, and why
+
+`devpost/visual-spec.md` and `devpost/clinical-spec.md` were not edited (the session's rules). Each of these is the Lens now doing something those files do not say.
+
+1. **A second button on two cards.** Section 9 gives the end card one button, Close, and says the lying-flat stop is lifted "when the clinician's setup is done again" without saying how a person gets there. Both cards now also carry "Set up again with my clinician". This is item 2, as asked. `tests/unit/words.test.mjs` holds the label as the one named exception to "every label is the spec's own".
+2. **A setup card with nothing marked.** The spec draws the setup with 3 selected. Reached from that second button it opens with no ear and no count marked and no Start until both are chosen. The first setup is as the spec draws it.
+3. **The end card's sentence once the date has passed**, and the year. The spec has one sentence and says the date is "written as a day and a month". Item 6, as asked.
+4. **When "Hold still." and the Moved line are spoken.** Section 8 gives the words and no timing beyond "once" for ten seconds. The 2 second hold-back and the 6 seconds are item 7. A line with no clip being given the whole 2 seconds is my choice (see item 7).
+5. **The record card has no follow-up row.** The spec allows this: "If it does not fit, leave the record as it is and say so." It does not fit (item 8).
+6. **The record is kept for 14 days.** The spec says of the end card "The record stays", and heads the record card "after step 5, and at the follow-up visit". The follow-up visit is a month after the first session. With 14 days kept, as item 3 asked, a clinician looking at the glasses at that visit sees the last two weeks, not the month. The card itself only ever drew the last three days.
+7. **A stop for the day outlasts a setup done that day.** Neither spec says. `clinical-spec.md` 2.1 says "Do not do the exercise today", and this keeps the memory to that even if the setup is somehow reached.
+8. **The lying-flat question is asked again after the setup is done again**, even if it was answered that day. `clinical-spec.md` 2.3 says once a day; item 2 asked for this.
+9. **A session that runs past midnight is recorded on the day it finished.** Neither spec says.
+
+Nothing dark was added: no plate, no filled button. The second button is an outline of the same weight as Close.
+
+#### What I found that should change the plan
+
+1. **The spec needs five lines it does not have.** The second button and its label, the setup card with nothing marked, the overdue sentence and the year, the two speech timings. Until it has them the Lens and the spec disagree in the five places listed above, and one unit test carries a named exception.
+2. **There is still no clinician in the loop.** A person alone can press "Set up again with my clinician", mark an ear and a count, and press Start. It is now four deliberate presses on a card that names the clinician, and closing a card no longer does it, but it is the person's word. If the stop has to be one a person cannot lift, it needs something the person does not have (a code the clinician keeps, or a setting made from a paired phone). That is a design decision, not a fix.
+3. **"Hold still." is now seldom spoken on a quick arrival.** The head has to be still for under a second before the count begins, and "Hold still." now waits 2 seconds for the step's line. In the control set's paths, which reach each ring about a second after it appears, the count had usually begun by then: across the ten head-aware path runs of the sweep it was said 9 times for 44 entries into Hold still, and not once in the clean session (C1: 0 of 5). A real head takes longer to arrive, and then it is said as before. If it should always be heard, the hold-back has to be shorter than the stillness wait, or the stillness wait has to start after the line. Worth one listen on the glasses once the clips exist.
+4. **The follow-up row.** If it is wanted on the record card, I would put it under the ring record's key in the left column, where about 12 cm is free. That changes one card and no rule. Moving the card up to make room for a fourth row would change where every card sits.
+5. **A stop whose write failed is lost if the Lens is closed before another write succeeds.** It holds for the run and is logged. A Lens has one store; I see no way round this inside it.
+6. **A session whose safety screens straddle midnight skips the new day's "A day without spinning"** for that one session. The lying-flat question and every stop are right on the new day (item 1); the day question is then asked at the next start. Fixing it means sending a person who has just answered both safety screens back to an earlier card, which I did not do unasked.
+7. **Lens Studio adds a line to `.gitignore` on every save**, inside its own managed block, naming a settings file of a coding tool. `tools/check_repo.py` rejects it ("names a tool vendor"). I restored `.gitignore` after each save, so it is unchanged, but the next save from Lens Studio will add the line again and CI will fail if it is committed. The check's exemption list is under `tools/`, which I did not touch.
+8. **The stop cards' frame is cut at the sides.** The frame's vertical strokes sit 29.2 cm from the card's centre and the display area ends at 29.05 cm, so only the top and bottom strokes show in the preview. It was like this before today; I saw it when checking the new button.
+9. **Not done, and not asked:** `devpost/gallery/` was not rebuilt, so any gallery slide made from `cover-evening.png` still shows the old capture. `devpost/BUILD_LOG.md`, `PROMPTS.md` and `REPORTS.md` were not touched.

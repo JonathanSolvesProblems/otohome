@@ -38,13 +38,18 @@ import {
   LINE_HOLD_STILL,
   LINE_MOVED,
   SAY_GUIDE,
-  SAY_HOLD_STILL,
-  SAY_MOVED,
-  SAY_TEN_SECONDS,
   instructionSayId,
   instructionsFor,
   secondsLeftLine,
 } from "./Logic/Words";
+import {
+  STATE_COUNTING,
+  STATE_DONE,
+  STATE_FIND,
+  STATE_HOLD_STILL,
+  STATE_MOVED,
+  Speech,
+} from "./Logic/Speech";
 import { SessionRecord } from "./Logic/Memory";
 import { Sound } from "./Sound";
 import { Cards } from "./Cards";
@@ -106,19 +111,8 @@ const MOVED_OPACITY = 0.5;
 /** Below this a quad is not drawn at all, rather than drawn with no light. */
 const MIN_ALPHA = 0.01;
 
-// The spoken lines (visual-spec.md 8, the Spoken column).
-/** "Hold still." is not said again within this long of the last time, in session seconds. */
-const HOLD_STILL_AGAIN_S = 4;
-/** "Ten seconds left." is said once, when a hold longer than this has this long left. */
-const TEN_LEFT_S = 10;
-
-// ---------------------------------------------------------------- words
-
-const STATE_FIND = "Find";
-const STATE_HOLD_STILL = "Hold still";
-const STATE_COUNTING = "Counting";
-const STATE_MOVED = "Moved";
-const STATE_DONE = "Done";
+// The states a step is drawn in, and when each spoken line is said, are in
+// Logic/Speech.ts (visual-spec.md 8, the Spoken column).
 
 /**
  * The Stop control beside the ring (design-brief.md's default): an outlined
@@ -221,6 +215,16 @@ export class Session extends BaseScriptComponent {
   private grains: SceneObject[] = [];
   private line!: Text;
   private trail: SceneObject[] = [];
+  /**
+   * The trail grains' places, and the one position they are set from. Both are
+   * written to every frame the trail is up and made once, here.
+   */
+  private trailPlaces: number[][] = [
+    [0, 0],
+    [0, 0],
+    [0, 0],
+  ];
+  private trailPlace = new vec3(0, 0, -RING_DISTANCE_CM);
 
   /** Every tinted material, written only when its alpha changes. */
   private tints: Tint[] = [];
@@ -261,12 +265,10 @@ export class Session extends BaseScriptComponent {
    * when a session begins, because the calibration line is said before one.
    */
   private said: SaidMark[] = [];
-  /** The step whose own line has been said, so it is said once. */
-  private spokenStep = 0;
-  /** The step "Ten seconds left." has been said for. */
-  private tenSaidStep = 0;
-  /** When "Hold still." was last said, in session seconds, or -1. */
-  private holdStillSaidS = -1;
+  /** Which lines each frame starts: Logic/Speech.ts. */
+  private speech = new Speech();
+  /** The id of the step line last said, the guide's where it stood in for it. */
+  private stepLineId = "";
 
   /** The sounds, and the Stop control, both handed in by the flow. */
   private sound: Sound | null = null;
@@ -650,9 +652,8 @@ export class Session extends BaseScriptComponent {
     this.guideDeg = guide === null ? 0 : guide.drift_deg;
     this.guideDone = false;
     this.ticked = 0;
-    this.spokenStep = 0;
-    this.tenSaidStep = 0;
-    this.holdStillSaidS = -1;
+    this.speech.reset();
+    this.stepLineId = "";
 
     // The tube for the ear being treated. Both were built at startup: this only
     // chooses which one is shown.
@@ -1234,11 +1235,19 @@ export class Session extends BaseScriptComponent {
     const ny = (dirCam.y - fromY) / len;
     // Shortened where the line of text is in the way, so the last grain never
     // comes within a grain's height of it (Logic/Trail.ts).
-    const spots = trailSpots(fromX, fromY, nx, ny, RING_DISTANCE_CM, GRAIN_QUAD_H_CM);
+    const spots = trailSpots(
+      fromX,
+      fromY,
+      nx,
+      ny,
+      RING_DISTANCE_CM,
+      GRAIN_QUAD_H_CM,
+      this.trailPlaces,
+    );
     for (let i = 0; i < this.trail.length; i += 1) {
-      this.trail[i]
-        .getTransform()
-        .setLocalPosition(new vec3(spots[i][0], spots[i][1], -RING_DISTANCE_CM));
+      this.trailPlace.x = spots[i][0];
+      this.trailPlace.y = spots[i][1];
+      this.trail[i].getTransform().setLocalPosition(this.trailPlace);
       this.setTint(this.trailTint[i], opacity);
     }
     if (!this.trailShown) {
@@ -1338,46 +1347,47 @@ export class Session extends BaseScriptComponent {
    * column). Every line comes from where the ring is, as the tick does, so it
    * also says where the ring is.
    *
-   *  - The step's own line, once, when its ring first shows. On the step that
-   *    drifted most last session the line on screen is the guide's, so the
-   *    guide's line is what is said, in place of the step's own.
-   *  - "Hold still." on entering Hold still, and not again within 4 seconds.
-   *  - "You moved. The count has waited for you." on entering Moved.
-   *  - "Ten seconds left." once, when a 30 second hold has 10 seconds left.
-   *    The 5 second settle at step 1 never has that long, so it is never said
-   *    there.
-   *
-   * A new line stops the one before it (Sound.ts), so these are simply said in
-   * the order they come due.
+   * Which lines, and on which frame, is Logic/Speech.ts's to decide, so that
+   * Node can test it. A new line stops the one before it (Sound.ts), so the
+   * frame a line starts on is the whole of the matter: "Hold still." started
+   * with a step's own line cuts that line off unheard, and Speech.ts holds it
+   * back while the line is still playing. Only a line that is started is
+   * said, kept and logged.
    */
   private speak(step: Step, state: string, guiding: boolean, timerS: number, t: number): void {
-    if (state !== STATE_DONE && this.spokenStep !== step.step) {
-      this.spokenStep = step.step;
-      this.say(
-        guiding ? SAY_GUIDE : instructionSayId(step.step, this.side),
-        this.ringCentreNow,
-        step.step,
-      );
-    }
-    if (state !== this.lastState) {
-      if (state === STATE_HOLD_STILL) {
-        if (this.holdStillSaidS < 0 || t - this.holdStillSaidS >= HOLD_STILL_AGAIN_S) {
-          this.holdStillSaidS = t;
-          this.say(SAY_HOLD_STILL, this.ringCentreNow, step.step);
-        }
-      } else if (state === STATE_MOVED) {
-        this.say(SAY_MOVED, this.ringCentreNow, step.step);
+    const lines = this.speech.frame(
+      step.step,
+      step.holdS,
+      this.side,
+      state,
+      guiding,
+      timerS,
+      t,
+      this.stepLineRunning(step.step),
+    );
+    for (let i = 0; i < lines.length; i += 1) {
+      const id = lines[i];
+      if (id === SAY_GUIDE || id === instructionSayId(step.step, this.side)) {
+        this.stepLineId = id;
       }
+      this.say(id, this.ringCentreNow, step.step);
     }
-    if (
-      state === STATE_COUNTING &&
-      step.holdS > TEN_LEFT_S &&
-      step.holdS - timerS <= TEN_LEFT_S &&
-      this.tenSaidStep !== step.step
-    ) {
-      this.tenSaidStep = step.step;
-      this.say(SAY_TEN_SECONDS, this.ringCentreNow, step.step);
+  }
+
+  /**
+   * True while this step's own line is still being said. A line with no clip
+   * has nothing to finish, so it counts as still running and Speech.ts gives
+   * it its full 2 seconds: what is said, and when, is then the same before the
+   * clips are recorded as after.
+   */
+  private stepLineRunning(step: number): boolean {
+    if (this.speech.stepSpoken !== step || this.stepLineId === "") {
+      return false;
     }
+    if (this.sound === null || !this.sound.hasClip(this.stepLineId)) {
+      return true;
+    }
+    return this.sound.isSaying(this.stepLineId);
   }
 
   // ------------------------------------------------------------ for the tests

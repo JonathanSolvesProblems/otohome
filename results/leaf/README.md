@@ -18,40 +18,41 @@ what brings a 205 s scenario inside a 60 s call.
 
 | Scenario | Mode | Verdict | Manager's line | Real s | Session s |
 |---|---|---|---|---|---|
-| C1 | head-aware | PASSED | `[ 25.771s][otohome-c1-head-aware] PASSED` | 25.8 | 142.4 |
-| C1 | timer-only | PASSED | `[ 23.098s][otohome-c1-timer-only] PASSED` | 23.1 | 127.0 |
-| C1b | head-aware | PASSED | `[ 25.547s][otohome-c1b-head-aware] PASSED` | 25.5 | 141.3 |
-| C1b | timer-only | PASSED | `[ 23.120s][otohome-c1b-timer-only] PASSED` | 23.1 | 126.9 |
-| C2 | head-aware | PASSED | `[ 36.653s][otohome-c2-head-aware] PASSED` | 36.7 | 205.3 |
-| C2 | timer-only | PASSED | `[ 23.130s][otohome-c2-timer-only] PASSED` | 23.1 | 126.9 |
-| C3 | head-aware | PASSED | `[ 32.463s][otohome-c3-head-aware] PASSED` | 32.5 | 182.4 |
-| C3 | timer-only | PASSED | `[ 23.087s][otohome-c3-timer-only] PASSED` | 23.1 | 127.0 |
-| C4 | head-aware | PASSED | `[ 11.310s][otohome-c4-head-aware] PASSED` | 11.3 | 54.3 |
-| C4 | timer-only | PASSED | `[ 11.321s][otohome-c4-timer-only] PASSED` | 11.3 | 54.3 |
-| C5 | head-aware | PASSED | `[ 27.314s][otohome-c5-head-aware] PASSED` | 27.3 | 151.4 |
-| C5 | timer-only | PASSED | `[ 23.090s][otohome-c5-timer-only] PASSED` | 23.1 | 127.1 |
-| C6a | head-aware | PASSED | `[ 20.951s][otohome-c6a-head-aware] PASSED` | 21.0 | 111.6 |
-| C6a | timer-only | PASSED | `[ 20.916s][otohome-c6a-timer-only] PASSED` | 20.9 | 111.6 |
-| C6b | head-aware | PASSED | `[ 20.892s][otohome-c6b-head-aware] PASSED` | 20.9 | 111.5 |
-| C6b | timer-only | PASSED | `[ 20.894s][otohome-c6b-timer-only] PASSED` | 20.9 | 111.5 |
-| C6c | head-aware | PASSED | `[ 20.870s][otohome-c6c-head-aware] PASSED` | 20.9 | 111.7 |
-| C6c | timer-only | PASSED | `[ 20.979s][otohome-c6c-timer-only] PASSED` | 21.0 | 111.7 |
-| C7 | head-aware | PASSED | `[ 25.701s][otohome-c7-head-aware] PASSED` | 25.7 | 142.4 |
-| C7 | timer-only | PASSED | `[ 23.097s][otohome-c7-timer-only] PASSED` | 23.1 | 127.0 |
-| C8 | both-modes | PASSED | `[  3.468s][otohome-c8-ui] PASSED` | 3.5 | - |
-| C9 | head-aware | PASSED | `[ 42.809s][otohome-c9-head-aware] PASSED` | 42.8 | - |
-| C9 | timer-only | PASSED | `[ 40.117s][otohome-c9-timer-only] PASSED` | 40.1 | - |
-| Stop | both-modes | PASSED | `[  9.442s][otohome-stop-control] PASSED` | 9.4 | - |
-| safety-2-yes | both-modes | PASSED | `[  5.393s][otohome-safety-2-yes] PASSED` | 5.4 | - |
-| flat-yes | both-modes | PASSED | `[  8.766s][otohome-flat-yes] PASSED` | 8.8 | - |
+| C1 | head-aware | PASSED | `[ 26.256s][otohome-c1-head-aware] PASSED` | 26.3 | 142.4 |
+| C1 | timer-only | PASSED | `[ 23.123s][otohome-c1-timer-only] PASSED` | 23.1 | 126.9 |
+| C1b | head-aware | PASSED | `[ 25.572s][otohome-c1b-head-aware] PASSED` | 25.6 | 141.3 |
+| C1b | timer-only | PASSED | `[ 23.121s][otohome-c1b-timer-only] PASSED` | 23.1 | 126.9 |
+| C2 | head-aware | PASSED | `[ 36.821s][otohome-c2-head-aware] PASSED` | 36.8 | 205.3 |
+| C2 | timer-only | PASSED | `[ 23.110s][otohome-c2-timer-only] PASSED` | 23.1 | 127.0 |
+| C3 | head-aware | PASSED | `[ 33.010s][otohome-c3-head-aware] PASSED` | 33.0 | 182.4 |
+| C3 | timer-only | PASSED | `[ 23.097s][otohome-c3-timer-only] PASSED` | 23.1 | 126.9 |
+| C4 | head-aware | PASSED | `[ 11.373s][otohome-c4-head-aware] PASSED` | 11.4 | 54.3 |
+| C4 | timer-only | PASSED | `[ 11.320s][otohome-c4-timer-only] PASSED` | 11.3 | 54.3 |
+| C5 | head-aware | PASSED | `[ 27.911s][otohome-c5-head-aware] PASSED` | 27.9 | 151.4 |
+| C5 | timer-only | PASSED | `[ 23.116s][otohome-c5-timer-only] PASSED` | 23.1 | 126.9 |
+| C6a | head-aware | PASSED | `[ 20.902s][otohome-c6a-head-aware] PASSED` | 20.9 | 111.6 |
+| C6a | timer-only | PASSED | `[ 20.909s][otohome-c6a-timer-only] PASSED` | 20.9 | 111.6 |
+| C6b | head-aware | PASSED | `[ 20.918s][otohome-c6b-head-aware] PASSED` | 20.9 | 111.5 |
+| C6b | timer-only | PASSED | `[ 20.875s][otohome-c6b-timer-only] PASSED` | 20.9 | 111.5 |
+| C6c | head-aware | PASSED | `[ 21.526s][otohome-c6c-head-aware] PASSED` | 21.5 | 111.7 |
+| C6c | timer-only | PASSED | `[ 21.590s][otohome-c6c-timer-only] PASSED` | 21.6 | 111.7 |
+| C7 | head-aware | PASSED | `[ 25.727s][otohome-c7-head-aware] PASSED` | 25.7 | 142.4 |
+| C7 | timer-only | PASSED | `[ 23.045s][otohome-c7-timer-only] PASSED` | 23.0 | 127.0 |
+| C8 | both-modes | PASSED | `[  3.784s][otohome-c8-ui] PASSED` | 3.8 | - |
+| C9 | head-aware | PASSED | `[ 44.986s][otohome-c9-head-aware] PASSED` | 45.0 | - |
+| C9 | timer-only | PASSED | `[ 41.947s][otohome-c9-timer-only] PASSED` | 41.9 | - |
+| Stop | both-modes | PASSED | `[  9.329s][otohome-stop-control] PASSED` | 9.3 | - |
+| safety-2-yes | both-modes | PASSED | `[  4.492s][otohome-safety-2-yes] PASSED` | 4.5 | - |
+| flat-yes | both-modes | PASSED | `[ 14.344s][otohome-flat-yes] PASSED` | 14.3 | - |
 | double-pinch | both-modes | PASSED | `[  3.530s][otohome-double-pinch] PASSED` | 3.5 | - |
-| clinician-setup | both-modes | PASSED | `[ 21.543s][otohome-clinician-setup] PASSED` | 21.5 | - |
-| calibration | both-modes | PASSED | `[ 11.503s][otohome-calibration] PASSED` | 11.5 | - |
-| day-1 | both-modes | PASSED | `[  9.897s][otohome-day-1] PASSED` | 9.9 | - |
-| day-2-yes | both-modes | PASSED | `[ 25.258s][otohome-day-2-yes] PASSED` | 25.3 | - |
-| day-2-no | both-modes | PASSED | `[ 27.004s][otohome-day-2-no] PASSED` | 27.0 | - |
-| day-8 | both-modes | PASSED | `[121.053s][otohome-day-8] PASSED` | 121.1 | - |
-| day-2-double-pinch | both-modes | PASSED | `[ 16.943s][otohome-day-2-double-pinch] PASSED` | 16.9 | - |
+| clinician-setup | both-modes | PASSED | `[ 20.731s][otohome-clinician-setup] PASSED` | 20.7 | - |
+| calibration | both-modes | PASSED | `[ 10.689s][otohome-calibration] PASSED` | 10.7 | - |
+| day-1 | both-modes | PASSED | `[ 10.658s][otohome-day-1] PASSED` | 10.7 | - |
+| day-2-yes | both-modes | PASSED | `[ 25.043s][otohome-day-2-yes] PASSED` | 25.0 | - |
+| day-2-no | both-modes | PASSED | `[ 29.773s][otohome-day-2-no] PASSED` | 29.8 | - |
+| day-8 | both-modes | PASSED | `[108.669s][otohome-day-8] PASSED` | 108.7 | - |
+| day-2-double-pinch | both-modes | PASSED | `[ 19.607s][otohome-day-2-double-pinch] PASSED` | 19.6 | - |
+| day-3-flat-stop | both-modes | PASSED | `[ 21.712s][otohome-day-3-flat-stop] PASSED` | 21.7 | - |
 
 ## Measured against expected
 
@@ -191,14 +192,15 @@ shut while the room spins. The lines are clips recorded by a person and they are
 so nothing is heard today. The Lens writes each line to the log as it says it, clip or no clip, and
 every replayed path checks what it said against what it showed: each shown step's own line once and
 in order, for the ear being treated; "Ten seconds left." once in each 30 second hold and never in
-the 5 second one; the Moved line once for each time a step showed Moved; "Hold still." on entering
-Hold still and not again within 4 seconds; and nothing else. 11 of 11 replayed runs passed all five.
+the 5 second one; the Moved line when a step showed Moved, at most once every 6 seconds; "Hold
+still." on entering Hold still, once the step's own line has had 2 seconds, and not again within 4
+seconds (where the count has begun by then it is not said at all); and nothing else. 20 of 20 replayed runs passed all five.
 
 | Run | What it is | The lines it said, in order |
 |---|---|---|
-| C1, head-aware | a clean right-ear session | `step-1-right hold-still step-2-right hold-still ten-seconds step-3-right hold-still ten-seconds step-4-right hold-still ten-seconds step-5 hold-still ten-seconds` |
-| C5, head-aware | a drift in the middle of position 3's hold | `step-1-right hold-still step-2-right hold-still ten-seconds step-3-right hold-still hold-still moved hold-still ten-seconds step-4-right hold-still ten-seconds step-5 hold-still ten-seconds` |
-| C7, head-aware | the left ear | `step-1-left hold-still step-2-left hold-still ten-seconds step-3-left hold-still ten-seconds step-4-left hold-still ten-seconds step-5 hold-still ten-seconds` |
+| C1, head-aware | a clean right-ear session | `step-1-right step-2-right ten-seconds step-3-right ten-seconds step-4-right ten-seconds step-5 ten-seconds` |
+| C5, head-aware | a drift in the middle of position 3's hold | `step-1-right step-2-right ten-seconds step-3-right hold-still moved hold-still ten-seconds step-4-right hold-still ten-seconds step-5 ten-seconds` |
+| C7, head-aware | the left ear | `step-1-left hold-still step-2-left ten-seconds step-3-left ten-seconds step-4-left ten-seconds step-5 ten-seconds` |
 | C1, timer-only | the plain timer, which never asks for stillness | `step-1-right step-2-right ten-seconds step-3-right ten-seconds step-4-right ten-seconds step-5 ten-seconds` |
 
 The ids are the clips' names: the list to record is [`devpost/voice-lines.md`](../../devpost/voice-lines.md).
@@ -210,7 +212,7 @@ These are not planted paths: they are about what the Lens shows, what a pinch do
 it remembers afterwards. Their buttons are pressed through LEAF's own interactor, which goes
 through the interaction kit, the Interactable on the button and the UI Kit's state machine,
 the same path a far-field pinch takes on the glasses. C8 and C9 are the control set's own;
-the rest are beyond it, from `clinical-spec.md` Part 2 and `design-brief.md`. The five named
+the rest are beyond it, from `clinical-spec.md` Part 2 and `design-brief.md`. The six named
 `day-` are the programme's end (`clinical-spec.md` 2.5, `visual-spec.md` 9): in them the day
 is moved on only by doing every session of the day and pressing "Skip ahead to 9:00 a.m.
 tomorrow", so the one that reaches day 8 has done a week of sessions. Every check each one ran:
@@ -315,7 +317,7 @@ Expected: design-brief.md, "Hands and input": a large Stop near each ring. The s
 - ok: the one line is cleared = "", expected ""
 - ok: no grain is left in a ring that is gone = "0", expected "0"
 - ok: the Stop control went with the ring: ""
-- ok: the session clock stopped where Stop was pressed = "4.50", expected "4.50"
+- ok: the session clock stopped where Stop was pressed = "4.13", expected "4.13"
 - ok: and no grain was added after it = "0", expected "0"
 - ok: nothing was said after Stop: 0 lines
 - ok: the stage after Stop = "stopped", expected "stopped"
@@ -350,7 +352,7 @@ Expected: clinical-spec.md 2.1: "Do not start. Contact your clinician today." Th
 
 **flat-yes, both-modes**: "Yes" to the lying-flat question stops the program until setup is done again
 
-Expected: clinical-spec.md 2.3: "If yes: stop the Epley program and contact the clinician." The stop does not end with the day; only doing the clinician setup again lifts it.
+Expected: clinical-spec.md 2.3: "If yes: stop the Epley program and contact the clinician." The stop does not end with the day; only doing the clinician setup again lifts it. Close is not the way there: it closes the card. The card's second button, "Set up again with my clinician", opens the setup with nothing chosen and no Start until both rows are, and that Start is what lifts the stop. The lying-flat question is then asked again, even the same day.
 
 - ok: the lying-flat question is asked before the day's first session = "flat-question", expected "flat-question"
 - ok: the card after Yes = "stop-flat", expected "stop-flat"
@@ -363,18 +365,42 @@ Expected: clinical-spec.md 2.3: "If yes: stop the Epley program and contact the 
 - ok: no ring appears
 - ok: nothing was recorded
 - ok: the answer was written down, not forgotten with the card
+- ok: it carries Close and the way to the clinician's setup = "[\"Close\",\"Set up again with my clinician\"]", expected "[\"Close\",\"Set up again with my clinician\"]"
+- ok: Close leaves nothing up = "", expected ""
+- ok: and the flow at rest = "idle", expected "idle"
+- ok: the stop stands after Close
 - ok: a new start the same day shows it again = "stop-flat", expected "stop-flat"
 - ok: and a month later, it is still up = "stop-flat", expected "stop-flat"
 - ok: no ring, a month of starts later
-- ok: Close opens the clinician's screen = "setup", expected "setup"
-- ok: the setup done again lifts the stop = "safety-1", expected "safety-1"
-- ok: and the stop is forgotten with it
+- ok: "Set up again with my clinician" opens the clinician's screen = "setup", expected "setup"
+- ok: with no ear marked and no count marked = "{\"ear\":\"\",\"sessionsADay\":0}", expected "{\"ear\":\"\",\"sessionsADay\":0}"
+- ok: and no Start to press: ["Left","Right","2","3","4"]
+- ok: opening it lifts nothing
+- ok: with only the ear chosen there is still no Start, and the stop stands
+- ok: with both chosen, Start is offered
+- ok: and the stop still stands until it is pressed
+- ok: Start on the setup done again goes on to the safety screens = "safety-1", expected "safety-1"
+- ok: and that is what lifts the stop
+- ok: the ear chosen again is the ear kept = "left", expected "left"
+- ok: a second time, on one day: the card after Yes = "stop-flat", expected "stop-flat"
+- ok: the question is on record as asked that day
+- ok: "Set up again with my clinician" opens the clinician's screen = "setup", expected "setup"
+- ok: with no ear marked and no count marked = "{\"ear\":\"\",\"sessionsADay\":0}", expected "{\"ear\":\"\",\"sessionsADay\":0}"
+- ok: and no Start to press: ["Left","Right","2","3","4"]
+- ok: opening it lifts nothing
+- ok: with only the ear chosen there is still no Start, and the stop stands
+- ok: with both chosen, Start is offered
+- ok: and the stop still stands until it is pressed
+- ok: Start on the setup done again goes on to the safety screens = "safety-1", expected "safety-1"
+- ok: and that is what lifts the stop
+- ok: after the setup is done again the lying-flat question is asked again the same day = "flat-question", expected "flat-question"
+- ok: and no ring before it is answered
 
 **double-pinch, both-modes**: A quick second pinch does not answer the screen it has not read
 
 Expected: Both safety screens carry the same two answers in the same two places, so a press made in the first moments of a card is ignored: one pinch, one answer.
 
-- ok: the second pinch landed 0.17 s after safety-2 appeared, inside the 0.4 s it ignores (attempt 1)
+- ok: the second pinch landed 0.18 s after safety-2 appeared, inside the 0.4 s it ignores (attempt 1)
 - ok: the card ignored that press
 - ok: the second screen is still up, unanswered = "safety-2", expected "safety-2"
 - ok: and the flow has not moved past it = "safety-2", expected "safety-2"
@@ -475,7 +501,7 @@ Expected: clinical-spec.md 2.5: the sessions go on until 24 hours pass without p
 
 **day-2-no, both-modes**: On the second day "No, not once" ends the programme until setup is done again
 
-Expected: clinical-spec.md 2.5: "stop sessions after 24 h with no positional vertigo". The end card shows the follow-up date, one month after the first session; every later start shows it again and no ring; the clinician setup done again lifts it, keeps the record and starts the count of days again.
+Expected: clinical-spec.md 2.5: "stop sessions after 24 h with no positional vertigo". The end card shows the follow-up date, one month after the first session; every later start shows it again and no ring, and once that date has passed the card says so, with the year. Close closes the card; the second button opens the setup with nothing chosen; the setup done again lifts the end, keeps the record and starts the count of days again.
 
 - ok: day 1, session 1: the first safety screen is up = "safety-1", expected "safety-1"
 - ok: day 1, session 1: the second safety screen is up = "safety-2", expected "safety-2"
@@ -498,17 +524,24 @@ Expected: clinical-spec.md 2.5: "stop sessions after 24 h with no positional ver
 - ok: its title = "You can stop the sessions", expected "You can stop the sessions"
 - ok: its body, with the follow-up date 27 October = "24 hours without positional spinning is where the home sessions end. Tell your clinician at your follow-up visit, by 27 October. If the spinning comes back, contact them before you start again.", expected "24 hours without positional spinning is where the home sessions end. Tell your clinician at your follow-up visit, by 27 October. If the spinning comes back, contact them before you start again."
 - ok: it has no frame: it is not a stop for danger
-- ok: it carries one button, Close
+- ok: it carries Close and the way to the clinician's setup = "[\"Close\",\"Set up again with my clinician\"]", expected "[\"Close\",\"Set up again with my clinician\"]"
 - ok: the programme is marked ended
 - ok: no ring appears
 - ok: no session was done on the day it ended
-- ok: Close opens the clinician's screen = "setup", expected "setup"
+- ok: Close leaves nothing up = "", expected ""
+- ok: and the flow at rest = "idle", expected "idle"
+- ok: the programme is still ended after Close
 - ok: a new start the same day shows the end card again = "sessions-end", expected "sessions-end"
 - ok: and no ring
 - ok: and a month later it is still up = "sessions-end", expected "sessions-end"
-- ok: with the same follow-up date, counted from the first session
+- ok: the card has words to read
+- ok: its body, now that the follow-up date has passed = "24 hours without positional spinning is where the home sessions end. Tell your clinician now; the follow-up visit was due by 27 October 1972. If the spinning comes back, contact them before you start again.", expected "24 hours without positional spinning is where the home sessions end. Tell your clinician now; the follow-up visit was due by 27 October 1972. If the spinning comes back, contact them before you start again."
 - ok: no ring, a month of starts later
-- ok: Close opens the clinician's screen again = "setup", expected "setup"
+- ok: "Set up again with my clinician" opens the clinician's screen = "setup", expected "setup"
+- ok: with no ear marked and no count marked = "{\"ear\":\"\",\"sessionsADay\":0}", expected "{\"ear\":\"\",\"sessionsADay\":0}"
+- ok: and no Start to press: ["Left","Right","2","3","4"]
+- ok: opening it lifts nothing
+- ok: with both chosen, Start is offered
 - ok: the setup done again opens on the safety screens = "safety-1", expected "safety-1"
 - ok: the end is lifted
 - ok: the record stays: 1 day of sessions
@@ -682,6 +715,45 @@ Expected: "No, not once" ends the programme on the person's own word, so a press
 - ok: and no ring
 - ok: read and then answered, the same button ends it = "sessions-end", expected "sessions-end"
 - ok: and the programme is marked ended
+
+**day-3-flat-stop, both-modes**: A lying-flat stop still standing on day 3 is what a start opens on
+
+Expected: clinical-spec.md 2.3 and visual-spec.md 9: the lying-flat stop holds until the clinician setup is done again, and a stop comes before everything the programme's end added. On day 3 a start shows the lying-flat stop card, not the day question that is due that morning, the week card or the safety screens, and the same on day 9 with the week card due as well. The order is Memory.ts's opensOn, which the unit tests check and the flow now asks.
+
+- ok: day 1, session 1: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 1, session 1: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 1, session 1: the lying-flat question is asked before the day's first session = "flat-question", expected "flat-question"
+- ok: day 1, session 1: the session began, with no further question
+- ok: day 1, session 1: the session ran to its record card = "record", expected "record"
+- ok: day 1, session 1: 1 sessions are on record for the day
+- ok: day 1, session 1: the next session the same day opens on the safety screens = "safety-1", expected "safety-1"
+- ok: day 1, session 2: the first safety screen is up = "safety-1", expected "safety-1"
+- ok: day 1, session 2: the second safety screen is up = "safety-2", expected "safety-2"
+- ok: day 1, session 2: the session began, with no further question
+- ok: day 1, session 2: the session ran to its record card = "record", expected "record"
+- ok: day 1, session 2: 2 sessions are on record for the day
+- ok: day 1: the last record card of the day offers "Skip ahead to 9:00 a.m. tomorrow"
+- ok: Skip ahead moved the day on by one: 1000 to 1001
+- ok: day 2 opens on the question = "spin-question", expected "spin-question"
+- ok: day 2: the lying-flat question before the day's first session = "flat-question", expected "flat-question"
+- ok: day 2: the card after Yes = "stop-flat", expected "stop-flat"
+- ok: the stop is written down, until the setup is done again
+- ok: Close leaves nothing up = "", expected ""
+- ok: it is day 3 of the programme: 3
+- ok: the day question is due that morning, so the check means something
+- ok: a start on day 3 shows the lying-flat stop card = "stop-flat", expected "stop-flat"
+- ok: as a stop = "stopped-safety", expected "stopped-safety"
+- ok: not the day question, the week card or the safety screens
+- ok: which is what opensOn, the order the unit tests check, says a start opens on = "stop", expected "stop"
+- ok: the card has words to read
+- ok: its title = "Not today", expected "Not today"
+- ok: its body, from clinical-spec.md 2.3 = "Stop the sessions and contact your clinician. Spinning from turning the head while flat can mean a different canal, which needs a different manoeuvre.", expected "Stop the sessions and contact your clinician. Spinning from turning the head while flat can mean a different canal, which needs a different manoeuvre."
+- ok: it is framed, as the stop cards are
+- ok: and no ring
+- ok: closed and started again on day 3, it is the stop card again = "stop-flat", expected "stop-flat"
+- ok: on day 9 the day question and the week card are both due behind it
+- ok: and a start on day 9 still shows the lying-flat stop card = "stop-flat", expected "stop-flat"
+- ok: with no ring
 
 ## The frozen frame
 

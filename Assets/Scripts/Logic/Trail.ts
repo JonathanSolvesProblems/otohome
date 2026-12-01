@@ -79,6 +79,11 @@ export function trailScale(
  * The three grains' places, as [x, y] each: from (`fromX`, `fromY`) along the
  * unit direction (`nx`, `ny`), at the trail's three distances, shortened where
  * the line is in the way.
+ *
+ * The Lens asks every frame the trail is up, so it hands in `into`, a list of
+ * pairs to write the places into, and gets that same list back: nothing is
+ * made per frame. With no list handed in a new one is made, which is what a
+ * test wants.
  */
 export function trailSpots(
   fromX: number,
@@ -87,12 +92,17 @@ export function trailSpots(
   ny: number,
   distanceCm: number,
   grainHeightCm: number,
+  into?: number[][],
 ): number[][] {
   const scale = trailScale(fromY, ny, distanceCm, grainHeightCm);
-  const out: number[][] = [];
+  const out: number[][] = into === undefined ? [] : into;
   for (let i = 0; i < TRAIL_DEG.length; i += 1) {
     const r = distanceCm * Math.tan(TRAIL_DEG[i] * DEG) * scale;
-    out.push([fromX + nx * r, fromY + ny * r]);
+    if (i >= out.length) {
+      out.push([0, 0]);
+    }
+    out[i][0] = fromX + nx * r;
+    out[i][1] = fromY + ny * r;
   }
   return out;
 }
