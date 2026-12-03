@@ -626,6 +626,9 @@ def slide_session():
     if not folder or not (folder / "summary.json").exists():
         return None
     summ = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
+    if not summ.get("published_measure"):
+        print("my session: no position matched in", folder, "(run the analyzer with --targets devpost/epley-targets.json)")
+        return None
     rep = json.loads((folder / "replay.json").read_text(encoding="utf-8")) if (folder / "replay.json").exists() else None
     pm = {r["step"]: r for r in summ["published_measure"]["steps"]}
     pub = {r["step"]: r for r in json.loads((DEVPOST / "published-errors.json").read_text(encoding="utf-8"))["steps"]}
