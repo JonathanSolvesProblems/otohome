@@ -5,8 +5,9 @@
 //
 // Every path scenario of the control set, in both modes; C8 (the safety stop)
 // and C9 (the next session's extra guide); and the hand-written scenarios, which
-// are the tests beyond the control set and the ones that hold a frame for a
-// screenshot. C10 (my recorded session) is not here: there is no
+// are the tests beyond the control set, the ones that hold a frame for a
+// screenshot and the ones that press the flow for the demo video's footage.
+// C10 (my recorded session) is not here: there is no
 // results/session/*-headpath/replay.json to build it from yet.
 
 import { scenariosIndex } from "Leaf.lspkg/Scenarios/decorator/ScenarioIndexDecorator";
@@ -61,6 +62,9 @@ import { CaptureDayWithoutSpinning } from "./CaptureDayWithoutSpinning";
 import { CaptureSessionsEnd } from "./CaptureSessionsEnd";
 import { CaptureWeek } from "./CaptureWeek";
 import { CaptureCountWaits } from "./CaptureCountWaits";
+import { FilmSetupSafety } from "./FilmSetupSafety";
+import { FilmNextSession } from "./FilmNextSession";
+import { FilmProgrammeEnd } from "./FilmProgrammeEnd";
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -265,6 +269,18 @@ export class LeafIndex extends BaseScriptComponent {
     {
       id: "otohome-capture-count-waits",
       typename: CaptureCountWaits.getTypeName(),
+    },
+    {
+      id: "otohome-film-setup-safety",
+      typename: FilmSetupSafety.getTypeName(),
+    },
+    {
+      id: "otohome-film-next-session",
+      typename: FilmNextSession.getTypeName(),
+    },
+    {
+      id: "otohome-film-programme-end",
+      typename: FilmProgrammeEnd.getTypeName(),
     },
   ];
 }

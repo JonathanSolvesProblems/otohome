@@ -53,6 +53,8 @@ const GUIDE_WANTED = ["C9"];
  * a frame for a screenshot, the Stop control, the safety and setup scenarios
  * that design-brief.md and clinical-spec.md ask for and the control set does
  * not cover, and the six about the programme's end (clinical-spec.md 2.5).
+ * The last three are tools for filming the demo video: they press the flow at
+ * a person's pace and assert nothing, so they are listed and never counted.
  * The generator owns LeafIndex.ts, so anything registered there has to be
  * named here too.
  */
@@ -100,6 +102,9 @@ const HAND_WRITTEN = [
   { id: "otohome-capture-sessions-end", cls: "CaptureSessionsEnd", from: "./CaptureSessionsEnd" },
   { id: "otohome-capture-week", cls: "CaptureWeek", from: "./CaptureWeek" },
   { id: "otohome-capture-count-waits", cls: "CaptureCountWaits", from: "./CaptureCountWaits" },
+  { id: "otohome-film-setup-safety", cls: "FilmSetupSafety", from: "./FilmSetupSafety" },
+  { id: "otohome-film-next-session", cls: "FilmNextSession", from: "./FilmNextSession" },
+  { id: "otohome-film-programme-end", cls: "FilmProgrammeEnd", from: "./FilmProgrammeEnd" },
 ];
 
 const MODES = [
@@ -718,8 +723,9 @@ function indexFile(cs, scenarios, uiScenarios, guideScenarios, session) {
 //
 // Every path scenario of the control set, in both modes; C8 (the safety stop)
 // and C9 (the next session's extra guide); and the hand-written scenarios, which
-// are the tests beyond the control set and the ones that hold a frame for a
-// screenshot. ${recordedNote}
+// are the tests beyond the control set, the ones that hold a frame for a
+// screenshot and the ones that press the flow for the demo video's footage.
+// ${recordedNote}
 
 import { scenariosIndex } from "Leaf.lspkg/Scenarios/decorator/ScenarioIndexDecorator";
 import { ScenarioMetadata } from "Leaf.lspkg/Scenarios/scenario/ScenarioMetadata";

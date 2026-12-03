@@ -739,3 +739,55 @@ Write the report as you go, one section per numbered item as it is finished, so 
 4. Every difference from the spec, and why.
 5. Anything you found that should change the plan, stated plainly.
 ```
+
+## 03 December: Film: the takes for the demo video
+
+```text
+You are recording footage of Otohome for its demo video, in this Lens Studio project, with CLAD and the Lens Studio MCP. Nothing in the Lens changes this session except what a take needs to be driven; the product is finished and tested (results/leaf/, 35 of 35). Start by reading Assets/Scripts/Flow.ts, Assets/Scripts/Logic/FlowRule.ts, Session.ts, Assets/Scripts/Leaf/UiRunner.ts and the Capture*.ts scenarios, so you know how scenarios press buttons and how the session and the preview camera are driven.
+
+## How a take is recorded
+
+A recorder outside Lens Studio captures the Lens Studio window and the computer's sound together. You start and stop it with Bash, from the project root:
+
+- `py -3 ../tmp/record_screen.py start NAME` before the take; it returns at once.
+- `py -3 ../tmp/record_screen.py stop NAME` after it; it writes `broll/NAME.mp4` (picture and sound) and prints the path.
+
+Keep a take short of the moment it is for: start the recorder just before the action, stop it a second or two after. Never leave it running between takes. Before each take: the preview on the right room, the preview camera reset, the Lens restarted if the take needs a clean start, the LEAF overlay cleared (let any capture scenario finish), and no other dialog or panel over the Preview panel.
+
+The picture is the whole Lens Studio window; it will be cropped to the Preview panel in the edit, so nothing outside the Preview panel matters, but the Preview panel itself must not be covered or resized during a take.
+
+## Moving the head
+
+The head is the preview camera. A real person turns their head smoothly, so a turn on camera is many small absolute moves, not one jump: send `reset` then one absolute `rotate` per step, in steps of about 4 degrees, as fast as the tool allows. Write a short helper for this (a Bash loop or a small script that sends the calls in order) and say in the report how many steps a second it reached. Holds are real time: a 30 second hold is 30 seconds on camera. The targets are in devpost/epley-targets.json ("right"); positive yaw is positive azimuth.
+
+## The takes
+
+Record them in this order, each into its own file. If a take goes wrong (a stall, a dialog, a wrong card, the camera stepping visibly in a hold), record it again under the same name.
+
+1. `take-01-count-waits` in the **Evening Room**: a session at position 2 (Flow's Auto Start off, Session's Auto Start on, Start Step 2, Head Aware on, `depth` on). From straight ahead, turn smoothly onto position 2's ring; hold about 10 seconds so the grains settle with their ticks; turn about 35 degrees away and hold 4 seconds (Moved: the ring dims, the ticks stop, "You moved. The count has waited."); turn back onto the ring and hold about 8 seconds more. About 35 seconds.
+2. `take-02-setup-safety` in the **Sunlit Room**, the real flow from an empty store (Flow's Auto Start on, Session's off): the setup card with nothing chosen, then Right, 3 and Start pressed; the first safety screen, "None of these"; the second, "None of these"; the lying-flat question, "No"; "Look straight along the bed." until calibration. Press at a person's pace, about 2.5 seconds apart, through a LEAF scenario written for this take that presses through LEAF's interactor the way UiRunner does, does not restart or clear anything after its first step, and leaves the Lens running in device mode when it is done. Stop the recorder when the first ring's trail appears.
+3. `take-03-positions` in the **Sunlit Room**, continuing straight on from take 2 with nothing restarted: follow the trail to each ring with smooth turns and hold each position for its full time: position 1 (5 s), position 2 (30 s), position 3 (30 s), position 4 (30 s, with one drift: about 10 seconds in, turn 30 degrees off for 3 seconds, then back, so the record will show it), and the sit-up (30 s). Then the record card for a few seconds. This take is long; that is fine.
+4. `take-04-short` in the **Sunlit Room**: a session at position 4 (Session's Auto Start, Start Step 4). Turn to 25 degrees short of position 4's target toward position 3's direction and hold still there 8 seconds (the count stays at zero, the three grains point the way); then turn onto the ring and hold 12 seconds while it counts. About 30 seconds.
+5. `take-05-next-session` in the **Sunlit Room**: from the record card left by take 3, press "Skip ahead to 2:00 p.m.", answer the safety screens, look along the bed, and do positions 1 to 3 at full length; stop the recorder 10 seconds into position 4, where "Last time you drifted here." and the trail show from the start. If take 3's record has no drift at position 4, say so instead of recording this take.
+6. `take-06-programme-end` in the **Sunlit Room**: the end of the programme at a person's pace: a scenario that, before the recorder starts, does the first day's sessions and skips to the next morning, then (with the recorder on) shows "A day without spinning", presses "No, not once" after 3 seconds, holds "You can stop the sessions" 6 seconds, and stops. About 12 seconds on camera.
+7. `take-07-done-close` in the **Evening Room**: a session at position 2 already counting (Start Step 2), turned onto the ring for the last 8 seconds of the hold: the thirtieth grain settles, the ring closes, the chime, "Done.", then the next ring's trail. About 12 seconds.
+
+The scenarios you add for takes 2, 5 and 6 are tools for filming, not tests: name them `otohome-film-*`, register them so they can be run from the Leaf panel, and do not add them to the results files.
+
+## After the takes
+
+- For each file in broll/ that you wrote: its length (from ffprobe), and one frame from its middle saved as `broll/NAME.jpg`. Look at each frame; say what it shows.
+- Run the three Node tests that touch the flow (`node tests/unit/flowrule.test.mjs`, `words.test.mjs`, `programme.test.mjs`) and LEAF `otohome-c1-head-aware`, `otohome-c8-ui` and `otohome-day-2-no`, to show filming changed nothing. Put every Inspector value you changed back as it was, set the preview back to the "Sunlit Room", and save the scene.
+
+## Rules for this session
+
+- Never call QueryRuntimeSceneTool or PreviewInteractTool.
+- If a dialog appears in Lens Studio, it blocks the MCP. Do not answer it and do not trust a plugin. Report it and stop.
+- Do not install, upgrade or remove any package. Do not use `asset-graphql`'s `duplicateAsset`.
+- Do not initialise git, commit or push. Do not edit devpost/, .design/, tools/ or anything the takes do not need.
+- Write no comments or text that name the coding tools' vendor, and no long dashes in any document.
+
+## Report
+
+Write it as you go into `tmp/footage-1-report.md` in the project, one section per take as it is finished, and give it all again as your final answer: for each take, the file, its length, what the frame shows, and anything that went wrong and how often it was retaken; the steps per second the camera helper reached; the tests; and anything the video edit should know (where a take is best cut, a stall to cut around).
+```

@@ -689,3 +689,216 @@ Nothing dark was added: no plate, no filled button. The second button is an outl
 7. **Lens Studio adds a line to `.gitignore` on every save**, inside its own managed block, naming a settings file of a coding tool. `tools/check_repo.py` rejects it ("names a tool vendor"). I restored `.gitignore` after each save, so it is unchanged, but the next save from Lens Studio will add the line again and CI will fail if it is committed. The check's exemption list is under `tools/`, which I did not touch.
 8. **The stop cards' frame is cut at the sides.** The frame's vertical strokes sit 29.2 cm from the card's centre and the display area ends at 29.05 cm, so only the top and bottom strokes show in the preview. It was like this before today; I saw it when checking the new button.
 9. **Not done, and not asked:** `devpost/gallery/` was not rebuilt, so any gallery slide made from `cover-evening.png` still shows the old capture. `devpost/BUILD_LOG.md`, `PROMPTS.md` and `REPORTS.md` were not touched.
+
+## 03 December: Film: the takes for the demo video
+
+All seven takes are recorded and checked, the tests pass, and everything is put back. The report is in `tmp/footage-1-report.md`; here it is again in full.
+
+### Footage 1: report
+
+Seven takes, all in `broll/`. The final files were recorded on 3 December 2026 between 13:32 and 13:57. Every time inside a take is on the picture's own clock (seconds from the file's first frame) unless it says "sound's clock".
+
+| Take | File | Length | Recorded |
+|---|---|---|---|
+| 1 | `take-01-count-waits.mp4` | 59.87 s | 3 times |
+| 2 | `take-02-setup-safety.mp4` | 21.20 s | 3 times |
+| 3 | `take-03-positions.mp4` | 203.80 s | 2 times |
+| 4 | `take-04-short.mp4` | 36.70 s | once |
+| 5 | `take-05-next-session.mp4` | 131.05 s | 2 times |
+| 6 | `take-06-programme-end.mp4` | 12.40 s | 2 times |
+| 7 | `take-07-done-close.mp4` | 13.47 s | 2 times |
+
+All files are 1920x990 at 30 frames a second, with a sound track. Each has its middle frame beside it as `broll/NAME.jpg`.
+
+#### Three things the edit should know first
+
+1. **The sound runs behind the picture in every file, by a different amount in each.**
+   - The gaps: take 1 by 0.75 s, take 3 by 0.65 s, take 4 by 1.45 s, take 5 by 0.75 s, take 7 by 0.95 s. Slide each take's sound earlier by its figure.
+   - Takes 2 and 6 have no sound at all, because cards make none (peak -84 dB).
+   - I measured it from the chime in the sound against "Done." in the picture, and from the grains against the Lens's log. It is constant through a file (take 3: 0.66 s at 12 s in, 0.64 s at 196 s in).
+   - The cause is in the recorder, not the Lens. It lines the sound up by the times it started the two captures (`t_video` and `t_audio` in `broll/NAME.json`), and the first picture frame arrives later than `t_video`.
+   - The recorder's own `NAME-video.mp4` and `NAME-audio.wav` are still beside each take if a clean remux is easier.
+2. **In the preview the ticks fall behind the grains, and the chime does not.**
+   - The grains settle 1.00 s apart. The ticks sound 1.03 to 1.04 s apart (measured in takes 1, 4 and 7), and the lag is never made up within one run of the Lens. After 30 ticks it is about a second, and it carries on from one position to the next.
+   - Take 3 (sound's clock): one tick after position 2's chime (56.4 s), two after position 3's (102.4, 103.3 s), two during "You moved" at position 4 (131.9, 133.0 s) and three after its chime (154.5, 155.6, 156.6 s). The sit-up's first tick comes at 169.3 s for a count that began at 165.0 s, and four ticks sound over the record card (196.2, 197.3, 198.2, 199.3 s).
+   - Take 5: one after position 2's chime (73.6 s), two after position 3's (119.7, 120.8 s). Take 7: one tick 1.1 s after the chime.
+   - The chimes are on time, within 0.1 s of the log's "Done" each time.
+   - The tick is the Lens's one spatialised sound, a plain `play(1)` per grain of a 0.04 s file (`Sound.ts`, `tick`). I did not find the cause and changed nothing in the Lens.
+   - I could not check it on the glasses, so it may be the preview only. One listen on the device would settle it.
+   - For the edit: mute the stray ticks after each chime, or lay the ticks again against the grains.
+3. **Every turn is visibly stepped.** A turn is a jump of about 4 degrees every 0.7 to 1.0 s. Holds are real time and the camera does not move in any hold (no picture jump inside a hold in any final take). Speed the turns up or cut them.
+
+#### How the head was moved
+
+- The helper is `tmp/film.py`. Its `path` command computes the steps along the great circle from one direction to the next, about 4 degrees each. Each step is one absolute camera call, sent from the session in order with nothing between. A turn, its holds, and the recorder's start and stop are sent as one batch, so no thinking time falls inside a take.
+- **Rate reached: between 1.0 and 1.5 steps a second.** Best, 0.66 s a step (take 3's turn to position 4, 23 steps in 14.5 s). About 0.8 s a step in takes 1 and 4. About 1 s a step straight after the recorder starts.
+- Why no faster: every camera call passes a check that Lens Studio is alive before it is sent, and that check takes most of the time. Several moves batched inside one call are drawn as a single jump (checked on a test recording). A script that sent the calls itself would have to talk to the MCP over HTTP, which the project's rules forbid, so I did not write one.
+- One change from the brief: each step is a single absolute `lookAt`, not `reset` then `rotate`. With `reset` then `rotate` the Lens sometimes ran a frame between the two and logged an error of 104.0 degrees, the reset pose. That frame did not reach the picture, but it trips "You moved" when it falls inside a count. `lookAt` gives the same pose in one command (same camera rotation, error 0.0 in the Lens).
+- `lookAt` rolls the picture upside down above about 65 degrees of pitch. The turn from position 2 to position 3 goes over the top, so it takes a path capped at 61 degrees: up the side, across at constant height, down the other side.
+
+#### How the takes with presses were driven
+
+- A LEAF run always restarts the Lens before the scenario's first line. After a restart with the setup done, the flow opens on the safety screens, not on the record card. So "continuing straight on with nothing restarted" cannot be done by starting a second scenario: whatever has to be continuous is inside one run.
+- Takes 2, 3 and 5 are therefore one run of the Lens, driven by one scenario, `otohome-film-next-session`:
+  - It forgets the memory and begins the flow once (its first step), then presses the setup and the safety screens.
+  - It waits while the head does the first session, and leaves the record card up 26 s.
+  - It then presses "Skip ahead to 2:00 p.m." and the safety screens again.
+- The recorder is started and stopped on the lines the scenario and the Lens print, so the three files are cut from one unbroken run. Take 2 ends at 13:33:19, take 3 runs from 13:33:23 to 13:36:47 and ends on the record card, take 5 starts on the same card at 13:36:57.
+- `otohome-film-setup-safety` (take 2 by itself, used for its first two recordings) and `otohome-film-programme-end` (take 6) are the other two. All three are registered in `LeafIndex.ts` through `tests/tools/gen-controlset.mjs`, show in the Leaf panel, assert nothing and are not in the results files.
+- The call that starts a scenario does not return until the scenario ends, and gives up after about a minute with "The operation timed out." while the scenario goes on in the Lens. For the long run a helper agent made the call in the background, so the camera could be moved meanwhile. The timeout is not a failure and nothing was retried.
+- The presses go through LEAF's interactor (UiRunner's `pinch`), 2.55 s apart.
+
+#### Take 1: take-01-count-waits
+
+- **File:** `broll/take-01-count-waits.mp4`, 59.87 s. Evening Room. Session started at position 2 (Flow Auto Start off, Session Auto Start on, Start Step 2), head aware on, depth on.
+- **Frame** (at 29.93 s): the green ring in the middle of the picture, its gap at the upper right, 9 grains settled in it, "21 seconds left." under it, on the dark ceiling of the Evening Room.
+- **What happens:**
+  - 0 to about 2.5 s: straight ahead, "Lie back. Find the ring." with the trail.
+  - About 2.5 to 24.0 s: the turn onto the ring, 27 steps. The count starts at 20.2 s, when the head comes within 20 degrees, five steps before it arrives.
+  - 24.0 to 33.9 s: held on the ring.
+  - 33.9 to 40.3 s: the turn away, 9 steps, 35 degrees. "You moved. The count has waited." at 37.9 s with the count at 17 and the three trail grains pointing back.
+  - 40.3 to 46.3 s: held away.
+  - 46.3 to 52.4 s: the turn back. The count goes on from 17 at 48.7 s.
+  - 52.4 to 59.87 s: held on the ring. The file ends at 28 grains, "2 seconds left.".
+- **Sound:** 27 ticks, 17 from 22.0 to 38.4 s and 10 from 50.3 to 59.7 s (sound's clock, 0.75 s behind the picture). None while the count waits.
+- **Recorded three times.**
+  - The first used holds of 10, 4 and 8 s. Because the count also runs during the last steps of each slow turn, the 30 seconds completed in the take's last half second and it ended on "Done.".
+  - The second, with shorter holds, had a good picture and no sound at all (peak -91 dB, no error from the recorder, cause not found).
+  - The third is this one. It is stopped by the count, not by a fixed hold, so it ends while the ring is still counting.
+- **Against the brief:** the hold away is 6 s on camera, not 4, because the calls around a 4 s wait take about 2 s.
+- **For the edit:**
+  - At 35 degrees away the ring is outside the display (16 degrees to each side), so the dimmed ring is not in the picture. What shows is the trail and the line.
+  - The grains keep settling for the last five steps of the turn in and the first five of the turn away, because a 4 degree step every 0.8 s is slow enough to count as holding still. So "You moved" comes 4 s after the head starts to leave.
+  - Cut the turn in from 2.5 s to about 20 s if only the count is wanted.
+
+#### Take 2: take-02-setup-safety
+
+- **File:** `broll/take-02-setup-safety.mp4`, 21.20 s, no sound in it. Sunlit Room, the real flow from an empty store.
+- **Frame** (at 10.6 s): the first safety screen, "Before every session", "Is any of this new today?", its six signs, and the buttons "None of these" and "Yes, one of these", over the Sunlit Room's two framed prints.
+- **What happens:**
+  - 0 to 8.3 s: the setup card "Set with your clinician". "Right" pressed at 3.2 s, "3" at 5.7 s, "Start" at 8.3 s.
+  - 8.3 to 10.9 s: the first safety screen, "None of these" at 10.9 s.
+  - 10.9 to 13.5 s: "One more check", "None of these" at 13.5 s.
+  - 13.5 to 16.0 s: "One question about lying flat", "No" at 16.0 s.
+  - 16.0 to 18.6 s: "Look straight along the bed.". Calibrated after 2.52 s of stillness.
+  - 18.6 to 21.2 s: the first ring's trail with "Turn your head right.".
+- **Recorded three times.** The first time I started the recorder and then the scenario, and the Lens restart that every LEAF run begins with fell five seconds into the file. The second was good. The third is this one, made because the whole run was recorded again for take 3.
+- **For the edit:**
+  - The setup card opens with "Right" and "3" already marked, because that is what the Lens marks on a first start. The presses of "Right" and "3" therefore change nothing visible except the pinch itself. If the video should show a choice being made, cut from the card straight to "Start".
+  - The cards sit straight ahead, over the framed prints, which makes the body text of the lying-flat question harder to read than the others.
+
+#### Take 3: take-03-positions
+
+- **File:** `broll/take-03-positions.mp4`, 203.80 s. Sunlit Room, the same run of the Lens as take 2, nothing restarted.
+- **Frame** (at 101.9 s): position 3 just completed. The ring closed, all 30 grains in it, "Done." under it and the "Stop" control below, seen looking up and to the left past the dark edge of the wardrobe.
+- **What happens:**
+  - Position 1, 0 to 14.0 s: the turn right from 2.6 to 10.2 s (12 steps), the count from 7.5 s, "Done." at 12.5 s (5 s held).
+  - Position 2, 14.0 to 56.2 s: "Lie back. Find the ring.", the turn from 16.3 to 27.7 s (18 steps), the count from 24.4 s, "Done." at 54.4 s (30 s held).
+  - Position 3, 56.2 to 102.0 s: "Turn your head left.", the turn from about 58 to 73.8 s (24 steps), the count from 70.4 s, "Done." at 100.4 s (30 s held).
+  - Position 4, 102.0 to 154.1 s: "Roll onto your left side.", the turn from 104.3 to 118.8 s (23 steps), the count from 115.5 s, "Done." at 152.6 s (30 s held in all).
+  - The drift inside position 4: 8 steps away from 126.4 to 131.1 s, "You moved. The count has waited." at 129.7 s with the count at 14, held 30.7 degrees off from 131.1 to 135.5 s, the turn back from 135.5 to 140.5 s, the count going on from 14 at 136.9 s.
+  - The sit-up, 154.1 to 196.2 s: "Sit up slowly.", the turn from 156.4 to 172.1 s (23 steps), the count from 164.4 s, completed at 194.4 s (30 s held).
+  - 196.2 to 203.8 s: the record card. "4 of 4 positions held this session", "Session 1 of 3 today", "Drifted once, then held", "Position 4, 31 degrees" in red with the red arc on the ring between 4 and 1, "Next session 2:00 p.m.", and the buttons "Done for now" and "Skip ahead to 2:00 p.m.".
+- **Sound:** chimes at 13.0, 55.0, 101.0, 153.2 and 194.9 s (sound's clock, 0.65 s behind the picture). The ticks fall behind as the session goes on: see point 2 at the top.
+- **Recorded twice.** The first recording had two faults:
+  - The turn from position 2 to position 3 went over the top of the head along the great circle, where `lookAt` rolls the picture upside down, so the trail jumped about.
+  - Two waits of 16 s and 44 s sat before the turns to position 4 and to the sit-up, where I stopped to think between batches.
+  - The second recording takes the capped path, and the whole run was sent as one batch. No wait is longer than the 1.2 s I left after each new trail.
+- **For the edit:**
+  - The drift's "You moved" comes at 14 s of count, not 10, because the count keeps running for the first five steps of the slow turn away. The head is fully off for 4.4 s, not 3.
+  - In the turn from position 2 to 3 the trail points up and to the right at first, then right, then down and right, while the line reads "Turn your head left.". The preview camera cannot roll, so going over the top with the head level reads as a turn to the right on the screen. On the glasses the head rolls with the body. If that confuses, cut from "Done." at 54.4 s to the count at 70.4 s.
+  - Each count starts 3 to 4 s before the head arrives, with the ring still coming in from the edge of the picture. The sit-up's count starts 8 s before the head is level again, since that step only checks that the head is within 30 degrees of upright.
+  - The last four ticks sound over the record card. Mute the sound from 195.5 s (sound's clock).
+
+#### Take 4: take-04-short
+
+- **File:** `broll/take-04-short.mp4`, 36.70 s. Sunlit Room. Session started at position 4 (Flow Auto Start off, Session Auto Start on, Start Step 4), head aware on, depth on.
+- **Frame** (at 18.35 s): the last moment of the hold 25 degrees short. No ring in the picture, three white grains in a column pointing down toward it, "Roll onto your left side." under them, over the sideboard and the floor of the Sunlit Room.
+- **What happens:**
+  - 0 to 4.5 s: still, 45 degrees short of the target on the way from position 3.
+  - 4.5 to 8.5 s: five steps to the point 25 degrees short.
+  - 8.5 to 18.5 s: held still there. The count stays at zero the whole time (the Lens logged no change of state), the trail points the way.
+  - 18.5 to 23.2 s: seven steps onto the ring, which comes into the picture from below. The count starts at 19.3 s, on the second step, when the head is 17.9 degrees off.
+  - 23.2 to 36.7 s: held on the ring. The file ends at 17 grains, "13 seconds left.".
+- **Sound:** 15 ticks from 21.8 to 36.2 s (sound's clock, 1.45 s behind the picture, the largest gap of the seven).
+- **Recorded once.**
+- **For the edit:**
+  - The ring is not in the picture during the short hold, because 25 degrees is outside the display. What shows that the Lens is waiting is the trail, the unchanged line and the absence of a count.
+  - The count starts 4 s before the head is on the ring, at "30 seconds left." with the ring still half out of the picture at the bottom.
+  - There is no "Stop" control under the ring in this take or in takes 1 and 7, because the session is started directly and not through the flow.
+
+#### Take 5: take-05-next-session
+
+Recorded straight after take 3, before take 4, because it continues the same run of the Lens.
+
+- **File:** `broll/take-05-next-session.mp4`, 131.05 s. Sunlit Room, from the record card take 3 left.
+- **The record does have the drift at position 4:** `record: 4 of 4 held, drift position 4 at 31 deg, session 1 of 3, next 2:00 p.m., guide next session=step 4 at 31 deg`. The second session started with `guide=step4@31deg`.
+- **Frame** (at 65.5 s): position 2 of the second session. The ring in the middle of the picture with its gap at the upper right, 23 grains in it, "7 seconds left." and "Stop" under it, on the pale ceiling of the Sunlit Room.
+- **What happens:**
+  - 0 to 10.5 s: the record card. "Skip ahead to 2:00 p.m." pressed at 10.5 s.
+  - 10.5 to 13.0 s: "Before every session", "None of these" at 13.0 s.
+  - 13.0 to 15.6 s: "One more check", "None of these" at 15.6 s.
+  - 15.6 to 18.1 s: "Look straight along the bed.".
+  - Position 1, 18.1 to 31.5 s: the turn from 20.2 to 27.3 s, the count from 24.8 s, "Done." at 29.8 s.
+  - Position 2, 31.5 to 73.1 s: the turn from 33.6 to 45.0 s, the count from 41.6 s, "Done." at 71.6 s.
+  - Position 3, 73.1 to 119.5 s: the turn from about 75 to 91.5 s, the count from 87.9 s, "Done." at 117.9 s.
+  - Position 4, from 119.5 s: "Last time you drifted here." and the trail from its first frame. The head is still to 125.5 s, then takes eight steps toward the ring to 130.2 s. The file ends 11.5 s into position 4.
+- **Sound:** 0.75 s behind the picture. Stray ticks after the chimes: see point 2 at the top.
+- **Recorded twice.** The first recording was good. This one replaces it only because the whole run was made again for take 3.
+- **For the edit:**
+  - The lying-flat question is not asked the second time in a day, so the screens here are two, not three.
+  - The record card is on screen for 10.5 s at the start, which overlaps the end of take 3.
+  - The clearest "Last time you drifted here." is 119.5 to 125.5 s, while the head is still.
+
+#### Take 6: take-06-programme-end
+
+- **File:** `broll/take-06-programme-end.mp4`, 12.40 s, no sound in it. Sunlit Room, one run of `otohome-film-programme-end`.
+- **Before the recorder started,** the scenario forgot the memory, did the first day's three sessions at 60 times speed (first day 27 November) and pressed "Skip ahead to 9:00 a.m. tomorrow". That took 24 s and none of it is in the file.
+- **Frame** (at 6.2 s): the end card. "You can stop the sessions", "24 hours without positional spinning is where the home sessions end. Tell your clinician at your follow-up visit, by 27 December. If the spinning comes back, contact them before you start again.", and the buttons "Close" and "Set up again with my clinician", over the Sunlit Room's framed prints.
+- **What happens:**
+  - 0 to 3.6 s: "A day without spinning", "In the last 24 hours, has lying down, rolling over or looking up set off spinning?", with "Yes, it has" and "No, not once".
+  - 3.6 s: "No, not once" pressed (the button lights for a moment).
+  - 3.6 to 12.4 s: the end card, still.
+- **Recorded twice.** The first recording was 9.8 s with the question on screen for only 2.4 s: the recorder takes about 2 s to be running after it is asked, and the scenario allowed 1 s. I raised the scenario's wait on the question from 4.5 s to 6 s (`QUESTION_MS` in `FilmProgrammeEnd.ts`) and recorded again.
+- **For the edit:** the date on the card, 27 December, follows from a first day of 27 November, which the scenario sets so the card reads as the spec's example does. It is not today's date.
+
+#### Take 7: take-07-done-close
+
+- **File:** `broll/take-07-done-close.mp4`, 13.47 s. Evening Room. Session started at position 2 as in take 1, the head put on the ring and the count left to run off camera. The recorder was started from the time on the Lens's own log line, so the file opens with 8 s left.
+- **Frame** (at 6.73 s): the ring in the middle of the picture, its gap at the upper right, 28 grains in it, "2 seconds left." under it, on the dark ceiling of the Evening Room.
+- **What happens:**
+  - 0 to 7.8 s: the end of the hold. The file opens on 22 grains, "8 seconds left.", and a grain settles each second.
+  - 7.8 s: the thirtieth grain, the ring closes, "Done.".
+  - 9.4 s to the end: the ring gives way to the next position, "Turn your head left." with a trail of three grains pointing up and to the right.
+- **Sound** (sound's clock, 0.95 s behind the picture): ticks at 0.4, 1.5, 2.5, 3.6, 4.5, 5.7, 6.6 and 7.7 s, the chime from 8.7 to 9.3 s, and one more tick at 9.8 s. Slid into place, the chime lands on "Done." at 7.8 s.
+- **Recorded twice.** The first recording started only 5 s before "Done.": I had counted my wait from when the helper read the log line, not from the time on the line. I added a `--clock` option to the helper and recorded again.
+- **For the edit:**
+  - Mute the tick after the chime.
+  - The trail to position 3 points up and to the right while the line reads "Turn your head left.", for the same reason as in take 3.
+  - No "Stop" control (session started directly).
+  - It is 13.5 s long against the 12 asked for. The last 2 s of trail can go.
+
+#### Tests, after the last take
+
+- `node tests/unit/flowrule.test.mjs`: 254 comparisons, 0 failures.
+- `node tests/unit/words.test.mjs`: 281 comparisons, 0 failures.
+- `node tests/unit/programme.test.mjs`: 174 comparisons, 0 failures.
+- LEAF `otohome-c1-head-aware`: PASSED in 25.7 s, 0 problems.
+- LEAF `otohome-c8-ui`: PASSED in 3.3 s, 0 problems.
+- LEAF `otohome-day-2-no`: PASSED in 27.6 s, 0 problems.
+- `node tests/tools/gen-controlset.mjs --check`: 25 generated files current. The results files in `results/leaf/` were not touched.
+
+#### What was put back, and what is left
+
+- **Inspector values,** read back from the saved scene file: Flow Auto Start on; Session Auto Start off, Start Step 1, Head Aware on, depth on. These are the values the session started with.
+- **Preview:** Sunlit Room, camera reset. Scene saved.
+- **The preview's store:** the three LEAF tests left a set-up programme in it. It was empty before the takes, so I ran `otohome-capture-setup` once at the end to empty it again (read back at 14:12: `setup=not yet`). That run is stopped after 30 s and LEAF logs it as FAILED for the timeout. It is a capture scenario, not a test, and no result file records it.
+- **`Assets/Scene.scene` differs from the last commit by 32 lines, all of them ids.** The "LEAF Plugin Bridge" object and its "MessagingBridge" component were made again by the LEAF plugin and saved under new ids. Nothing else in the scene changed. I left it, since swapping the file under the open editor is the riskier move. `git checkout -- Assets/Scene.scene` with Lens Studio closed removes the difference.
+- **`.gitignore`:** saving the project rewrites it. I restored it after each save.
+- **New in the Lens, all for filming:** `Assets/Scripts/Leaf/FilmCommon.ts`, `FilmSetupSafety.ts`, `FilmNextSession.ts`, `FilmProgrammeEnd.ts` with their `.meta` files, and their three entries in `LeafIndex.ts` and `tests/tools/gen-controlset.mjs`. Nothing else under `Assets/Scripts/` changed.
+- **Nothing committed, nothing installed, no dialog appeared in Lens Studio.** `git status` shows `Assets/Scene.scene`, `LeafIndex.ts` and `gen-controlset.mjs` modified, and the four film scripts and their `.meta` files untracked.
+- **Recorder side files:** beside each take in `broll/` the recorder left `NAME-video.mp4`, `NAME-audio.wav`, `NAME-ffmpeg.log`, `NAME-recorder.log` and `NAME.json`. I left them.
+- **In `tmp/` (ignored by git):**
+  - The helpers `film.py` (steps, holds, log, frames), `loud.py` (moments of sound in a file), `steps.py` and `changes.py` (where the picture jumps), `sheet.py` and `taketimes.py`.
+  - `tmp/keep/` with the earlier recordings of takes 1 (the silent one), 2, 3 and 5.
+  - `tmp/check/` with the contact sheets.
