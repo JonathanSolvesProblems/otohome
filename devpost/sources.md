@@ -172,9 +172,9 @@ Supports it: "Phyphox allows you to use the sensors in your phone for your exper
 
 Status: CONFIRMED.
 
-## 12. The video I followed for my own session
+## 12. Why my own session follows spoken steps, not the most-viewed video
 
-Page wording: I followed the most-viewed Epley video on YouTube (18.4 million views on 24 November 2026). Its narration asks for 30 to 60 seconds in each position; the demonstration itself shows each for a few seconds.
+Page wording: The most-viewed Epley video on YouTube (18.4 million views on 24 November 2026) asks for 30 to 60 seconds in each position, but the demonstration itself shows each for a few seconds. So for my own session a voice read me the Lens's own steps and timed the holds, with no ring and nothing said about where my head was (devpost/phyphox-protocol.md, section 9).
 
 Source: "Epley Maneuver to Treat BPPV Vertigo", Fauquier ENT, uploaded 27 September 2014, https://www.youtube.com/watch?v=9SLm76jQg3g. 18,380,612 views and length 2:26 as seen on 24 November 2026. Found by sorting YouTube results by view count for "epley maneuver", "epley manoeuvre", "epley maneuver at home" and "bppv epley"; it was first in all four. Captions read on 24 November 2026.
 

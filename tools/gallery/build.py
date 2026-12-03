@@ -668,13 +668,14 @@ def slide_session():
     if mine4 is None:
         head = "My own Epley, measured"
     elif mine4 > rng:
-        head = f"I followed the most-viewed video and missed position 4 by {mine4:.0f} degrees"
+        head = f"Same words, no ring: I missed position 4 by {mine4:.0f} degrees"
     else:
         head = f"I got position 4 within {mine4:.0f} degrees. Six in ten people alone do not"
     when = datetime.fromtimestamp((folder / "summary.json").stat().st_mtime).strftime("%d %B %Y").lstrip("0")
     return (head, f"My phone on my forehead (phyphox) · one session · {when}", svg("".join(body)),
-            "My own head, recorded with a phone strapped to my forehead (phyphox) while I followed the most-viewed Epley video on "
-            "YouTube, measured the way Callejas Pastor et al. 2023 measured theirs: the size of the head's rotation into each "
+            "My own head, recorded with a phone strapped to my forehead (phyphox) while a voice gave me the Lens's own instructions "
+            "with the angles in words and no ring, and never said where my head was. Measured the way Callejas Pastor et al. 2023 "
+            "measured theirs: the size of the head's rotation into each "
             "position against the guideline angle. One session of mine, beside the published means; it is not a study.")
 
 

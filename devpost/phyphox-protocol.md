@@ -1,18 +1,22 @@
-# phyphox recording protocol: head path while following a YouTube Epley video
+# phyphox recording protocol: head path while following spoken instructions, with no ring
 
-This is the "before" measurement. I wear a phone on my forehead, record it with phyphox, and do the Epley manoeuvre on my own bed by following the most viewed Epley video on YouTube. The analyzer in `tools/headpath/` turns the recording into where my face pointed during each hold, how far that was from the guideline target, the published rotation error measure (Callejas Pastor 2023), and a head path file the Lens hold logic can replay.
+This is the "before" measurement. I wear a phone on my forehead, record it with phyphox, and do the Epley manoeuvre on my own couch, following spoken instructions that give each position and time each hold but never say where my head is. The analyzer in `tools/headpath/` turns the recording into where my face pointed during each hold, how far that was from the guideline target, the published rotation error measure (Callejas Pastor 2023), and a head path file the Lens hold logic can replay.
 
 Time needed: about 10 minutes for setup and a check run, then about 5 minutes for the session.
 
-## 1. The video to follow
+## 1. What I follow, and why not a video
+
+The instructions are the Lens's own spoken lines (`devpost/voice-lines.md`, right ear) with "find the ring" replaced by the angle in words, as a printed leaflet gives it, in the same voice. A session with the Lens and this one differ in one thing: the ring. Nothing in the instructions tells me whether my head is in the right place, which is the "alone" condition of Callejas Pastor 2023. A script on the PC plays them, timed from phyphox's start beep, so nobody else is in the room and I never look at a screen. The words and the timing are in section 9.
+
+Why not follow a video, as most people at home would: the most viewed one does not hold the positions, so following it would measure the video's pace, not my head. That video:
 
 **"Epley Maneuver to Treat BPPV Vertigo"**, channel **Fauquier ENT**, https://www.youtube.com/watch?v=9SLm76jQg3g
 
 - 18,380,612 views as seen on 24 November 2026. Length 2:26. Uploaded 27 September 2014.
 - How it was found: YouTube search sorted by view count for "epley maneuver", "epley manoeuvre", "epley maneuver at home" and "bppv epley". It was first in all four lists. The next video with Epley in its title was the same channel's "Epley Maneuver to Treat BPPV Dizziness" (6.1 million views).
-- Its description says it demonstrates the Epley manoeuvre for posterior canal BPPV of the **right ear**, starting at **0:32**, and that the second half (from about 1:23) is an animation of the inner ear. So the session is the right side: use `--side right` in the analyzer.
+- Its description says it demonstrates the Epley manoeuvre for posterior canal BPPV of the **right ear**, starting at **0:32**, and that the second half (from about 1:23) is an animation of the inner ear. My session is the right ear too: use `--side right` in the analyzer.
 - What its captions say (read 24 November 2026): the head is turned 45 degrees and the body laid back "such the head is extended about 20 to 30 degrees"; "After 30 to 60 seconds the head is turned 90 degrees to the opposite side and held for another 30 to 60 seconds"; the patient then turns onto their side, "held for another 30 to 60 seconds. At this point the head should be turned 45 degrees from the horizontal"; then the patient sits up.
-- **The video does not hold the positions.** The whole demonstration runs from about 0:39 to 1:24, a few seconds per position, while the narration asks for 30 to 60 seconds in each. It is also shown on a patient being moved by someone else. A person at home has to supply the holds and the angles themselves, which is the situation this recording measures.
+- **The video does not hold the positions.** The whole demonstration runs from about 0:39 to 1:24, a few seconds per position, while the narration asks for 30 to 60 seconds in each. It is also shown on a patient being moved by someone else. A person at home has to supply the holds and the angles themselves. The spoken instructions supply the holds, so what this recording measures is the angles alone.
 
 ## 2. Which phyphox experiment, and why
 
@@ -40,7 +44,7 @@ Sources: phyphox documentation, sensor input (https://phyphox.org/docs/file-form
 
 - A phone with a gyroscope and a magnetometer (almost every recent phone), with phyphox installed: Google Play or the App Store, search "phyphox" (free, RWTH Aachen University).
 - A headband that holds the phone firmly: an elastic sports headband or a head torch strap. Take off any magnetic accessory (magnetic wallet, magnetic mount plate or ring). A slim case is fine.
-- A laptop or tablet to play the video.
+- A PC with speakers loud enough to hear from where you lie, to play the instructions.
 - A small piece of tape for a mark on the wall.
 - The PC with this repo, to run the analyzer.
 
@@ -49,7 +53,7 @@ Sources: phyphox documentation, sensor input (https://phyphox.org/docs/file-form
 1. Open phyphox, tap the **+** button (bottom right) and choose **Add simple experiment**.
 2. Title: `Epley head path`. Sensor rate: `100`.
 3. Tick **Accelerometer**, **Attitude**, **Gyroscope** and **Magnetometer**. Leave the others unticked. Confirm. The experiment opens.
-4. Open the menu (three dots, top right) and choose **Timed run**. Tick **Do a timed run**. Start delay: `20`. Experiment duration: `240` (use `300` if you expect to take longer). Tick **Acoustic signals**. Confirm. The start button now starts a countdown, and a beep marks the start and the end.
+4. Open the menu (three dots, top right) and choose **Timed run**. Tick **Do a timed run**. Start delay: `20`. Experiment duration: `300`. Tick **Acoustic signals**. Confirm. The start button now starts a countdown, and a beep marks the start and the end.
 5. If the menu offers **Use calibrated magnetometer**, leave it on.
 6. Do not press the **Zero** button on the attitude view. It changes the reference of the exported quaternion.
 7. On the phone: turn on Do Not Disturb, and set the screen timeout to the longest value.
@@ -69,12 +73,12 @@ py -3 tools\headpath\analyze_session.py results\session\check-1.zip
 4. Open `results\session\check-1-headpath\report.md`. Expected: a line "Nod found", a hold at an azimuth of about **+45** (right is positive) and a hold with an elevation of about **+60 to +90** (face up). Also check that the sensor list shows all four files and that the session length matches the run.
 5. If the right turn comes out near -45, or the report warns that the phone's forward axis sat far from the face direction, the phone is mounted differently from the default: fix the mounting, or tell the analyzer with `--mount` (section 8).
 
-## 7. Set up the bed and the video
+## 7. Set up the bed (or couch)
 
-1. Sit on the bed with your legs along it, facing the foot of the bed. This is the start position.
+1. Sit on the bed or couch with your legs along it, facing its far end. This is the start position.
 2. Put the tape mark on the wall (or on an object) straight ahead of you at **eye height**, so that looking at it means looking straight and level.
 3. Place a pillow so that when you lie back it will be under your shoulders and your head can tip back a little. This is the home version of the head-hanging position.
-4. Put the laptop or tablet where you can hear it and glance at it, for example at the foot of the bed. Watch the video once or twice beforehand, as most people would, but do not practise the moves. Then cue it **paused at about 0:28**, a few seconds before the demonstration starts.
+4. Do not practise the moves beforehand, and do not read ahead in section 9 beyond what a leaflet would tell you.
 
 ## 8. Mount the phone
 
@@ -88,13 +92,32 @@ py -3 tools\headpath\analyze_session.py results\session\check-1.zip
 1. Tap the start button in phyphox (20 s countdown). Put the phone in the band, sit in the start position and look at the mark.
 2. At the start beep: **stay still, looking at the mark, for 10 s** (count slowly). This defines "straight ahead, toward the foot of the bed" and the level horizon.
 3. **Nod "yes" slowly 3 times** (chin down about 15 to 20° and back up, about 2 s per nod), then **look at the mark and stay still for 5 s**. The nod tells the analyzer which way your face points relative to the phone.
-4. Press play on the video and do what it says, in its order: turn the head, lie back, turn the head to the other side, roll onto your side, sit up. **Hold each of the three lying positions for a slow count of 30**, the low end of the 30 to 60 seconds the narration asks for. The video itself moves on after a few seconds, so do not try to keep pace with it: let it run as a reminder of the order and keep your own count. Do not rewind it or look anything up. Put your head where you think the video means, without checking a mirror or the phone.
+4. Then do what the voice says. Put your head where you think it means, without checking a mirror or the phone. Each instruction is followed by a few seconds to move, then "Hold still." starts a 30-second hold (the low end of the 30 to 60 seconds guidelines ask for), with "Ten seconds left." 20 seconds in. The words, in order, timed from the start beep:
+
+| At | Said |
+|---|---|
+| 0 s | Look straight ahead. |
+| 10 s | Nod slowly, three times. |
+| 18 s | Now stay still. |
+| 23 s | Sit tall. Turn your head to the right, about forty-five degrees. |
+| | Hold still. ... Ten seconds left. |
+| next | Lie back quickly, shoulders on the pillow, head still turned to the right and tipped back a little. |
+| | Hold still. ... Ten seconds left. |
+| next | Keep your head tipped back. Turn it to the left, about ninety degrees. |
+| | Hold still. ... Ten seconds left. |
+| next | Roll onto your left side, and turn your nose down toward the floor. |
+| | Hold still. ... Ten seconds left. |
+| next | Sit up slowly. Stay sitting, and look straight ahead. |
+| | Hold still. ... Ten seconds left. |
+| end | That's the end. You can relax now. |
+
+   Each "next" comes 30 seconds after the "Hold still." before it, and each "Hold still." comes 3 to 6 seconds after its instruction ends (6 for the roll onto the side). With the recorded voice the whole script ends about four minutes after the start beep, inside the 300 s run.
 5. Between positions, move without stopping halfway. In each position, keep your head as still as you can.
-6. The whole thing takes about two and a half minutes after the nods, which fits the 240 s run.
+6. The script stops phyphox 3 seconds after its last line.
 
 ## 10. Finish, export and save
 
-1. After the last position (sitting up), **sit upright facing the mark and stay still until the end beep** (240 s after the start beep). This gives the closure check. You do not need to watch the rest of the video.
+1. After the last position (sitting up), **sit upright facing the mark and stay still until the end beep**. This gives the closure check.
 2. Take the phone off. Open the menu (three dots) and choose **Export Data**, then **CSV (Comma, decimal point)**. If it asks which data sets, keep all of them. Do not use the Excel format.
 3. Send the zip to the PC (email to yourself, cloud drive or USB) and save it unchanged as `results\session\epley-right-1.zip` (next session: `-2`, and so on). Do not open and re-save the CSV files in Excel. If you unzip it, the analyzer also reads the folder.
 
@@ -138,7 +161,7 @@ To test the tools: `py -3 -I -m unittest discover -s tools\headpath -p "test_*.p
 
 ## 13. Filming rule for the project video
 
-The final project video must not show the phyphox screen or any frame of the YouTube video, and must not use its audio (third-party trademark and copyright rule). If you screen-record either, keep it for your own reference only. In the project video, show your own plot made from `headpath.json` or `summary.json` instead.
+The final project video must not show the phyphox screen or any frame of any YouTube video, and must not use their audio (third-party trademark and copyright rule). If you screen-record either, keep it for your own reference only. The spoken instructions are mine and may be heard. In the project video, show your own plot made from `headpath.json` or `summary.json` instead.
 
 ## 14. Known limits
 
