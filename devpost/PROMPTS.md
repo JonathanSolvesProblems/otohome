@@ -791,3 +791,102 @@ The scenarios you add for takes 2, 5 and 6 are tools for filming, not tests: nam
 
 Write it as you go into `tmp/footage-1-report.md` in the project, one section per take as it is finished, and give it all again as your final answer: for each take, the file, its length, what the frame shows, and anything that went wrong and how often it was retaken; the steps per second the camera helper reached; the tests; and anything the video edit should know (where a take is best cut, a stall to cut around).
 ```
+
+## 04 December: Build: stopped at the first gate
+
+```text
+You are fixing one sound problem in Otohome and giving the Lens its recorded voice, in this Lens Studio project, with CLAD and the Lens Studio MCP, then re-filming the takes it spoils. Start by reading Assets/Scripts/Sound.ts, the part of Assets/Scripts/Session.ts that calls `sound.tick`, tmp/footage-1-report.md in the project, and tests/unit/. Run every test in tests/unit/ and `node tests/tools/gen-controlset.mjs --check`; stop and report if any fails.
+
+## The problem
+
+Filmed in the preview, the tick that marks each grain falls behind the grains: the grains settle exactly 1.00 s apart, the ticks sound 1.03 to 1.04 s apart, and the lag is never made up within a run, so after 30 grains the ticks are about a second late and two or three are still sounding after the hold's chime and into "You moved" (tmp/footage-1-report.md, "Three things the edit should know", item 2). The chime, a separate player, is on time. The charter says the tick stopping is how a person with their eyes shut knows they moved, so a late tick is a fault in the product, not only in the video.
+
+`Sound.tick` stops its one AudioComponent and plays it again for every grain, and Lens Studio's log shows "[AudioPlayer] Open audio file" on each play, so each tick may be waiting for the one before.
+
+## What to do
+
+1. **Measure first.** With the "Evening Room" preview and a session at position 2 (Flow's Auto Start off, Session's Auto Start on, Start Step 2), hold the camera on the ring for the full hold while recording the computer's sound: `py -3 ../tmp/record_screen.py start tickcheck-before` and `... stop tickcheck-before` (it mutes every other app while it records and restores them after). Find each tick's onset in `broll/tickcheck-before-audio.wav` (a short Python script with the standard `wave` module is enough) and compare the spacing with the grains' times in the Lens's log. Report the spacing and the total lag at grain 30.
+2. **Fix it.** Try, in this order, keeping the first that works: a small pool of tick players (three AudioComponents on three objects at the ring's place, used in turn, each played without stopping another); the same with the track preloaded or kept playing silently between ticks if the API allows; a tick started a fixed small time before the grain if the delay is constant. Keep `MIN_TICK_GAP_S` and the volume. Nothing else in the Lens changes.
+3. **Measure again** the same way into `tickcheck-after`. The fix is good when the ticks are 1.00 s apart within 0.01 s and no tick sounds after the chime or after the head leaves the ring. If no approach gets there in the preview, say so plainly, keep the simplest version, and report the numbers: it may be the preview's audio player only.
+4. **Give the Lens its voice, if the clips exist.** `../tmp/lens-voice/` (one level above the project) should hold fourteen WAV clips, one per line of `SPOKEN_LINES` in Assets/Scripts/Logic/Words.ts, each file named by its line's id (`calibrate.wav`, `step-1-right.wav`, ... `guide.wav`); `../tmp/lens-voice/lines.json` gives the words each was made from, with ElevenLabs text to speech. If the folder is missing or holds fewer than fourteen, skip this step and say so in the report. Otherwise: check the words in lines.json equal Words.ts line for line (stop and report any difference), copy the clips into `Assets/Voice/`, and make sure each imported audio asset's name is exactly its id, since Sound.ts finds a clip by `clip.name`. Hand all fourteen to the input that feeds Sound's `voice` list (find where `new Sound(` is called). In the preview, run a session from step 1 at the right ear and confirm in the log that the calibration line, each step's line, "Hold still." and "Ten seconds left." are played, and that "Hold still." never starts while a step's line is still playing (Logic/Speech.ts holds it back). Then update the two comments that say no clips exist yet (Sound.ts, "Until the clips are recorded the list is empty and nothing is spoken", and Words.ts, "The lines are recorded by a person") to say the clips were made from these words with ElevenLabs text to speech, and run the full LEAF sweep, not only the three scenarios in step 5.
+5. **Re-film the takes that have ticks in them**, with the same scenarios, rooms, head paths and names as tmp/footage-1-report.md describes (it gives each take's setup; tmp/film.py moves the head): `take-01-count-waits`, `take-03-positions`, `take-04-short`, `take-05-next-session` and `take-07-done-close`. Takes 2 and 6 have no sound and are kept. Record each over its old file name. For each, measure the sound's offset against the picture the way the last report did (the chime against "Done.", the ticks against the grains) and write it in the report.
+6. Keep every test in tests/unit/ passing, and run LEAF `otohome-c1-head-aware`, `otohome-c5-head-aware` and `otohome-stop-control` after the fix. Put every Inspector value back, set the preview back to the "Sunlit Room", and save the scene.
+
+## Rules for this session
+
+- Never call QueryRuntimeSceneTool or PreviewInteractTool.
+- If a dialog appears in Lens Studio, it blocks the MCP. Do not answer it and do not trust a plugin. Report it and stop.
+- Do not install, upgrade or remove any package. Do not use `asset-graphql`'s `duplicateAsset`.
+- Do not initialise git, commit or push. Do not edit devpost/, .design/ or tools/.
+- Write no comments or text that name the coding tools' vendor, and no long dashes in any document.
+
+## Report
+
+Write it as you go into `tmp/build-8-report.md` in the project, and give it all again as your final answer: the measurement before and after (spacing, lag at grain 30, any tick after a chime); whether the voice went in, and the log lines that show each line played; what you changed, with paths; each re-filmed take's file, length and sound offset; the tests.
+```
+
+## 04 December: Build: the Lens's voice and the tick on time
+
+```text
+You are fixing one sound problem in Otohome and giving the Lens its recorded voice, in this Lens Studio project, with CLAD and the Lens Studio MCP, then re-filming the takes it spoils. Start by reading Assets/Scripts/Sound.ts, the part of Assets/Scripts/Session.ts that calls `sound.tick`, tmp/footage-1-report.md in the project, and tests/unit/. Run every test in tests/unit/ and `node tests/tools/gen-controlset.mjs --check`; stop and report if any fails.
+
+A first run of this session stopped correctly at that check: my recorded session (`results/session/epley-right-1-headpath/`, the final analysis; the `-headpath-start` folder is the second drift treatment, for comparison only) had arrived and the C10 scenarios were not generated yet. They are now: the ten `OtohomeC10Step{1..5}{HeadAware,TimerOnly}` scenarios and `OtohomeRecordedSession.ts` are new and expected, and the check passes. From the recording, no hold completes with head tracking; C10 asserts what the rule decides on my real head path, so include those ten in every full sweep and report their results.
+
+## The problem
+
+Filmed in the preview, the tick that marks each grain falls behind the grains: the grains settle exactly 1.00 s apart, the ticks sound 1.03 to 1.04 s apart, and the lag is never made up within a run, so after 30 grains the ticks are about a second late and two or three are still sounding after the hold's chime and into "You moved" (tmp/footage-1-report.md, "Three things the edit should know", item 2). The chime, a separate player, is on time. The charter says the tick stopping is how a person with their eyes shut knows they moved, so a late tick is a fault in the product, not only in the video.
+
+`Sound.tick` stops its one AudioComponent and plays it again for every grain, and Lens Studio's log shows "[AudioPlayer] Open audio file" on each play, so each tick may be waiting for the one before.
+
+## What to do
+
+1. **Measure first.** With the "Evening Room" preview and a session at position 2 (Flow's Auto Start off, Session's Auto Start on, Start Step 2), hold the camera on the ring for the full hold while recording the computer's sound: `py -3 ../tmp/record_screen.py start tickcheck-before` and `... stop tickcheck-before` (it mutes every other app while it records and restores them after). Find each tick's onset in `broll/tickcheck-before-audio.wav` (a short Python script with the standard `wave` module is enough) and compare the spacing with the grains' times in the Lens's log. Report the spacing and the total lag at grain 30.
+2. **Fix it.** Try, in this order, keeping the first that works: a small pool of tick players (three AudioComponents on three objects at the ring's place, used in turn, each played without stopping another); the same with the track preloaded or kept playing silently between ticks if the API allows; a tick started a fixed small time before the grain if the delay is constant. Keep `MIN_TICK_GAP_S` and the volume. Nothing else in the Lens changes.
+3. **Measure again** the same way into `tickcheck-after`. The fix is good when the ticks are 1.00 s apart within 0.01 s and no tick sounds after the chime or after the head leaves the ring. If no approach gets there in the preview, say so plainly, keep the simplest version, and report the numbers: it may be the preview's audio player only.
+4. **Give the Lens its voice, if the clips exist.** `../tmp/lens-voice/` (one level above the project) should hold fourteen WAV clips, one per line of `SPOKEN_LINES` in Assets/Scripts/Logic/Words.ts, each file named by its line's id (`calibrate.wav`, `step-1-right.wav`, ... `guide.wav`); `../tmp/lens-voice/lines.json` gives the words each was made from, with ElevenLabs text to speech. If the folder is missing or holds fewer than fourteen, skip this step and say so in the report. Otherwise: check the words in lines.json equal Words.ts line for line (stop and report any difference), copy the clips into `Assets/Voice/`, and make sure each imported audio asset's name is exactly its id, since Sound.ts finds a clip by `clip.name`. Hand all fourteen to the input that feeds Sound's `voice` list (find where `new Sound(` is called). In the preview, run a session from step 1 at the right ear and confirm in the log that the calibration line, each step's line, "Hold still." and "Ten seconds left." are played, and that "Hold still." never starts while a step's line is still playing (Logic/Speech.ts holds it back). Then update the two comments that say no clips exist yet (Sound.ts, "Until the clips are recorded the list is empty and nothing is spoken", and Words.ts, "The lines are recorded by a person") to say the clips were made from these words with ElevenLabs text to speech, and run the full LEAF sweep, not only the three scenarios in step 5.
+5. **Re-film the takes that have ticks in them**, with the same scenarios, rooms, head paths and names as tmp/footage-1-report.md describes (it gives each take's setup; tmp/film.py moves the head): `take-01-count-waits`, `take-03-positions`, `take-04-short`, `take-05-next-session` and `take-07-done-close`. Takes 2 and 6 have no sound and are kept. Record each over its old file name. For each, measure the sound's offset against the picture the way the last report did (the chime against "Done.", the ticks against the grains) and write it in the report.
+6. Keep every test in tests/unit/ passing, and run LEAF `otohome-c1-head-aware`, `otohome-c5-head-aware` and `otohome-stop-control` after the fix. Put every Inspector value back, set the preview back to the "Sunlit Room", and save the scene.
+
+## Rules for this session
+
+- Never call QueryRuntimeSceneTool or PreviewInteractTool.
+- If a dialog appears in Lens Studio, it blocks the MCP. Do not answer it and do not trust a plugin. Report it and stop.
+- Do not install, upgrade or remove any package. Do not use `asset-graphql`'s `duplicateAsset`.
+- Do not initialise git, commit or push. Do not edit devpost/, .design/ or tools/.
+- Write no comments or text that name the coding tools' vendor, and no long dashes in any document.
+
+## Report
+
+Write it as you go into `tmp/build-8-report.md` in the project, and give it all again as your final answer: the measurement before and after (spacing, lag at grain 30, any tick after a chime); whether the voice went in, and the log lines that show each line played; what you changed, with paths; each re-filmed take's file, length and sound offset; the tests.
+```
+
+## 04 December: Film: the takes again, with the voice and the on-time tick
+
+```text
+You are finishing build 8 of Otohome in this Lens Studio project, with CLAD and the Lens Studio MCP. The first part of build 8 stopped on a usage limit just before filming. Read `prep/clad/build-8-prompt.md` one level above the project (`../prep/clad/build-8-prompt.md`) for the whole brief, then `tmp/build-8-report.md` and `tmp/footage-1-report.md` in the project.
+
+## Already done (do not redo)
+
+- The tick: measured before, fixed (one player kept running, a seek for each tick), measured after. The numbers are in `tmp/build-8-report.md`.
+- The voice: the fourteen clips are in `Assets/Voice/`, wired into Sound's `voice` list, every line confirmed in the log, the two comments updated.
+- The full LEAF sweep on the final code: 45 of 45 passed with 0 problems, the ten C10 scenarios included.
+
+## What is left
+
+1. **Check the state the last session left.** It stopped while setting up take 7, so Inspector values on Flow and Session (Auto Start, Start Step and the like) and the preview room may not be at their defaults. Read them first and note what you find. Run every test in tests/unit/ and `node tests/tools/gen-controlset.mjs --check`; stop and report if any fails.
+2. **Re-film the five takes that have ticks in them** (brief step 5): `take-07-done-close`, `take-01-count-waits`, `take-04-short`, then `take-03-positions` and `take-05-next-session` from one run of the next-session scenario, each with the same scenario, room, head path and name as `tmp/footage-1-report.md` describes, recorded over its old file name with `py -3 ../tmp/record_screen.py start NAME` and `... stop NAME`. Takes 2 and 6 are kept. The takes now carry the recorded voice; that is expected.
+3. **Measure each take** the way the last footage report did: length, the sound's offset against the picture (the chime against "Done.", the ticks against the grains), and which spoken lines are heard and when. Write them in the report.
+4. **Final checks** (brief step 6): every test in tests/unit/ passes, run LEAF `otohome-c1-head-aware`, `otohome-c5-head-aware` and `otohome-stop-control` once more after filming, put every Inspector value back, set the preview back to the "Sunlit Room", empty the store if a take filled it, and save the scene.
+
+## Rules for this session
+
+- Never call QueryRuntimeSceneTool or PreviewInteractTool.
+- If a dialog appears in Lens Studio, it blocks the MCP. Do not answer it and do not trust a plugin. Report it and stop.
+- Do not install, upgrade or remove any package. Do not use `asset-graphql`'s `duplicateAsset`.
+- Do not initialise git, commit or push. Do not edit devpost/, .design/ or tools/.
+- Write no comments or text that name the coding tools' vendor, and no long dashes in any document.
+
+## Report
+
+Rewrite `tmp/build-8-report.md` as the whole of build 8: keep its tick section as it is, add the voice (what went in and the log lines that show each line played), the sweep (45 of 45), what changed with paths, each re-filmed take's file, length, sound offset and spoken lines, and the tests. Give it all again as your final answer.
+```

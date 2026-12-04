@@ -902,3 +902,361 @@ Recorded straight after take 3, before take 4, because it continues the same run
   - The helpers `film.py` (steps, holds, log, frames), `loud.py` (moments of sound in a file), `steps.py` and `changes.py` (where the picture jumps), `sheet.py` and `taketimes.py`.
   - `tmp/keep/` with the earlier recordings of takes 1 (the silent one), 2, 3 and 5.
   - `tmp/check/` with the contact sheets.
+
+## 04 December: Build: stopped at the first gate
+
+### Build 8: stopped at the first gate
+
+I stopped before measuring or changing anything: `node tests/tools/gen-controlset.mjs --check` fails (exit 1), and the brief says to stop and report if it does. The report is also in `tmp/build-8-report.md`.
+
+#### What fails
+
+The check lists twelve generated files as out of date and none as left over:
+
+- `Assets/Scripts/Leaf/LeafIndex.ts`
+- `Assets/Scripts/Leaf/OtohomeRecordedSession.ts`
+- the ten `Assets/Scripts/Leaf/Scenarios/OtohomeC10Step{1..5}{HeadAware,TimerOnly}Scenario.ts`
+
+#### The cause
+
+Nothing in the committed code is broken. A recorded session arrived after the last commit and the generator has not been run on it.
+
+- `results/session/epley-right-1-headpath/replay.json` was written today at 09:18, and the folder is untracked.
+- The generator builds C10 from the newest `results/session/*-headpath/replay.json`. Until today there was none, so the check passed.
+- With the folder there, it wants eleven files that have never existed (none is in git history) and a `LeafIndex.ts` that registers them.
+
+Two things I noticed in that folder and did not check further:
+
+- **No hold completes:** `replay.md` says head tracking counted 0.0 s at positions 1 to 4 (mean error 29 to 95 degrees against a tolerance of 15 to 20). No hold completes with head tracking, the sit-up included. C10 generated from it would assert that.
+- **Analysis may not be final:** a second folder, `epley-right-1-headpath-start`, was written at 09:19 with a head path and a report but no `replay.json`. The recording's analysis may still be in progress, possibly in another session.
+
+That is why I did not run the generator myself. It would add ten scenarios that have never run to the Lens, from an analysis that may not be final, and the brief says nothing else in the Lens changes.
+
+#### What I need from you
+
+1. **Go ahead with the check red for this reason only (my recommendation).** I leave C10 ungenerated and confirm at the end that the same twelve lines, and only those, are still out of date. The full sweep stays at 35 tests, and the sound fix stays apart from the recording's work.
+2. **Generate C10 first**, by you or by me on your word. The sweep then has 45 tests, ten of them on their first run, so a failure there would not be the sound fix's.
+3. **Wait** until the recording's analysis is settled and the check is green, then start this build again.
+
+#### The other tests
+
+All nine pass, exit 0 each:
+
+| Test | Result |
+|---|---|
+| `flowrule.test.mjs` | 254 comparisons, 0 failures |
+| `holdrule.test.mjs` | 1297 comparisons, 0 failures |
+| `programme.test.mjs` | 174 comparisons, 0 failures |
+| `sessionclock.test.mjs` | 18 comparisons, 0 failures |
+| `solid.test.mjs` | 641 comparisons, 0 failures |
+| `speech.test.mjs` | 27 comparisons, 0 failures |
+| `trail.test.mjs` | 173077 comparisons, 0 failures |
+| `voice.test.mjs` | 344 comparisons, 0 failures |
+| `words.test.mjs` | 281 comparisons, 0 failures |
+
+#### Checked ahead for the voice, reading only
+
+- `../tmp/lens-voice/` holds all fourteen clips and `lines.json`.
+- The words in `lines.json` equal `SPOKEN_LINES` in `Words.ts`: same fourteen ids, same order, same words.
+- Every clip is 44.1 kHz, mono, 16 bit, from 0.98 s (`hold-still.wav`) to 5.85 s (`step-2-left.wav`).
+- `Assets/Voice/` does not exist yet. The clips go to `Flow`'s `voiceClips` input, which feeds `new Sound(` at `Assets/Scripts/Flow.ts:170`.
+
+#### Not done
+
+Every step of the brief: the tick measurement before and after, the fix, the voice going into the Lens, the five takes and the LEAF runs. I have no measurement of the tick to report.
+
+#### State I left
+
+- The only file I wrote is `tmp/build-8-report.md`. Nothing under `Assets/`, `tests/`, `devpost/`, `.design/` or `tools/` changed.
+- I made no call to Lens Studio: no Inspector value, preview setting or scene was touched, nothing was recorded, and `broll/` is as it was.
+- `.gitignore` was already modified when I started (written at 10:07 today): the one line Lens Studio adds on a save, naming a coding tool's settings path. I left it; `git checkout -- .gitignore` puts it back.
+- Nothing committed, nothing installed.
+
+## 04 December: Build: the Lens's voice and the tick on time
+
+No report: the session was stopped by the account's usage limit before it wrote one.
+
+## 04 December: Film: the takes again, with the voice and the on-time tick
+
+The report is saved at `tmp/build-8-report.md`. Here it is in full.
+
+### Build 8: report
+
+4 December 2026. The tick, the recorded voice, and the five takes with ticks in them.
+
+Build 8 is finished. In the preview the tick no longer falls behind the grains. The Lens has its recorded voice, all 14 lines. The full LEAF sweep passed 45 of 45 on the final code. The five takes with ticks are filmed again over their old file names and measured. After the last take every test passes, the Inspector values and the preview are back as they were, the store is empty and the scene is saved. Nothing was committed or installed, and no dialog appeared in Lens Studio.
+
+Seven things I found on the way are not fixed. They are listed under "Found and not fixed". The two that matter most: in the preview about 1 spoken line in 27 is silent, and the ticks are louder for about 25 seconds after each spoken line.
+
+#### The tick: before and after
+
+All three rows are the same run: Evening Room, session started at position 2, head on the ring for the whole 30 second hold, the computer's sound recorded. A tick's lag is how long after its grain it sounded, with the chime taken as on time (the chime sits 0.07 to 0.10 s after its own log line in every recording).
+
+| | Ticks | Spacing, mean | Each gap | Lag at grain 1 | Lag at grain 30 | Tick 30 against the chime |
+|---|---|---|---|---|---|---|
+| Before (`tickcheck-before`), one player started for every tick | 30 of 30 | 1.0299 s | 0.939 to 1.131 | +0.175 s | +1.041 s | starts 1.04 s after the chime begins, 0.45 s after it has ended |
+| Three players in turn (`tickcheck-pool3b`) | 30 of 30 | 1.0102 s | 0.913 to 1.084 | +0.174 s | +0.469 s | starts 0.47 s after the chime begins, inside it |
+| After, final code (`tickcheck-after`), one player kept running, a seek for each tick | 30 of 30 | 1.0025 s (1.0001 s from the second tick on) | 0.975 or 1.022 | +0.150 s | +0.221 s | starts 0.22 s after the chime begins, inside it |
+
+In the final code the lag does not build: +0.150 s for the first tick (the player's start), then +0.215 to +0.265 s for every tick to the end of the hold.
+
+#### The voice
+
+What went in:
+
+- The 14 clips of `../tmp/lens-voice/` are in `Assets/Voice/`, one a line of `SPOKEN_LINES` in `Assets/Scripts/Logic/Words.ts`, each named by its line's id. Each is 44,100 Hz, one channel, and byte for byte the file in `../tmp/lens-voice/` (compared again today by hash). The words in `lines.json` equal `Words.ts` line for line.
+- All 14 are handed to Flow's `voiceClips` input (`Assets/Scripts/Flow.ts`, line 109), which passes them to `new Sound(` (line 174). `Assets/Scene.scene` holds the 14 references.
+- The Lens's own start line says so. Before: `[otohome-flow] ready ... speech=none (0 of 14 lines have a clip)`. From 10:41:17.750: `[otohome-flow] ready ... sound=tick/chime speech=14 of 14 lines have a clip`. Between 11:09:38 and 11:19:58, during the tick work, the log shows the list empty again; from 11:19:58 on it is full, through the sweep and every take.
+- The two comments are updated: `Assets/Scripts/Sound.ts` (the header, "made from the words in Logic/Words.ts with ElevenLabs text to speech and kept in Assets/Voice") and `Assets/Scripts/Logic/Words.ts` (above `SPOKEN_LINES`).
+
+The log lines. The Lens prints `[otohome] say ID` for every line it starts, with or without a clip (`Session.ts`, line 1332), so that line alone does not show a clip sounded. A recording of the computer's sound does. The last column says where each clip is heard, checked by laying the clip's own waveform over the recording (`tmp/voicewave.py`).
+
+| Line | Words | Clip | Log line, first with the clips loaded | Heard in a recording |
+|---|---|---|---|---|
+| `calibrate` | Look straight along the bed. | 1.49 s | `10:45:05.504 [otohome] say calibrate` | whole, in the check session; takes 3 and 5 |
+| `step-1-right` | Sit tall on the bed. Turn your head to the right until you find the ring. | 4.27 s | `10:45:08.061 [otohome] say step-1-right` | whole, in the check session; takes 3 and 5 |
+| `step-2-right` | Lie back quickly, shoulders on the pillow, head still turned. Find the ring, up and to your right. | 5.43 s | `10:45:31.499 [otohome] say step-2-right` (first of all at 10:41:18.159) | whole, in the check session; takes 3 and 5 |
+| `step-3-right` | Keep your head down. Turn it to the left until you find the ring. | 3.39 s | `10:47:02.176 [otohome] say step-3-right` | whole, in the check session; takes 3, 5 and 7 |
+| `step-4-right` | Roll onto your left side and look down toward the floor. Find the ring. | 4.50 s | `10:48:19.737 [otohome] say step-4-right` | its first 2.4 s in the check session, then cut by "Hold still."; whole in take 3 (`13:07:12.446`) |
+| `step-5` | Sit up slowly. Stay sitting until the room is steady. | 3.20 s | `10:48:54.460 [otohome] say step-5` | whole, in the check session; take 3 |
+| `hold-still` | Hold still. | 0.98 s | `10:47:47.462 [otohome] say hold-still` | whole, three times in the check session |
+| `ten-seconds` | Ten seconds left. | 1.30 s | `10:46:50.416 [otohome] say ten-seconds` | whole, four times in the check session; takes 1, 3, 5 and 7 |
+| `moved` | You moved. The count has waited for you. | 2.28 s | `11:02:18.149 [otohome] say moved` | whole in take 1 (`12:40:43.991`) and take 3 (`13:07:58.249`) |
+| `guide` | Last time you drifted here. Take it slowly. | 2.46 s | `11:34:20.112 [otohome] say guide` | whole in take 5 (`13:12:11.072`) |
+| `step-1-left` | Sit tall on the bed. Turn your head to the left until you find the ring. | 4.50 s | `11:32:25.434 [otohome] say step-1-left` | not recorded: the log only |
+| `step-2-left` | Lie back quickly, shoulders on the pillow, head still turned. Find the ring, up and to your left. | 5.85 s | `11:32:26.915 [otohome] say step-2-left` | not recorded: the log only |
+| `step-3-left` | Keep your head down. Turn it to the right until you find the ring. | 3.44 s | `11:32:32.427 [otohome] say step-3-left` | not recorded: the log only |
+| `step-4-left` | Roll onto your right side and look down toward the floor. Find the ring. | 4.69 s | `11:32:38.011 [otohome] say step-4-left` | not recorded: the log only |
+
+- The check session: one session from step 1 at the right ear, recorded as `broll/voicecheck.mp4` (461.8 s, from 10:44:41). It has 13 `say` lines: the calibration line, the five steps' lines, "Hold still." three times and "Ten seconds left." four times. 12 are in the recording whole, each starting 0.23 to 0.30 s after its log line. The thirteenth is position 4's line, cut after 2.4 s.
+- The four left-ear lines were started in the sweep, during `otohome-c7-head-aware`, which replays a left-ear session faster than real time. No recording was running, so for those four the evidence is the log line and the file comparison, not a listen.
+- "Hold still." against the step's own line, in the check session: twice it came long after the step's line had ended (41.9 s and 167.9 s after). Once it started 2.47 s after position 4's line began and cut that line's last 2.04 s. That is what `Assets/Scripts/Logic/Speech.ts` is written to do: it holds "Hold still." back for 2 seconds at most (`STEP_LINE_CLEAR_S`), and its comment says the step's line is then cut short "because a person on the ring needs to hear it while it is still true". So the brief's sentence, that "Hold still." never starts while a step's line is playing, is not what the Lens does once those 2 seconds have passed. I did not change the rule. The same happened before take 7's file begins (position 2's line, 5.43 s long, cut at 2.0 s).
+
+#### The sweep
+
+The full sweep ran on the final code, after `Sound.ts` was last written (11:19) and with the clips loaded (`speech=14 of 14 lines have a clip` from 11:19:58). 45 scenarios, each once, 11:20:40 to 11:48:46: 45 `PASSED` lines from the scenario manager, 45 lines reading `0 problems`, no `FAILED`. The ten C10 scenarios are among them (`otohome-c10-1-head-aware` to `otohome-c10-5-timer-only`, 6.6 to 9.3 s each). The lines are in `tmp/build8/sweep.txt`.
+
+#### What changed, with paths
+
+Changed by build 8:
+
+- `Assets/Scripts/Sound.ts`: the tick. One player is left running through a track that is the tick and then silence, and each tick is a seek back to the track's start. The player is started again only when the track has run out or is within 0.5 s of its end (`TICK_END_MARGIN_S`). The volume is set again with every seek. `MIN_TICK_GAP_S` and `TICK_VOLUME` are as they were. The header comment now describes the clips. The long comment at `TICK_END_MARGIN_S` gives the reason and what was tried and did not help.
+- `Assets/GeneratedSFX/tick-held.wav` and its `.meta`: `tick.wav` and then silence, 20 seconds in all. `tick.wav` is untouched.
+- `tests/tools/make-tick-held.mjs`: writes `tick-held.wav` from `tick.wav`.
+- `Assets/Voice/`: the 14 clips and their `.meta` files.
+- `Assets/Scripts/Logic/Words.ts`: the comment above `SPOKEN_LINES` only.
+- `Assets/Scene.scene`: Flow's `tickTrack` now points at `tick-held.wav`, Flow's `voiceClips` holds the 14 clips, and the "LEAF Plugin Bridge" object and its "MessagingBridge" component have new ids (the LEAF plugin makes them again). 82 lines differ from the last commit, nothing else.
+- Footage, in `broll/`: the five takes below, and the check recordings `tickcheck-*` and `voicecheck*`.
+
+Not changed by build 8, but uncommitted in the working tree: `README.md` (last written at 12:25 today, while I was filming; its difference includes the sentence on the 14 clips), `Assets/Scripts/Leaf/LeafIndex.ts`, the ten `Assets/Scripts/Leaf/Scenarios/OtohomeC10Step*Scenario.ts` files, `Assets/Scripts/Leaf/OtohomeRecordedSession.ts`, `preview/` and `results/session/`. Neither session of build 8 edited any of them. I say so because `git status` shows them beside build 8's files.
+
+#### The five takes
+
+All five were recorded today between 12:39 and 13:12, after Lens Studio was restarted (see "Found and not fixed", item 4). Each has the same scenario, room, head path and name as in `tmp/footage-1-report.md`. Takes 2 and 6 are yesterday's files, untouched. Every time inside a take is on the picture's own clock (seconds from the file's first frame) unless it says "sound's clock", which is the film file's own sound track.
+
+| Take | File | Length | Yesterday | Sound behind the picture | Recorded today |
+|---|---|---|---|---|---|
+| 1 | `broll/take-01-count-waits.mp4` | 86.17 s | 59.87 s | 0.64 s | once |
+| 3 | `broll/take-03-positions.mp4` | 272.42 s | 203.80 s | 0.63 s | once |
+| 4 | `broll/take-04-short.mp4` | 42.80 s | 36.70 s | 0.72 s | once |
+| 5 | `broll/take-05-next-session.mp4` | 178.57 s | 131.05 s | 0.70 s up to 63.6 s (sound's clock), 0.61 s after | once |
+| 7 | `broll/take-07-done-close.mp4` | 18.07 s | 13.47 s | 0.62 s | 6 times |
+
+All files are 1920x990 at 30 frames a second with a sound track. Each has its middle frame beside it as `broll/NAME.jpg`, and the recorder's own `NAME-video.mp4`, `NAME-audio.wav`, `NAME.json` and two logs. Yesterday's files are in `tmp/keep/footage-1/`.
+
+##### Five things the edit should know first
+
+1. **The sound still runs behind the picture, by new amounts**, and far more evenly than yesterday: 0.64, 0.63, 0.72, 0.70 then 0.61, and 0.62 s. These replace `TAKE_SOUND_LAG` in `../tmp/video/compose.py` (0.75, 0.65, 1.45, 0.75, 0.95). I measured each from the chime in the sound against "Done." in the picture and from the grains against the Lens's log, as yesterday. It is constant through a file (take 3: 0.63 s at all five chimes), except in take 5, where the recorder dropped 0.08 s of sound once, at 63.6 s. Slid by its figure, a chime lands on "Done.", a tick lands about 0.2 s after its grain, and a spoken line starts about 0.2 s after its words appear.
+2. **Every time in the edit plan moves.** A camera step took about 1.5 s today against 0.7 to 1.0 s yesterday, so every turn is 2.1 to 2.3 times as long and each file is longer. The table under each take gives the new time of every moment. The plan's in-points and sound ranges, moved to the same moments:
+
+| Plan (`broll/video/otohome-demo.plan.json`) | Yesterday | Today |
+|---|---|---|
+| take-01, picture, "look away, the count waits" | in at 35.6 s | in at 59.5 s ("You moved" at 61.85 s) |
+| take-01, sound, the steady hold | 24.75 to 33.25 s | 44.4 to 52.9 s (sound's clock): ticks only, all at the plain level |
+| take-03, "follow the grains" | in at 3.0 s, speed 2.5 | in at 8.1 s; the turn is 2.3 times as long, so speed 5.8 for the same movement |
+| take-03, "lie back, overhead" | in at 21.0 s, speed 2.0 | in at 39.2 s, speed 4.5 |
+| take-03, "roll onto your side" | in at 108.0 s, speed 3 | in at 151.7 s, speed 6.9 |
+| take-03, "hold" | in at 122.0 s | no longer there: see take 3, "For the edit". Use 205.9 to 211.0 s (position 4, ends on "Done.") or position 3's hold, 116.0 to 138.5 s |
+| take-03, "sit up" | in at 160.0 s, speed 3 | in at 223.2 s, speed 6.4 |
+| take-03, "the record" | in at 196.3 s | in at 264.2 s (the card stays to the end, 8.3 s) |
+| take-03, sound | 0.65 to 3.05 s | that stretch now holds the spoken "Look straight along the bed." (1.25 to 2.74 s) |
+| take-03, sound, the end of position 2 | 52.05 to 55.15 s | 74.3 to 77.9 s (sound's clock): three ticks and the whole chime |
+| take-04, sound | 18.45 to 25.35 s | 22.9 to 34.0 s (sound's clock); its first tick, at 26.98 s, is the loud one of item 3 |
+| take-05, "last time you drifted here" | in at 119.5 s | in at 154.1 s; the head is still to 167.0 s |
+| take-07 | opens on 22 grains | opens on 17 grains. In at 4.3 s gives yesterday's shot: 22 grains, "8 seconds left.", "Done." 7.9 s later, and no spoken line in it |
+
+3. **The takes now carry the voice, and the ticks are not at one level.** In the preview a tick is louder after a spoken line: about 2.4 times (7.7 dB) on the first tick after the line starts, falling back to the plain level over about 25 s. The first tick of take 4 is also loud (2.8 times, 9 dB). The chime's level differs from hold to hold. Figures are under each take and in "Found and not fixed", item 2. For the edit: even the ticks out, or lay them again from `Assets/GeneratedSFX/tick.wav` against the grains.
+4. **One spoken line is missing.** Take 1's last line (position 3's, after "Done.") was started by the Lens and made no sound: the preview failed to open its speaker output for it. Everything before 83 s in take 1 is whole, and that is the part the plan uses. Every other line in the five takes is whole.
+5. **Nothing to mute after a chime any more.** In all five takes the last tick of every hold starts inside its chime (0.25 to 0.42 s after the chime begins, in a chime 0.59 s long), no tick sounds after a chime has ended, none while the count waits, and none over the record card. Yesterday there were up to four stray ticks after a chime.
+
+##### The ticks in the takes
+
+| Take | Ticks found | Mean gap | Each gap | Lag behind the grain, chime taken as on time |
+|---|---|---|---|---|
+| 1 | 28 for 30 grains | 1.0068 s over 25 gaps | 0.975 to 1.068 s | +0.14 s for the first, then +0.21 to +0.29 s |
+| 3 | 120 for 125 grains | 1.0048 s over 110 gaps | 0.975 to 1.115 s | first tick of each hold +0.17, +0.19, +0.21, +0.24, +0.30 s; last +0.26, +0.31, +0.33, +0.37, +0.42 s |
+| 4 | 16 for the 16 grains whose tick falls inside the file | 1.006 s | 0.97 to 1.11 s | +0.09 s for the first, then +0.16 to +0.22 s |
+| 5 | 61 for 65 grains | 1.0020 s over 56 gaps | 0.975 to 1.115 s, and one of 0.921 s where the recorder dropped sound | first tick of each hold +0.19 to +0.23 s, last +0.26 to +0.32 s, with the dropped 0.08 s taken out |
+| 7 | 12 for 14 grains | 0.9938 s over 10 gaps | 0.975 or 1.022 s | +0.23 to +0.29 s |
+
+A tick "not found" is one under "Ten seconds left.", where my detector cannot tell a 0.04 s click from the voice. It is not a silent tick: the ticks on each side of the line are one or two whole seconds apart. Yesterday the same takes had ticks 1.03 to 1.04 s apart and a lag that reached 4 s by the sit-up.
+
+##### How the head was moved today
+
+- As yesterday: `tmp/film.py`, one absolute `lookAt` per step of about 4 degrees, a whole take sent as one batch with its holds and the recorder's start and stop.
+- **Rate today: about 1.5 s a step**, against 0.66 to 1.0 s yesterday. The check that Lens Studio is alive, which runs before every camera call, took 0.63 to 0.89 s to start its shell today (measured). I did not change the check. I kept 4 degree steps, because a step of 5 degrees or more in half a second no longer counts as holding still (`Assets/Scripts/Logic/HoldRule.ts`) and the Lens would say "Hold still." in every turn.
+- What follows from the slower steps: the count starts five steps before the head arrives, which is now about 7.5 s; and "You moved" comes six steps after the head starts to leave, about 9 to 10 s. To keep "You moved" clear of "Ten seconds left." in take 3, the head leaves position 4 two seconds after it arrives, with no hold first.
+- The recorder took about 3.0 s from its `start` to its first frame today (2 s yesterday).
+
+##### Take 7: take-07-done-close
+
+- File: `broll/take-07-done-close.mp4`, 18.07 s. Evening Room. Session started at position 2 (Flow Auto Start off, Session Auto Start on, Start Step 2), the head put on the ring in one jump and the count left to run off camera. The recorder was started 14.5 s into the count and stopped 3.6 s after position 3's line.
+- Frame (`take-07-done-close.jpg`, at 9.03 s): the ring in the middle of the picture, its gap at the upper right, 26 grains in it, "4 seconds left." under it, on the dark ceiling of the Evening Room.
+- What happens:
+  - 0 to 12.23 s: the end of the hold. The file opens on 17 grains, "13 seconds left.". A grain settles at 0.23 s and every second after. "10 seconds left." at 2.23 s.
+  - 12.23 s: the thirtieth grain, the ring closes, "Done.".
+  - 13.7 s to the end: the ring gives way to position 3, "Turn your head left." with its trail.
+- Sound (sound's clock, 0.62 s behind the picture): the chime from 12.85 s, 0.07 s after its log line. 12 ticks found for grains 17 to 30, 0.975 or 1.022 s apart, the last one 0.25 s after the chime begins.
+- Spoken lines: "Ten seconds left." from 3.06 to 4.36 s, whole. "Keep your head down. Turn it to the left until you find the ring." from 14.81 s to the end of the file, whole.
+- Levels (peak, of 32,768): ticks 6,770, 6,579 and 6,399 before the spoken line, then 11,965 falling to 9,342. Chime 20,656 left, 19,203 right. "Ten seconds left." 21,490. Position 3's line 32,278. No clipped sample.
+- Recorded six times. The first two were made before the restart, with the audio engine overloaded: 8.3 s long (the recorder took 11 s to start) and then with stuttering sound. The third, the first after the restart, is good but loud (ticks steady at 12,100 to 12,500, chime 29,766) and is kept as a spare. In the fourth and fifth "Ten seconds left." was silent (the speaker output error, 12:52:13.689 and 12:53:37.5). The sixth is this one.
+- For the edit: no "Stop" control (session started directly). The trail to position 3 points up and to the right while the line reads "Turn your head left.", as yesterday.
+
+##### Take 1: take-01-count-waits
+
+- File: `broll/take-01-count-waits.mp4`, 86.17 s. Evening Room. Session started at position 2, head aware on, depth on.
+- Frame (`take-01-count-waits.jpg`, at 43.08 s): the green ring in the middle of the picture, its gap at the upper right, 6 grains settled in it, "24 seconds left." under it, on the dark ceiling of the Evening Room.
+- What happens:
+  - 0 to 3.97 s: straight ahead, "Lie back. Find the ring." with the trail. The file starts 6.6 s after the session, so position 2's spoken line has already ended.
+  - 3.97 to 43.67 s: the turn onto the ring, 27 steps. The count starts at 36.13 s, when the head comes within 20 degrees, five steps before it arrives.
+  - 43.67 to 54.23 s: held on the ring, the count from 8 to 18. No speech: clean ticks.
+  - 54.23 to 66.27 s: the turn away, 9 steps, 35 degrees. "10 seconds left." at 56.1 s. "You moved. The count has waited." at 61.85 s with the count at 25.
+  - 66.27 to 72.67 s: held away.
+  - 72.67 to 84.73 s: the turn back. The count goes on from 25 at 77.06 s. "Done." at 81.37 s, with the ring at the right edge of the picture: only five grains were left, so the hold completes while the head is still 11.5 degrees off and turning back.
+  - 83.1 s to the end: position 3's trail and line.
+- Sound (sound's clock, 0.64 s behind the picture): the chime from 82.01 s. 28 ticks found: 23 for grains 1 to 25 and 5 for grains 26 to 30. None from "You moved" until the count goes on, 15.2 s. The last tick is 0.28 s after the chime begins.
+- Spoken lines: "Ten seconds left." from 56.96 to 58.26 s, whole. "You moved. The count has waited for you." from 62.71 to 64.99 s, whole. Position 3's line, started at 83.69 s, is not in the recording (speaker output error at 12:41:05.285, 0.015 s after its `say` line).
+- Levels: ticks 5,271 to 5,320 for grains 1 to 19; 11,964, 11,439, 11,072 and 10,610 for grains 22 to 25, after "Ten seconds left."; 5,281 to 5,304 for grains 26 to 29. Chime 12,081 left, 12,430 right. "Ten seconds left." 18,614. "You moved" 28,131.
+- Recorded once today. A copy is in `tmp/keep/build-8/` as `take-01-count-waits-first`.
+- Against yesterday's take: the turns take twice as long. "You moved" comes at 25 grains, not 17, because the count ran through the 10.6 s hold and the first six steps of the slower turn away. The file runs on through "Done." instead of ending at 28 grains.
+- For the edit: the steady hold with ticks is 43.7 to 54.2 s. For "look away, the count waits", come in at about 59.5 s. Cut before 83 s. At 35 degrees away the ring is outside the display, as yesterday: what shows is the trail and the line.
+
+##### Take 4: take-04-short
+
+- File: `broll/take-04-short.mp4`, 42.80 s. Sunlit Room. Session started at position 4 (Flow Auto Start off, Session Auto Start on, Start Step 4), head aware on, depth on.
+- Frame (`take-04-short.jpg`, at 21.40 s): the hold 25 degrees short. No ring in the picture, three white grains in a column pointing down toward it, "Roll onto your left side." under them, over the sideboard and the floor of the Sunlit Room.
+- What happens:
+  - 0 to 5.57 s: still, 45 degrees short of the target.
+  - 5.57 to 11.73 s: five steps to the point 25 degrees short.
+  - 11.73 to 23.67 s: held still there. The count stays at zero, the trail points the way.
+  - 23.67 to 32.63 s: seven steps onto the ring. The count starts at about 25.2 s, on the second step, with the head 17.9 degrees off.
+  - 32.63 to 42.80 s: held on the ring. Grains settle at 33.17 s and every second after, to 42.20 s. The file ends at 17 grains, "13 seconds left.".
+- Sound (sound's clock, about 0.72 s behind the picture, taken from the grains since the file has no chime): 16 ticks, at 26.98, 28.09, 29.06, 30.09, 31.11, 32.08, 33.06, 34.08, 35.10, 36.08, 37.05, 38.07, 39.10, 40.07, 41.09 and 42.07 s.
+- Spoken lines: none in the file. Position 4's line ended before the recorder started, and "Ten seconds left." came after it stopped.
+- Levels: the first tick 15,059, the other fifteen 5,261 to 5,319.
+- Recorded once. No speaker output error during it.
+- For the edit: lower the first tick by 9 dB, or start the sound after it. The rest is as yesterday: the ring is not in the picture during the short hold, and there is no "Stop" control.
+
+##### Take 3: take-03-positions
+
+- File: `broll/take-03-positions.mp4`, 272.42 s. Sunlit Room, Inspector values at their defaults, one run of `otohome-film-next-session` from an empty store (the scenario manager's line: PASSED in 315.8 s). The recorder was started 1.0 s after the first safety press was logged.
+- Frame (`take-03-positions.jpg`, at 136.21 s): position 3, two seconds before it completes. The ring with 27 grains in it, "3 seconds left." under it and the "Stop" control below, seen looking up and to the left past the dark edge of the wardrobe.
+- What happens:
+  - 0 to 2.93 s: the end of the lying-flat question (0.47 s of it), then "Look straight along the bed.".
+  - Position 1, from 2.93 s: the turn right from 7.73 to 25.30 s (12 steps), the count from 19.15 s, "Done." at 24.13 s, on the eleventh step with the head 3.8 degrees off.
+  - Position 2, from 25.91 s: "Lie back. Find the ring.", the turn from 28.70 to 54.30 s (18 steps), the count from 46.69 s, "10 seconds left." at 66.68 s, "Done." at 76.68 s. 22 s held on the ring.
+  - Position 3, from 78.46 s: "Turn your head left.", the turn from about 81 to 115.97 s (24 steps, the path capped at 61 degrees), the count from 108.56 s, "Done." at 138.54 s.
+  - Position 4, from 140.32 s: "Roll onto your left side.", the turn from 143.13 to 176.57 s (23 steps), the count from 168.97 s. The drift: 8 steps away from 178.67 to 189.23 s, "You moved. The count has waited." at 186.13 s with the count at 17, held 31 degrees off from 189.23 to 194.87 s, the turn back from 194.87 to 205.83 s, the count going on from 17 at 198.18 s, "10 seconds left." at 201.03 s, "Done." at 211.04 s.
+  - The sit-up, from 212.83 s: "Sit up slowly.", the turn from 215.60 to 248.93 s (23 steps), the count from 232.28 s, "10 seconds left." at 252.24 s, completed at 262.26 s.
+  - 264.13 s to the end, 8.3 s: the record card. The Lens's line: `record: 4 of 4 held, drift position 4 at 31 deg, session 1 of 3, next 2:00 p.m.`.
+- Sound (sound's clock, 0.63 s behind the picture throughout): chimes from 24.76, 77.31, 139.17, 211.67 and 262.89 s, each 0.070 to 0.077 s after its log line. 120 ticks found: position 1, 5 of 5; position 2, 29 of 30; position 3, 29 of 30; position 4, 17 of 17 and then 11 of 13; the sit-up, 29 of 30. No tick over the record card.
+- Spoken lines, all 11 whole (sound's clock):
+  - "Look straight along the bed." 1.25 to 2.74 s
+  - position 1's line 3.79 to 8.06 s
+  - position 2's line 26.72 to 32.15 s
+  - "Ten seconds left." 67.51 to 68.81 s
+  - position 3's line 79.28 to 82.67 s
+  - "Ten seconds left." 129.35 to 130.65 s
+  - position 4's line 141.13 to 145.63 s
+  - "You moved. The count has waited for you." 186.93 to 189.21 s
+  - "Ten seconds left." 201.87 to 203.17 s
+  - "Sit up slowly. Stay sitting until the room is steady." 213.63 to 216.83 s
+  - "Ten seconds left." 253.07 to 254.37 s
+- Levels: ticks 5,200 to 5,300 until a line is spoken inside a count, then 12,300 to 14,000 falling to about 9,000 by "Done.". Chimes 12,100 (position 1), 21,600, 21,600, 18,900 and 16,800. No clipped sample.
+- Recorded once. No speaker output error during the run.
+- For the edit:
+  - The file opens 2.9 s earlier in the flow than yesterday's, on the calibration card, so it carries the spoken calibration line. Position 1 begins at 2.93 s.
+  - Take 2 is yesterday's file, so takes 2 and 3 are no longer one unbroken run. The join was a cut already.
+  - There is no steady hold at position 4 before the drift: the head arrives at 176.57 s and starts to leave at 178.67 s. I did that on purpose. With today's slow steps a hold there would have put "You moved" on top of "Ten seconds left.". The steady stretches at position 4 are the 5.6 s held away and 205.83 to 211.04 s, back on the ring.
+  - "You moved" comes at 17 grains (yesterday 14).
+  - Each count starts about 7.5 s before the head arrives, with the ring still coming in from the edge. The sit-up's count starts 16.7 s before the head is level, since that step only checks that the head is within 30 degrees of upright.
+  - The turn from position 2 to 3 still reads as a turn to the right on the screen, for the reason given yesterday.
+
+##### Take 5: take-05-next-session
+
+- File: `broll/take-05-next-session.mp4`, 178.57 s. Sunlit Room, the same run of the Lens as take 3, started 7.5 s after take 3 stopped, on the record card it left.
+- The second session started with `guide=step 4 at 31 deg`.
+- Frame (`take-05-next-session.jpg`, at 89.28 s): position 2 of the second session, just completed. The ring closed with all 30 grains in it, "Done." and "Stop" under it, on the pale ceiling of the Sunlit Room.
+- What happens:
+  - 0 to 7.73 s: the record card. "Skip ahead to 2:00 p.m." pressed at 7.7 s.
+  - 7.73 to 10.30 s: "Before every session". 10.30 to 12.90 s: "One more check". 12.90 to 15.35 s: "Look straight along the bed.".
+  - Position 1, from 15.35 s: the turn from 20.13 to 37.23 s, the count from 30.86 s, "Done." at 35.82 s.
+  - Position 2, from 37.61 s: the turn from 40.40 to 67.40 s, the count from 59.17 s, "Done." at 89.14 s.
+  - Position 3, from 90.91 s: the turn from about 93.5 to 131.77 s, the count from 122.39 s, "Done." at 152.35 s.
+  - Position 4, from 154.12 s: "Last time you drifted here." and the trail from its first frame. The head is still to 166.97 s, then takes eight steps toward the ring to 177.07 s. The file ends 24.4 s into position 4.
+- Sound (sound's clock): 0.70 s behind the picture up to about 63.6 s and 0.61 s after. The recorder dropped 0.08 s of sound there, between the third and fourth ticks of position 2 (63.11 and 64.03 s). Chimes from 36.52, 89.75 and 152.96 s. 61 ticks found: position 1, 5 of 5; position 2, 28 of 30; position 3, 28 of 30. Mean gap 1.0020 s. The last tick of each hold is 0.26 to 0.32 s after its chime begins.
+- Spoken lines, all 7 whole (sound's clock):
+  - "Look straight along the bed." 13.71 to 15.20 s
+  - position 1's line 16.26 to 20.53 s
+  - position 2's line 38.47 to 43.90 s
+  - "Ten seconds left." 79.95 to 81.25 s
+  - position 3's line 91.71 to 95.10 s
+  - "Ten seconds left." 143.17 to 144.47 s
+  - "Last time you drifted here. Take it slowly." 154.94 to 157.40 s
+- Levels: ticks 5,200 to 5,300, then 11,800 to 11,900 falling to 9,200 after each "Ten seconds left.". Chimes 10,700, 22,800 and 18,300. No clipped sample.
+- Recorded once.
+- For the edit: the head is still for 12.9 s at position 4, not 6 s, because my batch of calls ended one call early and the last eight steps went in the next message. Nothing is lost: the clearest "Last time you drifted here." is 154.1 to 167.0 s, with its spoken line inside it. The lying-flat question is not asked the second time in a day, as yesterday.
+
+#### Found and not fixed
+
+None of these has been checked on the glasses, whose audio player is a different one. I changed nothing in the Lens for any of them, since the brief says nothing else in the Lens changes.
+
+1. **In the preview about 1 spoken line in 27 is silent.** Straight after the line's `say`, Lens Studio logs `[AudioOutput] Can not Set Media Type for Sink Writer` (from `SpeakerAudioOutputFactory::createSpeakerOutput`), and that line makes no sound. Counted over today's two logs with the clips loaded (`tmp/sinkcount.py`): 25 of 669 spoken lines. "Ten seconds left." takes most of them, 15 of 243; the other lines together, 10 of 426. Yesterday, with no clips, there was none in 171. `Sound.say()` sets the voice player's track for every line, and `Sound.ts` already notes the same failure, about one time in fifteen, when the tick player's track is set again. In the takes it cost take 1's last line and two recordings of take 7. An idea I have not tried: one player per clip, each track set once when the Lens starts, so no track is set during a session.
+2. **In the preview the ticks are louder after a spoken line.** The first tick after a line starts plays at about 12,900 to 13,000 against the usual 5,300, then falls about 0.3 dB a second back to 5,300 over about 25 s. 5,300 is the tick at `TICK_VOLUME`, 0.35, so the same tick at volume 1 is about 15,100, and 12,900 is 0.85 of that: the number `VOICE_VOLUME` has. That is an observation, not a cause I can show. It is in every take that has a line inside a count, and in this morning's `voicecheck` recording. Separately, the first tick of a run is sometimes at volume 1 (15,059 in take 4 and in `tickcheck-after`), which the comment in `Sound.ts` already describes. The chime varies from hold to hold too, 10,700 to 22,800, and 29,766 in the spare take 7. `Sound.ts` does not tie the voice to the tick and sets the tick's volume again at every seek. I did not find the cause.
+3. **The tick's lag grows a little with each start of its player.** Within a hold it is steady. Across a session it goes from +0.17 s at the first tick of position 1 to +0.42 s at the last tick of the sit-up (take 3), about 0.03 to 0.05 s for each new position. The last tick still starts inside the chime. This is the remainder of the fault the fix removed: one start a position instead of one a tick.
+4. **Every start of the preview leaves audio streams open in the Windows audio engine.** `audiodg` gains about 2 threads and 115 to 150 handles at each refresh and never gives them back. After this morning's sweep it had 895 threads, 60,900 handles and a whole processor core, and every sound on the computer stuttered, the recorder's files with it (ticks 1.4 to 1.8 s apart and twice as loud, a 0.59 s chime lasting 1.3 s, and the same stretch on a clip played by Windows itself). I saved the scene at 12:30:30 with every Inspector value at its default, closed Lens Studio (`audiodg` fell to 21 threads) and opened it again at 12:32. No dialog appeared. All five takes were filmed after that. At the end of the session `audiodg` had 108 threads and 41,373 handles. Before recording sound after a long sweep, restart Lens Studio.
+5. **A camera step took about 1.5 s today**, twice yesterday's. See "How the head was moved today". It is why the files are longer and why every in-point moved.
+6. **The recorder dropped 0.08 s of sound once**, in take 5 at 63.6 s (sound's clock). The picture is not affected.
+7. **"Hold still." cuts a step's own line after 2 seconds.** See "The voice". It is the rule as written in `Speech.ts`, not what the brief describes.
+
+#### Tests
+
+Before filming, at the start of this session: every test in `tests/unit/` with 0 failures, and `node tests/tools/gen-controlset.mjs --check` current.
+
+After the last take:
+
+- `node tests/unit/flowrule.test.mjs`: 254 comparisons, 0 failures.
+- `node tests/unit/holdrule.test.mjs`: 10 scenarios, 94 step logs, 1297 comparisons, 0 failures.
+- `node tests/unit/programme.test.mjs`: 174 comparisons, 0 failures.
+- `node tests/unit/sessionclock.test.mjs`: 18 comparisons, 0 failures.
+- `node tests/unit/solid.test.mjs`: 641 comparisons, 0 failures.
+- `node tests/unit/speech.test.mjs`: 27 comparisons, 0 failures.
+- `node tests/unit/trail.test.mjs`: 173077 comparisons, 0 failures.
+- `node tests/unit/voice.test.mjs`: 344 comparisons, 0 failures.
+- `node tests/unit/words.test.mjs`: 281 comparisons, 0 failures.
+- `node tests/tools/gen-controlset.mjs --check`: 36 generated files are current with `devpost/control-set.json`; C10: 5 steps in both modes.
+- LEAF `otohome-c1-head-aware`: `13:19:14.986 [DefaultLeafScenarioManager] [ 25.775s][otohome-c1-head-aware] PASSED`, `C1 head-aware 0 problems`.
+- LEAF `otohome-c5-head-aware`: `13:19:51.724 [DefaultLeafScenarioManager] [ 27.249s][otohome-c5-head-aware] PASSED`, `C5 head-aware 0 problems`.
+- LEAF `otohome-stop-control`: `13:20:10.017 [DefaultLeafScenarioManager] [  9.152s][otohome-stop-control] PASSED`, `Stop both-modes 0 problems`.
+- The full sweep, before filming: 45 of 45, as above.
+
+#### What was put back, and what is left
+
+- Inspector values, read back from the scene file saved at 13:21:29: Flow Auto Start on; Session Auto Start off, Start Step 1, Head Aware on, depth on. Flow's tick track is `tick-held.wav` and its voice list holds the 14 clips.
+- Preview: Sunlit Room, SPECS 27, camera reset. Scene saved.
+- The preview's store: the long run and the three LEAF tests left a set-up programme in it. I ran `otohome-capture-setup` once at the end to empty it, stopped after 30 s (LEAF logs that as FAILED for the timeout; it is a capture scenario, not a test, and no result file records it). Read back after a refresh at 13:21:22: `setup=not yet ... sessions_today=0 stop=none programme_day=0 ended=no`.
+- Saving the project adds a line to `.gitignore` (a coding tool's settings path). I restored the file after the save; `git status` no longer lists it.
+- `git status` at the end. Modified: `Assets/Scene.scene`, `Assets/Scripts/Sound.ts`, `Assets/Scripts/Logic/Words.ts`, and, not by build 8, `Assets/Scripts/Leaf/LeafIndex.ts` and `README.md`. Untracked: `Assets/GeneratedSFX/tick-held.wav` and its `.meta`, `Assets/Voice/`, `tests/tools/make-tick-held.mjs`, and, not by build 8, the C10 scenario files, `OtohomeRecordedSession.ts`, `preview/` and `results/session/`.
+- Nothing committed or pushed, nothing installed, upgraded or removed. Nothing edited in `devpost/`, `.design/` or `tools/`. `QueryRuntimeSceneTool` and `PreviewInteractTool` were never called.
+- The edit plan (`broll/video/otohome-demo.plan.json`) and `../tmp/video/compose.py` are not mine to edit and still hold yesterday's in-points and sound lags. They need the figures in "Five things the edit should know first".
+- In `tmp/` (ignored by git): `tmp/keep/footage-1/`, yesterday's five takes; `tmp/keep/build-8/`, the spare take 7 (`take-07-done-close-third`) and a copy of take 1; `tmp/build8/`, the sweep's lines and the first try at the tick; the helpers `takesound.py` (ticks and chimes against the log, hold by hold), `voicewave.py` and `voicecheck.py` (is each line's clip in a recording), `tickcheck.py`, `sinkcount.py` (spoken lines against the speaker output error) and yesterday's `film.py`, `loud.py`, `steps.py` and `changes.py`.

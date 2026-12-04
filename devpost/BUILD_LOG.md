@@ -16,26 +16,29 @@ Every CLAD session that built, designed or tested Otohome, counted from the sess
 | 01 Dec, 09:11 | Build: depth for the ring and the grains | The ring as a tube and the grains as six-sided ear crystals, shaded by the room's up with baked brightness and no added movement, behind a switch; each capture taken both ways for comparison; all 29 LEAF scenarios passed with the new forms. It reached the account's usage limit before its closing report. | 1 | 474 | 237 |
 | 01 Dec, 12:01 | Build: the programme's end, my session's path, the spoken lines | Four fixes to the solid forms from a blind comparison; the programme's end (a day without spinning, a week of sessions, the follow-up date) with tests; the Lens side of replaying my recorded session, tried on a synthetic stand-in that was then removed; the spoken lines' playback, silent until the recordings exist; and twelve captures in a lit preview room. It reached the account's usage limit after the captures, before its closing report; every scenario's last run had passed. | 1 | 897 | 462 |
 | 01 Dec, 14:07 | Build: fixes from a third code review | The day read again at every answer, so a stop pressed after midnight holds; stops lifted only by an explicit new setup, not by Close then Start; a safety stop shown even when the store cannot be written, and the store trimmed; the tested opening order used by the Lens; past follow-up dates, speech timing, the record's follow-up row; then the whole LEAF suite in one sweep. | 28 | 386 | 172 |
-| 03 Dec, 12:52 | Film: the takes for the demo video | Seven real-time takes of the Lens in the preview, picture and sound, recorded from outside Lens Studio: the count waiting, the setup and safety screens, the four positions and the sit-up, 25 degrees short, the next session's guide, the programme's end, and a hold closing. | 84 | 880 | 598 |
-| | **Counted total** | 13 sessions | 512 | **4358** | **2203** |
+| 03 Dec, 12:52 | Film: the takes for the demo video | Seven real-time takes of the Lens in the preview, picture and sound, recorded from outside Lens Studio while three filming scenarios pressed through the real flow: the count waiting, the setup and safety screens, the four positions and the sit-up, 25 degrees short, the next session's guide, the programme's end, and a hold closing. It found the ticks drifting behind the grains in the preview. | 84 | 880 | 598 |
+| 04 Dec, 10:07 | Build: stopped at the first gate | Ran the unit tests and the control-set check before touching the Lens; the check failed because my recorded session had arrived and its C10 scenarios were not generated yet, so it stopped and reported, as its brief says. | 2 | 22 | 0 |
+| 04 Dec, 10:12 | Build: the Lens's voice and the tick on time | The fourteen spoken lines (made with ElevenLabs from the words in Words.ts) imported and handed to the Lens, the tick's lag behind the grains measured from the recorded sound, fixed and measured again, and the full LEAF sweep, 45 of 45. It stopped on the usage limit before filming. | 99 | 668 | 376 |
+| 04 Dec, 12:11 | Film: the takes again, with the voice and the on-time tick | Resumed build 8: the five takes with sound filmed again over their old names and measured (sound offset, ticks, every spoken line), a restart of Lens Studio after the preview left 895 audio threads open, and the closing tests (unit tests, the control-set check, LEAF C1, C5 and Stop). | 79 | 552 | 315 |
+| | **Counted total** | 16 sessions | 692 | **5600** | **2894** |
 
 ## What the Lens Studio MCP was used for
 
 | MCP tool | Calls |
 |---|---|
-| `MovePreviewCamera` | 917 |
-| `run_leaf_scenario` | 421 |
-| `list_leaf_scenarios` | 324 |
-| `PreviewPanelTool` | 191 |
-| `RecompileTypeScriptTool` | 75 |
+| `MovePreviewCamera` | 1379 |
+| `run_leaf_scenario` | 484 |
+| `list_leaf_scenarios` | 387 |
+| `PreviewPanelTool` | 260 |
+| `RecompileTypeScriptTool` | 89 |
 | `RunAndCollectLogsTool` | 61 |
-| `ExecuteEditorCode` | 49 |
-| `scene-graphql` | 43 |
-| `asset-graphql` | 40 |
+| `scene-graphql` | 55 |
+| `ExecuteEditorCode` | 55 |
+| `asset-graphql` | 41 |
 | `CapturePanelScreenshotTool` | 25 |
 | `InjectPreviewGesture` | 21 |
 | `VirtualScene` | 13 |
-| `open_leaf_panel` | 6 |
+| `open_leaf_panel` | 7 |
 | `ListInstalledPackagesTool` | 3 |
 | `ListAllPanels` | 3 |
 | `SearchLensStudioAssetLibrary` | 2 |
@@ -49,9 +52,10 @@ Every CLAD session that built, designed or tested Otohome, counted from the sess
 
 | Skill or agent | Uses |
 |---|---|
-| `general-purpose` | 25 |
-| `ls-clad:editor-api` | 4 |
-| `ls-clad:specs-leaf-run-in-preview` | 2 |
+| `general-purpose` | 27 |
+| `ls-clad:editor-api` | 6 |
+| `general` | 5 |
+| `ls-clad:specs-leaf-run-in-preview` | 3 |
 | `ls-clad:lens-studio-router` | 1 |
 | `ls-clad:specs-leaf-install-packages` | 1 |
 | `ls-clad:specs-project-init` | 1 |

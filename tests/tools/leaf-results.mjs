@@ -922,8 +922,8 @@ if (spokenChecked.length > 0) {
   md.push("");
   md.push(
     "Everything shown is also spoken (`visual-spec.md` 8, the Spoken column), because the eyes may be",
-    "shut while the room spins. The lines are clips recorded by a person and they are not recorded yet,",
-    "so nothing is heard today. The Lens writes each line to the log as it says it, clip or no clip, and",
+    "shut while the room spins. The lines are 14 clips in `Assets/Voice`, made with ElevenLabs text to",
+    "speech from the words in `Logic/Words.ts`. The Lens writes each line to the log as it says it, and",
     "every replayed path checks what it said against what it showed: each shown step's own line once and",
     'in order, for the ear being treated; "Ten seconds left." once in each 30 second hold and never in',
     'the 5 second one; the Moved line when a step showed Moved, at most once every 6 seconds; "Hold',
@@ -982,11 +982,10 @@ if (shown.length > 0) {
       md.push(
         "C9 in `control-set.md` also expects a spoken cue naming the 30 degrees. The Lens says the",
         "guide's line at that step, and this scenario checks that it was said once, there, in place of",
-        "the step's own line. Two things fall short of the control set, and it is not edited to match.",
-        "The lines are clips recorded by a person, because Lens Studio's text-to-speech is deprecated,",
-        'and one recording cannot name every angle, so the recorded line is "Last time you drifted',
-        'here. Take it slowly." with no number in it. And the clips are not recorded yet, so today the',
-        "line is written to the log and shown, and nothing is heard.",
+        "the step's own line. This falls short of the control set, and it is not edited to match. The",
+        "lines are recorded clips, because Lens Studio's text-to-speech is deprecated, and one clip",
+        'cannot name every angle, so the spoken line is "Last time you drifted here. Take it slowly."',
+        "with no number in it.",
         "",
       );
     }

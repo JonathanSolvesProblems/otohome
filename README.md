@@ -20,10 +20,12 @@ It is a guide for a manoeuvre a clinician has already prescribed. It does not di
 |---|---|
 | The count runs only while the face is within the position's tolerance and the head is still, and waits otherwise: 35 LEAF scenarios in the Lens Studio preview ([results/leaf](results/leaf/README.md)), and a separate reference of the rule that agrees frame by frame. | Wearing glasses while lying down. At position 4 the face points down into the bed and the frame rests on the pillow. |
 | Every safety "yes" stops the session and stays stopped, each with its own test. | Head tracking in a dim bedroom facing a blank ceiling. Otohome needs only the head's direction, but that is untested. |
-| A stalled frame is not counted as held time. | Reading a line of text while the room is spinning. The ticks carry the count with eyes shut; the spoken instructions are built and silent until a voice is recorded for them (Lens Studio's text-to-speech is deprecated; the lines are in `devpost/voice-lines.md`). |
+| A stalled frame is not counted as held time. | Reading a line of text while the room is spinning. Every line is also spoken, from where the ring is, and the ticks carry the count, so the eyes can stay shut; whether that is enough while the room spins is untested. The voice is 14 clips made with ElevenLabs from the Lens's own words, since Lens Studio's text-to-speech is deprecated (`devpost/voice-lines.md`). |
 | The record, the next session's guide, the programme's end (24 hours without spinning, a week without clearing, the follow-up date) and the memory between sessions (across a restart of the preview). | Memory across days, by the real clock, and the check that tells lying from sitting, which the preview cannot run. |
 
-One test in a line: run as a plain timer, which is what a printed sheet or a timer app is, the same Lens called 7 holds done with the face out of position on ten head paths written before any Lens code (3 of them because it had moved on while the head was still in the position before). With its rule it called none. That is a test of the rule on paths I wrote, not evidence from patients. My own recorded session, replayed through the Lens, is the next test.
+One test in a line: run as a plain timer, which is what a printed sheet or a timer app is, the same Lens called 7 holds done with the face out of position on ten head paths written before any Lens code (3 of them because it had moved on while the head was still in the position before). With its rule it called none. That is a test of the rule on paths I wrote, not evidence from patients.
+
+I also did one session of my own without the Lens, a phone strapped to my head recording it and a camera filming, with the steps read out from my PC and nothing telling me where my head was. The film shows I calibrated facing the camera rather than along the couch, so the Lens's measure of that recording is taken from the wrong direction and I do not report it ([results/session](results/session/epley-right-1-headpath/dslr-check.md)). A repeat calibrated at the head of the bed is the next test.
 
 Everything runs in the Lens Studio preview, which turns the view by yaw and pitch only, so lying down and the head's roll need the glasses.
 
@@ -98,6 +100,36 @@ The same commands run in CI on every push (`.github/workflows/checks.yml`). Twel
 | `.design/` | The brand kit, its rules and the frame mock-ups |
 | `tools/gallery/` | Builds the project page's gallery from the results files and the preview captures in `devpost/shots/` |
 | `devpost/BUILD_LOG.md`, `PROMPTS.md`, `REPORTS.md` | Every CLAD session that built the Lens, counted from its transcript, the prompt each was given, and what each reported at its end |
+
+## Preview
+
+Eight images for the project page, in [`preview/`](preview/), built from the results files and the preview captures by `tools/gallery/`.
+
+| | |
+|---|---|
+| ![Position 2 in the Lens Studio preview: the ring overhead, 18 grains held, 12 seconds left](preview/1-cover.png) | ![Head-rotation error at each Epley position, alone against guided (Callejas Pastor et al. 2023)](preview/2-the-problem.png) |
+| 1. Position 2, lying back: the ring overhead, 18 grains settled, 12 seconds left. | 2. The problem: alone, the last position lands 34 degrees off; with live guidance, under 9. |
+| ![The bed, the head and the five rings](preview/3-four-positions.png) | ![The face turned off the ring: the count waits](preview/4-count-waits.png) |
+| 3. The four positions and the sit-up, each ring where the face must point. | 4. Look away and the count waits. |
+| ![The safety questions before every session](preview/5-safety.png) | ![The record after a session with one drift](preview/6-record.png) |
+| 5. The safety questions before every session: a yes stops it for the day. | 6. The record: one quarter ring per position, the drift at position 4 in red. |
+| ![The next session begins with a trail toward position 4](preview/7-next-session.png) | ![The timer test: 7 of 44 holds called done out of position, against 0 of 42](preview/8-timer-test.png) |
+| 7. The next session guides the position that drifted. | 8. The same Lens as a plain timer called 7 of 44 holds done out of position; with its rule, 0 of 42. |
+
+## Sources
+
+Each claim in the demo video, with its source. The full entries, with the wording read on each page, are in [`devpost/sources.md`](devpost/sources.md).
+
+- BPPV, and the Epley (a canalith repositioning procedure) as its treatment: AAO-HNS, Clinical Practice Guideline: Benign Paroxysmal Positional Vertigo (Update), 2017. https://doi.org/10.1177/0194599816689667
+- Four positions, each held for 30 seconds, three times a day at home: Gan et al., Front Med 2021. https://pmc.ncbi.nlm.nih.gov/articles/PMC8116577/
+- Shown the manoeuvre once by the doctor, then three times a day at home: Radtke et al., Neurology 2004, as described in the American Academy of Neurology's press release. https://www.aan.com/pressroom/home/pressrelease/217
+- Older adults following instructions were 34 degrees off at the last position (33.98), and under 9 with live guidance (8.67): Callejas Pastor et al., Scientific Reports 2023. https://pmc.ncbi.nlm.nih.gov/articles/PMC9950366/
+- An Epley app with a countdown: Vertigo BPPV Vestibular Coach, App Store. https://apps.apple.com/app/id6764793454
+- An Epley app tracking a phone held against the cheek: Epley Coach, Devpost. https://devpost.com/software/epley-coach
+- CLAD (Closed Loop Agentic Development): Lens Studio 5.22.0 release notes. https://lensstudio.com/download/v5-22-0
+- LEAF (Lens Evaluation & Automation Framework), Snap's automated tests for a SPECS Lens: https://docs.lensstudio.com/build-with-ai/clad/tools/test-your-lens-with-leaf?target=specs
+- Over 2,000 Lens Studio MCP calls (2,894): [`devpost/BUILD_LOG.md`](devpost/BUILD_LOG.md), counted from the session logs.
+- 35 LEAF tests, and the plain timer's 7 of 44 holds out of position against 0 of 42: [`results/leaf`](results/leaf/README.md).
 
 ## Credits
 
