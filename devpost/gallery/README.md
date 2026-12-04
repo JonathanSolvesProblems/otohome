@@ -1,6 +1,6 @@
 # Gallery
 
-Upload in this order. Each caption goes in the project page's caption field under its image.
+The captures and charts the README and the method notes use, with what each shows. The project page's gallery is the eight images in [`preview/`](../../preview/), with the captions in the README's Preview table.
 
 ## 01-cover.png
 

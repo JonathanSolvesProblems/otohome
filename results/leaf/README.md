@@ -187,7 +187,7 @@ as the rule measures it: an angle for steps 1 to 4, an elevation gap for step 5.
 
 ## What the Lens said
 
-Everything shown is also spoken (`visual-spec.md` 8, the Spoken column), because the eyes may be
+Everything shown in the manoeuvre is also spoken (`visual-spec.md` 8, the Spoken column), because the eyes may be
 shut while the room spins. The lines are 14 clips in `Assets/Voice`, made with ElevenLabs text to
 speech from the words in `Logic/Words.ts`. The Lens writes each line to the log as it says it, and
 every replayed path checks what it said against what it showed: each shown step's own line once and

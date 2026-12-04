@@ -20,10 +20,10 @@ It is a guide for a manoeuvre a clinician has already prescribed. It does not di
 |---|---|
 | The count runs only while the face is within the position's tolerance and the head is still, and waits otherwise: 35 LEAF scenarios in the Lens Studio preview ([results/leaf](results/leaf/README.md)), and a separate reference of the rule that agrees frame by frame. | Wearing glasses while lying down. At position 4 the face points down into the bed and the frame rests on the pillow. |
 | Every safety "yes" stops the session and stays stopped, each with its own test. | Head tracking in a dim bedroom facing a blank ceiling. Otohome needs only the head's direction, but that is untested. |
-| A stalled frame is not counted as held time. | Reading a line of text while the room is spinning. Every line is also spoken, from where the ring is, and the ticks carry the count, so the eyes can stay shut; whether that is enough while the room spins is untested. The voice is 14 clips made with ElevenLabs from the Lens's own words, since Lens Studio's text-to-speech is deprecated (`devpost/voice-lines.md`). |
+| A stalled frame is not counted as held time. | Reading a line of text while the room is spinning. Every line of the manoeuvre is also spoken, from where the ring is (the cards before and after it, such as the safety questions and the record, are text only), and the ticks carry the count, so the eyes can stay shut; whether that is enough while the room spins is untested. The voice is 14 clips made with ElevenLabs from the Lens's own words, since Lens Studio's text-to-speech is deprecated (`devpost/voice-lines.md`). |
 | The record, the next session's guide, the programme's end (24 hours without spinning, a week without clearing, the follow-up date) and the memory between sessions (across a restart of the preview). | Memory across days, by the real clock, and the check that tells lying from sitting, which the preview cannot run. |
 
-The timer test: run as a plain timer, which is what a printed sheet or a timer app is, the same Lens called 7 holds done with the face out of position on ten head paths written before any Lens code (3 of them because it had moved on while the head was still in the position before). With its rule it called none. That is a test of the rule on paths I wrote, not evidence from patients.
+The timer test: run as a plain timer, which is what a printed sheet or a timer app is, the same Lens called 7 holds done with the face out of position on ten head paths written before any Lens code (3 of them because it had moved on while the head was still in the position before, and 1 with the face 22 degrees off a 20 degree tolerance, inside the 3 degree margin Otohome itself allows once a hold has begun). With its rule it called none. That is a test of the rule on paths I wrote, not evidence from patients.
 
 I also did one session of my own without the Lens, a phone strapped to my head recording it and a camera filming, with the steps read out from my PC and nothing telling me where my head was. The film shows I calibrated facing the camera rather than along the couch, so the Lens's measure of that recording is taken from the wrong direction and I do not report it ([results/session](results/session/epley-right-1-headpath/dslr-check.md)). A repeat calibrated at the head of the bed is the next test.
 
@@ -130,6 +130,10 @@ Each claim in the demo video, with its source. The full entries, with the wordin
 - LEAF (Lens Evaluation & Automation Framework), Snap's automated tests for a SPECS Lens: https://docs.lensstudio.com/build-with-ai/clad/tools/test-your-lens-with-leaf?target=specs
 - Over 2,000 Lens Studio MCP calls (2,989): [`devpost/BUILD_LOG.md`](devpost/BUILD_LOG.md), counted from the session logs.
 - 35 LEAF tests, and the plain timer's 7 of 44 holds out of position against 0 of 42: [`results/leaf`](results/leaf/README.md).
+
+## Pre-existing work
+
+Everything in this repository was made during the submission period, from 23 November 2026. It builds on, unchanged: the Lens Studio project template for Specs, and Snap's Spectacles Interaction Kit, UI Kit and LEAF packages (`Packages/`). No code from my Round 1 entry is in it.
 
 ## Credits
 
