@@ -291,7 +291,9 @@ const BEYOND = {
       "shows the follow-up date, one month after the first session; every later start shows it " +
       "again and no ring, and once that date has passed the card says so, with the year. Close " +
       "closes the card; the second button opens the setup with nothing chosen; the setup done " +
-      "again lifts the end, keeps the record and starts the count of days again.",
+      "again lifts the end, keeps the record and starts the count of days again. The programme " +
+      "scenarios run on a fixed made-up calendar (day 1000 after 1 January 1970, in 1972), so the " +
+      "dates in the checks below read as 1972.",
   },
   "day-8": {
     title: "On the eighth day the week card is shown once, then the safety screens",

@@ -20,31 +20,32 @@ Every CLAD session that built, designed or tested Otohome, counted from the sess
 | 04 Dec, 10:07 | Build: stopped at the first gate | Ran the unit tests and the control-set check before touching the Lens; the check failed because my recorded session had arrived and its C10 scenarios were not generated yet, so it stopped and reported, as its brief says. | 2 | 22 | 0 |
 | 04 Dec, 10:12 | Build: the Lens's voice and the tick on time | The fourteen spoken lines (made with ElevenLabs from the words in Words.ts) imported and handed to the Lens, the tick's lag behind the grains measured from the recorded sound, fixed and measured again, and the full LEAF sweep, 45 of 45. It stopped on the usage limit before filming. | 99 | 668 | 376 |
 | 04 Dec, 12:11 | Film: the takes again, with the voice and the on-time tick | Resumed build 8: the five takes with sound filmed again over their old names and measured (sound offset, ticks, every spoken line), a restart of Lens Studio after the preview left 895 audio threads open, and the closing tests (unit tests, the control-set check, LEAF C1, C5 and Stop). | 79 | 552 | 315 |
-| | **Counted total** | 16 sessions | 692 | **5600** | **2894** |
+| 04 Dec, 14:15 | Build: the sound made more dependable | An independent code review's four risks fixed in Sound.ts: one player per spoken line with its clip set once, a line counted as playing until its clip's length has passed, the tick's length read again if it was not ready, and the tick in low-latency mode for the glasses. Then the full LEAF sweep on the changed code, 35 of 35. It found the preview's sound-output error had moved from mid-session to the Lens's start, and said so. | 25 | 239 | 95 |
+| | **Counted total** | 17 sessions | 717 | **5839** | **2989** |
 
 ## What the Lens Studio MCP was used for
 
 | MCP tool | Calls |
 |---|---|
-| `MovePreviewCamera` | 1379 |
-| `run_leaf_scenario` | 484 |
-| `list_leaf_scenarios` | 387 |
-| `PreviewPanelTool` | 260 |
-| `RecompileTypeScriptTool` | 89 |
-| `RunAndCollectLogsTool` | 61 |
+| `MovePreviewCamera` | 1419 |
+| `run_leaf_scenario` | 523 |
+| `list_leaf_scenarios` | 391 |
+| `PreviewPanelTool` | 264 |
+| `RecompileTypeScriptTool` | 91 |
+| `RunAndCollectLogsTool` | 62 |
+| `ExecuteEditorCode` | 57 |
 | `scene-graphql` | 55 |
-| `ExecuteEditorCode` | 55 |
 | `asset-graphql` | 41 |
 | `CapturePanelScreenshotTool` | 25 |
 | `InjectPreviewGesture` | 21 |
 | `VirtualScene` | 13 |
-| `open_leaf_panel` | 7 |
+| `open_leaf_panel` | 8 |
+| `ListAllPanels` | 4 |
 | `ListInstalledPackagesTool` | 3 |
-| `ListAllPanels` | 3 |
+| `QueryLensStudioKnowledgeBase` | 3 |
 | `SearchLensStudioAssetLibrary` | 2 |
 | `InstallLensStudioPackage` | 2 |
 | `SetLensStudioSelection` | 2 |
-| `QueryLensStudioKnowledgeBase` | 2 |
 | `set_leaf_execution_target` | 2 |
 | `push_leaf_lens` | 1 |
 
@@ -52,11 +53,11 @@ Every CLAD session that built, designed or tested Otohome, counted from the sess
 
 | Skill or agent | Uses |
 |---|---|
-| `general-purpose` | 27 |
+| `general-purpose` | 30 |
 | `ls-clad:editor-api` | 6 |
 | `general` | 5 |
-| `ls-clad:specs-leaf-run-in-preview` | 3 |
-| `ls-clad:lens-studio-router` | 1 |
+| `ls-clad:specs-leaf-run-in-preview` | 4 |
+| `ls-clad:lens-studio-router` | 2 |
 | `ls-clad:specs-leaf-install-packages` | 1 |
 | `ls-clad:specs-project-init` | 1 |
 | `ls-clad:lens-api` | 1 |
@@ -64,4 +65,5 @@ Every CLAD session that built, designed or tested Otohome, counted from the sess
 | `ls-clad:build-sfx` | 1 |
 | `ls-clad:mesh-builder-scripting` | 1 |
 | `ls-clad:materials` | 1 |
+| `ls-clad:specs-audio` | 1 |
 | `ls-clad:live-lens-tester` | 1 |

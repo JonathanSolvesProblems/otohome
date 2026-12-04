@@ -890,3 +890,44 @@ You are finishing build 8 of Otohome in this Lens Studio project, with CLAD and 
 
 Rewrite `tmp/build-8-report.md` as the whole of build 8: keep its tick section as it is, add the voice (what went in and the log lines that show each line played), the sweep (45 of 45), what changed with paths, each re-filmed take's file, length, sound offset and spoken lines, and the tests. Give it all again as your final answer.
 ```
+
+## 04 December: Build: the sound made more dependable
+
+```text
+You are making Otohome's sound more dependable, in this Lens Studio project, with CLAD and the Lens Studio MCP. It is a small change to one file, `Assets/Scripts/Sound.ts`, then the full LEAF sweep on the changed code. Nothing is filmed or recorded in this session.
+
+Start by reading `Assets/Scripts/Sound.ts`, the parts of `Assets/Scripts/Session.ts` that call `sound.say`, `sound.isSaying` and `sound.tick`, `Assets/Scripts/Logic/Speech.ts`, and in `tmp/build-8-report.md` the section "Found and not fixed" (items 1 and 7) and "The voice". Run every test in `tests/unit/` and `node tests/tools/gen-controlset.mjs --check`; stop and report if any fails.
+
+## Why
+
+An independent code review of build 8 found no bug in the tick, but four places where a sound can go missing:
+
+1. **A spoken line can be silent.** `say()` sets the one voice player's track for every line. Straight after, the preview sometimes logs `[AudioOutput] Can not Set Media Type for Sink Writer` and the line makes no sound: 25 of 669 spoken lines in build 8's logs. `Sound.ts` already notes the same failure when the tick player's track is set again.
+2. **"Hold still." could cut a step's line too early.** `isSaying()` is only `isPlaying()`. If a player reports it is playing a frame or more after `play(1)` (the preview starts a player about 30 ms late, and the glasses' player is a different one), `Speech.ts` sees the step's line as already over and lets "Hold still." stop it unheard.
+3. **The tick's track length is read once,** in the constructor. If `duration` is still 0 there, every tick takes the slow path that build 8 removed, with no error.
+4. **On the glasses the tick player is in its default mode,** `LowPower`, which applies only on the device and was never exercised by the preview. The seek that keeps the ticks on time depends on a running player answering a change of `position` at once.
+
+## What to do
+
+1. **One player per clip.** In the constructor make one AudioComponent per voice clip, all on the one voice object, each given its clip once, with the voice's volume and spatial audio. `say()` stops whichever is playing and plays the new line's own player; no `audioTrack` is set after the constructor. Keep everything `say()`, `hush()` and `silence()` promise today: one line at a time, a new line stops the one before, a line without a clip is silent and returns false.
+2. **`isSaying(id)` by time as well.** A line counts as playing while its player says so, or until its start (`getTime()` when `say()` played it) plus the clip's own `duration` has passed, whichever is later. Where `duration` reads 0, `isPlaying()` alone, as now. `hush()` and a new line end it at once. Do not change `Logic/Speech.ts`; its 2 second cap (`STEP_LINE_CLEAR_S`) stays as it is.
+3. **The tick's length, read again.** If `tickTrackS` is 0 after the constructor, read `this.tickAudio.duration` again in `tick()` until it is not.
+4. **The tick player in low-latency mode on the glasses.** Set its `playbackMode` to the low-latency value (find the exact enum in `Support/` or the Lens API types; do not guess it). Keep the comment's record that this was measured not to help in the preview, and say it is there for the glasses, whose default is low power.
+5. Update the comments in `Sound.ts` to match, in the file's own plain style. Compile with the TypeScript recompile tool: no errors, no new warnings.
+6. **The full LEAF sweep,** every scenario in the Leaf panel (35), on the changed code, in the "Sunlit Room". Report how many passed, and name the Lens Studio log file the sweep wrote (in `%LOCALAPPDATA%/Snap/Lens Studio/logs/`).
+7. **Count the silent lines in that sweep's log:** the `[otohome] say` lines, and the `Can not Set Media Type for Sink Writer` lines that follow a `say` within half a second (`tmp/sinkcount.py`, if it still fits). Give both numbers against build 8's 25 of 669. If a sink error still appears, say after which lines.
+8. Run every test in `tests/unit/` again. Put every Inspector value back to where you found it, set the preview to the "Sunlit Room", and save the scene.
+
+## Rules for this session
+
+- Never call QueryRuntimeSceneTool or PreviewInteractTool.
+- If a dialog appears in Lens Studio, it blocks the MCP. Do not answer it and do not trust a plugin. Report it and stop.
+- Do not install, upgrade or remove any package. Do not use `asset-graphql`'s `duplicateAsset`.
+- Do not initialise git, commit or push. Do not edit devpost/, .design/, tools/ or anything in Assets/ other than `Assets/Scripts/Sound.ts` (and the scene, only to put values back).
+- Do not record sound or film anything.
+- Write no comments or text that name the coding tools' vendor, and no long dashes in any document.
+
+## Report
+
+Write it as you go into `tmp/build-8c-report.md` in the project, and give it all again as your final answer: what changed in `Sound.ts` and why, line by line in brief; the compile; the sweep (passed of 35, the log file's name); the silent-line count against 25 of 669; the tests; anything you saw and did not fix.
+```

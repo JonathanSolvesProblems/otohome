@@ -1260,3 +1260,148 @@ After the last take:
 - Nothing committed or pushed, nothing installed, upgraded or removed. Nothing edited in `devpost/`, `.design/` or `tools/`. `QueryRuntimeSceneTool` and `PreviewInteractTool` were never called.
 - The edit plan (`broll/video/otohome-demo.plan.json`) and `../tmp/video/compose.py` are not mine to edit and still hold yesterday's in-points and sound lags. They need the figures in "Five things the edit should know first".
 - In `tmp/` (ignored by git): `tmp/keep/footage-1/`, yesterday's five takes; `tmp/keep/build-8/`, the spare take 7 (`take-07-done-close-third`) and a copy of take 1; `tmp/build8/`, the sweep's lines and the first try at the tick; the helpers `takesound.py` (ticks and chimes against the log, hold by hold), `voicewave.py` and `voicecheck.py` (is each line's clip in a recording), `tickcheck.py`, `sinkcount.py` (spoken lines against the speaker output error) and yesterday's `film.py`, `loud.py`, `steps.py` and `changes.py`.
+
+## 04 December: Build: the sound made more dependable
+
+### Build 8c: report
+
+The change is in and the sweep passed 35 of 35, but the sink error has not gone: it moved from the spoken line to the Lens's start. Details are under "The silent lines". This is the same text as `tmp/build-8c-report.md`.
+
+#### In short
+
+- The four changes are in `Assets/Scripts/Sound.ts`, and it compiles with no error and no new warning.
+- The full sweep passed 35 of 35 on the changed code, in the Sunlit Room. Log file: `LensStudioLog-2026-12-04-12-32-09-505-d6c63.txt`, from 14:07:58 to 14:30:31.
+- Silent lines, counted the way the brief asks: 473 `[otohome] say` lines in the sweep, 0 of them followed by `Can not Set Media Type for Sink Writer` within half a second. Build 8: 25 of 669.
+- **That 0 is not the whole story.** The error now comes when the Lens starts, as each of the 16 players opens its file: 12 errors, in 10 of the 35 starts, each straight after one named player's open.
+- If a player whose open failed stays silent for that run, then 26 of the 473 spoken lines were said by a silent player. Build 8's own sweep had 20 of 495. I could not check this without recording.
+- Every unit test passes before and after. Inspector values are where I found them, the preview is on the Sunlit Room, the store is empty, the scene is saved. Nothing was committed, installed or recorded, and no dialog appeared.
+
+#### Before the change
+
+- All nine files in `tests/unit/`: 0 failures.
+- `node tests/tools/gen-controlset.mjs --check`: 25 generated files current, nothing generated for C10, exit 0.
+- Lens Studio had the project open (the instance started at 12:32:09), preview on the Sunlit Room, SPECS 27.
+- Inspector values as found: Flow Auto Start on; Session Auto Start off, Start Step 1, Head Aware on, depth on.
+
+#### What changed in `Sound.ts`, and why
+
+Line numbers are the file's as it stands now (295 lines; 79 added, 19 removed). It was last written at 14:05:06, before the sweep, and not touched since.
+
+1. **One player per clip (lines 114 to 126, 159 to 175, 184 to 206).**
+   - The single `voiceAudio` player and the `clips` table are gone. `voices` holds one AudioComponent per clip, by the line's id.
+   - The constructor makes them all on the one "Otohome Voice" object: `createComponent`, `audioTrack = clip`, `volume = VOICE_VOLUME`, `spatialAudio.enabled = true`.
+   - `say()` calls `hush()`, looks the line's player up, moves the voice object and calls `play(1)`. No `audioTrack` is set after the constructor.
+   - `hasClip()` asks the `voices` table. `voiceClipNames` is unchanged.
+   - Kept: one line at a time, a new line stops the one before it, a line without a clip is silent and returns false.
+   - Why: setting the one voice player's track for every line is what the preview answered with the sink error, 25 of 669 lines in build 8's logs.
+2. **`isSaying(id)` by time as well (lines 119 to 126, 203 to 204, 208 to 221).**
+   - `say()` keeps the player it started (`sayingAudio`) and `sayingUntilS`: `getTime()` at the start plus that player's `duration`, or -1 where `duration` does not read above 0.
+   - `stillSaying()` is true while the player reports playing or `getTime()` is before `sayingUntilS`, whichever ends later. With -1 it is `isPlaying()` alone, as before.
+   - `hush()` clears all three, so `hush()` and a new line end it at once. `Logic/Speech.ts` is not touched and its 2 second cap stays.
+   - One thing the brief did not spell out (lines 224 to 235): `hush()` now stops the last player when `stillSaying()` is true, not only when the player reports playing. With a player for each clip, a clip started a frame ago whose player did not yet report playing would otherwise run on under the next line.
+3. **The tick's length, read again (lines 109 to 110, 257 to 260).** In `tick()`, `if (!(this.tickTrackS > 0)) this.tickTrackS = this.tickAudio.duration;`. Written as "not above 0" so a length that is not a number is asked for again too.
+4. **The tick player in low-latency mode (line 142).** `this.tickAudio.playbackMode = Audio.PlaybackMode.LowLatency;`, straight after the player is made and before its track. The enum is in `Support/StudioLib.d.ts`, lines 26490 to 26505, and the property at line 25993 with `LowPower` as its default.
+5. **Comments.**
+   - The header has two new paragraphs: why each clip has its own player, and why `isSaying()` does not take the player's word alone.
+   - The comment at `TICK_END_MARGIN_S` keeps its record that the mode was measured not to help in the preview. It now says the mode is set for the glasses, whose default is low power, and that the length is read again in `tick()`.
+
+##### Where the low-latency mode is set
+
+CLAD's `specs-audio` skill says to set `playbackMode` in an OnStartEvent handler, not in `onAwake`. `Sound` is built from `Flow.onAwake`, and I may edit only `Sound.ts`. I set it in the constructor, on a player just made, before the track.
+
+That is where Snap's own packages in this project set it: `UIKitAudioPlayer.ts` line 83 and `InteractableAudioFeedback.ts` lines 132 to 139. Whether it takes effect on the glasses from there, the preview cannot show.
+
+##### What a short probe showed in the preview
+
+I ran the Lens once with temporary prints in `Sound.ts`, then removed them:
+
+- The tick player's `playbackMode` reads back as `LowLatency`.
+- The tick track's length (20 s) and all 14 clips' lengths are there to read in the constructor, so item 3's second read does not happen in the preview.
+- `stop(false)` on a player never started gives no error.
+- `isPlaying()` was true straight after `play(1)` for all five lines the probe saw. So the review's fault 2 does not show in the preview; that change is for the glasses.
+
+#### The compile
+
+- `RecompileTypeScriptTool` on the final file: `status: succeeded`. The log's line: `14:05:07.154 TypeScript compilation succeeded!`.
+- `W ... Failed to load compile data for file: Sound` appears each time a script is written, a moment before it compiles. It did so 18 times in this morning's log. It is not new.
+- Two failed compiles are in the log at 14:05:02 and 14:05:04. Those were my own half-removed probe: I took it out in four edits and Lens Studio compiled between them. The fourth compiled clean.
+
+#### The sweep
+
+- On the final code, Sunlit Room, SPECS 27, every scenario exactly once, no re-runs: 14:07:58.760 to 14:30:31.364.
+- **35 of 35 passed.** From the log: 35 `RUNS` lines, 35 manager `PASSED` lines for 35 different scenarios, 35 lines reading `0 problems`, no `FAILED`, no `PROBLEM`. The lines are in `tmp/build8c/sweep.txt`.
+- **Log file: `LensStudioLog-2026-12-04-12-32-09-505-d6c63.txt`.** It is the log of the instance open since 12:32:09, so it also holds build 8's afternoon.
+- The Leaf panel lists 53 ids: the 35 tests, 15 `otohome-capture-*` and 3 `otohome-film-*`, which assert nothing. The sweep is the 35.
+- One call timed out at the transport: `otohome-day-8`, which runs 106.9 s. Its verdict is the manager's line, `14:29:15.763 ... [106.914s][otohome-day-8] PASSED`.
+- Before the sweep, three trial runs, all passed: `otohome-c1-head-aware` with the probe in, then `otohome-c7-head-aware` and `otohome-day-2-yes` on the final code.
+
+#### The silent lines
+
+Counted with `tmp/sinkcount8c.py`: `tmp/sinkcount.py` with a from time and a half second window. On build 8's two logs it gives the old script's figures.
+
+| | `say` lines | Followed by the sink error within 0.5 s |
+|---|---|---|
+| Build 8, as reported | 669 | 25 |
+| Build 8's own sweep, 45 scenarios | 495 | 20 |
+| Build 8c's sweep, 35 scenarios | 473 | **0** |
+
+##### The error still appears, at the Lens's start
+
+The sweep's stretch of the log has 12 sink errors. None follows a `say`. All 12 come while the Lens is starting, in 10 of the 35 starts.
+
+The preview logs `[AudioPlayer] Open audio file: .../NAME.wav` when a player is given its track. With the new code that is 16 lines at every start. Each error sits 14 to 54 ms after one of them, so it names the player whose output could not be made (`tmp/opencount8c.py`):
+
+| Start | Scenario | Player whose open failed | That line said later in the run |
+|---|---|---|---|
+| 14:07:55 | otohome-c1-head-aware | step-1-left | 0 times |
+| 14:08:31 | otohome-c1-timer-only | step-2-left | 0 |
+| 14:09:04 | otohome-c1b-head-aware | step-1-left | 0 |
+| 14:09:40 | otohome-c1b-timer-only | ten-seconds | 4 |
+| 14:11:35 | otohome-c3-head-aware | step-1-left | 0 |
+| 14:17:44 | otohome-c6c-head-aware | step-1-left | 0 |
+| 14:23:18 | otohome-safety-2-yes | tick-held (the tick) | no session, so no tick was due |
+| 14:26:33 | otohome-day-2-no | step-1-right, step-4-right, guide | 3, 3, 0 |
+| 14:27:18 | otohome-day-8 | step-4-right | 14 |
+| 14:29:58 | otohome-day-3-flat-stop | step-5 | 2 |
+
+- 12 failed opens of 560, about 1 in 47.
+- Lines said later in the same run by a player whose open had failed: **26 of 473**.
+- One more before the sweep: the trial run of `otohome-day-2-yes`, `step-3-right`, said 3 times after.
+
+What I know and what I do not:
+
+- **Known from the log:** the error now happens at the open, at the start, and no longer at a `say`. Build 8's sweep already had one of these for the two players it opened at the start (1 of 88, `tick-held`).
+- **Known from build 8's recordings:** when the error came at a `say`, that line made no sound.
+- **Not known:** whether a player whose open failed at the start stays silent each time it is played in that run. The preview logs nothing at play, and this session records no sound. I think it does stay silent, because in build 8 `play(1)` straight after the failed track did not recover it.
+- **The fair comparison in the preview:** build 8's sweep had 21 errors and 20 silent lines of 495. This sweep had 12 errors and up to 26 lines of 473. Fewer errors, each lasting a whole run.
+- **On the glasses** none of this applies as measured: the sink writer is the Windows preview's output.
+
+What I would do next:
+
+1. One recording settles the unknown: start the Lens until `opencount8c.py` shows a failed open for a line the take says, film that take, and run `tmp/voicewave.py` on it.
+2. Until then, for filming: a second after the Lens starts, run `py -3 tmp/opencount8c.py LensStudioLog-....txt --from HH:MM:SS`, and refresh if any open failed. Before this change a silent line was found after the take.
+3. If the recording shows the line is silent, the design needs one more step in the preview. I did not test whether a script can see a failed open, so that is your decision and not something I changed.
+
+#### Tests after the sweep
+
+- All nine files in `tests/unit/`: 0 failures, with the same comparison counts as before.
+- `node tests/tools/gen-controlset.mjs --check`: 25 generated files current, exit 0.
+- `py -3 tools/check_repo.py`: 368 tracked files checked, no problems.
+
+#### Put back
+
+- **Inspector values:** I changed none. Read back from the scene saved at 14:36:38: Flow Auto Start on; Session Auto Start off, Start Step 1, Head Aware on, depth on. `git diff` shows no change to `Assets/Scene.scene` or `Otohome.esproj`.
+- **Preview:** set to the Sunlit Room and read back, SPECS 27, camera reset.
+- **The store:** I ran `otohome-capture-setup` once after the sweep to empty it (its 30 s timeout is expected). After a refresh at 14:36:25 it reads `setup=not yet ... programme_day=0 ended=no`, as I found it.
+- **Scene saved.** The save added a coding tool's settings path to `.gitignore`, as in build 8; I restored that file.
+- **`git status`:** `Assets/Scripts/Sound.ts` modified by me. The other nine modified files were modified before this session and I did not touch them.
+- **New in `tmp/`:** the report, `leaf-recipe-8c.md`, `sinkcount8c.py`, `opencount8c.py`, `build8c/sweep.txt`.
+
+#### Seen and not fixed
+
+1. **The sink error at the Lens's start,** above. I left `Sound.ts` exactly as the sweep ran it, so its header does not yet say that an open can still fail at the start.
+2. **Every start of the Lens now costs the Windows audio engine about four times what it did.** `audiodg` went from 189 threads to 478 over the sweep, 8.3 threads and about 900 handles a start; build 8 measured about 2 and 130. Build 8 heard every sound stutter near 895 threads. Restart Lens Studio before recording any sound, sooner than before.
+3. **Lens Studio is not signed in.** The knowledge base tool refused, so the enum and where to set it come from `Support/StudioLib.d.ts`, CLAD's skill and the two Snap packages. CLAD's router would stop at its sign-in gate; I went on because nothing in this task uses the account.
+4. **`results/leaf/` was not regenerated from this sweep.** Its README still names this morning's log. The brief did not ask for it.
+5. **Not measured on the glasses:** all four changes. The review's items 2, 3 and 4 cannot show in the preview at all.
+6. **From build 8, untouched:** ticks louder for about 25 s after a spoken line, the tick's lag growing a little with each start of its player, and "Hold still." cutting a step's line after 2 seconds.

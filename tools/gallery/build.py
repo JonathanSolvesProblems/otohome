@@ -81,7 +81,9 @@ def slide_errors():
     s4 = next(s for s in steps if s["step"] == 4)
     body.append(f'<text x="0" y="250" class="big" font-size="150">{s4["alone_mean"]:.0f}°</text>')
     body.append(f'<text x="6" y="300" class="lab">off at position 4, done alone</text>')
-    body.append(f'<text x="6" y="334" class="lab dim">{s4["guided_mean"]:.1f}° with guidance</text>')
+    body.append(f'<text x="6" y="334" class="lab dim">{s4["guided_mean"]:.1f}° with guidance:</text>')
+    body.append('<text x="6" y="366" class="lab dim">spoken cues from a</text>')
+    body.append('<text x="6" y="398" class="lab dim">head-worn sensor</text>')
     for i, s in enumerate(steps):
         gx = x0 + i * group
         for j, (key, colour) in enumerate((("alone", C["stone"]), ("guided", C["smoke"]))):
@@ -327,11 +329,15 @@ def slide_timer():
     ab = r["ablation"]
     ha, to = ab["head_aware"], ab["timer_only"]
     wrong = to["cases"]
+    kinds = {sc["id"]: sc["kind"] for sc in json.loads(cp.control_set_file().read_text(encoding="utf-8"))["scenarios"]}
+    n_paths = len({run["scenario"] for run in r["runs"] if kinds.get(run["scenario"]) == "path"})
     body = []
     body.append(f'<text x="0" y="190" class="big" font-size="150">{to["holds_outside_tolerance"]}</text>')
     body.append('<text x="6" y="240" class="lab">holds a plain timer called done</text>')
     body.append('<text x="6" y="272" class="lab">with the face out of position</text>')
     body.append(f'<text x="6" y="330" class="lab dim">Otohome: {ha["holds_outside_tolerance"]} of {ha["holds_completed"]}</text>')
+    body.append(f'<text x="6" y="400" class="lab dim">{n_paths} scripted head paths, not people,</text>')
+    body.append('<text x="6" y="432" class="lab dim">judged at the Lens\'s own limits</text>')
 
     def dots(y, n, bad, per_row=22):
         out = []
@@ -355,9 +361,7 @@ def slide_timer():
         body.append(f'<circle cx="{x + 8}" cy="{y - 8}" r="8" fill="{C["alizarin"]}"/>'
                     f'<text x="{x + 28}" y="{y}" class="lab">{esc(c["scenario"])} · position {c["step"]} · '
                     f'{c["error_deg"]:.0f}° off <tspan class="dim">(limit {c["tolerance_deg"]:.0f}°)</tspan></text>')
-    kinds = {sc["id"]: sc["kind"] for sc in json.loads(cp.control_set_file().read_text(encoding="utf-8"))["scenarios"]}
-    n_paths = len({run["scenario"] for run in r["runs"] if kinds.get(run["scenario"]) == "path"})
-    ran_on = sum(1 for c in wrong if c["scenario"] == "C3")
+    ran_on =sum(1 for c in wrong if c["scenario"] == "C3")
     return (f"Tested as a plain timer, it passed {to['holds_outside_tolerance']} holds out of position. "
             f"As Otohome, {'none' if ha['holds_outside_tolerance'] == 0 else ha['holds_outside_tolerance']}",
             f"A test of the rule · results/leaf · {r['passed']} of {r['scenarios']} LEAF tests passing in the preview",

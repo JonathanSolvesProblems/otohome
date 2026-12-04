@@ -6,7 +6,7 @@ timer-only ablation of `control-set.md` "Ablation", where the on-target, margin 
 checks are off and each step's timer runs from the moment the step appears. Both modes replay the
 same planted head paths through the same Lens.
 
-Written by `node tests/tools/leaf-results.mjs` from the Lens Studio log of the runs (`LensStudioLog-2026-12-04-10-06-15-594-2e718.txt`) and from the control set. Nothing in this file is typed by hand. The verdict in each row is
+Written by `node tests/tools/leaf-results.mjs` from the Lens Studio log of the runs (`LensStudioLog-2026-12-04-12-32-09-505-d6c63.txt`) and from the control set. Nothing in this file is typed by hand. The verdict in each row is
 the LEAF scenario manager's own line, which is the verdict even when the MCP call that started the
 run times out at the transport.
 
@@ -18,41 +18,41 @@ what brings a 205 s scenario inside a 60 s call.
 
 | Scenario | Mode | Verdict | Manager's line | Real s | Session s |
 |---|---|---|---|---|---|
-| C1 | head-aware | PASSED | `[ 25.717s][otohome-c1-head-aware] PASSED` | 25.7 | 142.4 |
-| C1 | timer-only | PASSED | `[ 23.158s][otohome-c1-timer-only] PASSED` | 23.2 | 126.9 |
-| C1b | head-aware | PASSED | `[ 25.551s][otohome-c1b-head-aware] PASSED` | 25.6 | 141.3 |
-| C1b | timer-only | PASSED | `[ 23.103s][otohome-c1b-timer-only] PASSED` | 23.1 | 127.0 |
-| C2 | head-aware | PASSED | `[ 36.238s][otohome-c2-head-aware] PASSED` | 36.2 | 205.3 |
-| C2 | timer-only | PASSED | `[ 23.135s][otohome-c2-timer-only] PASSED` | 23.1 | 127.0 |
-| C3 | head-aware | PASSED | `[ 32.428s][otohome-c3-head-aware] PASSED` | 32.4 | 182.4 |
-| C3 | timer-only | PASSED | `[ 23.135s][otohome-c3-timer-only] PASSED` | 23.1 | 126.9 |
-| C4 | head-aware | PASSED | `[ 11.305s][otohome-c4-head-aware] PASSED` | 11.3 | 54.3 |
-| C4 | timer-only | PASSED | `[ 11.379s][otohome-c4-timer-only] PASSED` | 11.4 | 54.3 |
-| C5 | head-aware | PASSED | `[ 27.318s][otohome-c5-head-aware] PASSED` | 27.3 | 151.4 |
-| C5 | timer-only | PASSED | `[ 23.054s][otohome-c5-timer-only] PASSED` | 23.1 | 126.9 |
-| C6a | head-aware | PASSED | `[ 20.918s][otohome-c6a-head-aware] PASSED` | 20.9 | 111.6 |
-| C6a | timer-only | PASSED | `[ 20.877s][otohome-c6a-timer-only] PASSED` | 20.9 | 111.6 |
-| C6b | head-aware | PASSED | `[ 20.873s][otohome-c6b-head-aware] PASSED` | 20.9 | 111.5 |
-| C6b | timer-only | PASSED | `[ 20.941s][otohome-c6b-timer-only] PASSED` | 20.9 | 111.5 |
-| C6c | head-aware | PASSED | `[ 20.915s][otohome-c6c-head-aware] PASSED` | 20.9 | 111.7 |
-| C6c | timer-only | PASSED | `[ 20.834s][otohome-c6c-timer-only] PASSED` | 20.8 | 111.7 |
-| C7 | head-aware | PASSED | `[ 25.720s][otohome-c7-head-aware] PASSED` | 25.7 | 142.4 |
-| C7 | timer-only | PASSED | `[ 23.152s][otohome-c7-timer-only] PASSED` | 23.2 | 127.0 |
-| C8 | both-modes | PASSED | `[  3.318s][otohome-c8-ui] PASSED` | 3.3 | - |
-| C9 | head-aware | PASSED | `[ 42.568s][otohome-c9-head-aware] PASSED` | 42.6 | - |
-| C9 | timer-only | PASSED | `[ 40.137s][otohome-c9-timer-only] PASSED` | 40.1 | - |
-| Stop | both-modes | PASSED | `[  9.283s][otohome-stop-control] PASSED` | 9.3 | - |
-| safety-2-yes | both-modes | PASSED | `[  4.439s][otohome-safety-2-yes] PASSED` | 4.4 | - |
-| flat-yes | both-modes | PASSED | `[ 14.749s][otohome-flat-yes] PASSED` | 14.7 | - |
-| double-pinch | both-modes | PASSED | `[  3.650s][otohome-double-pinch] PASSED` | 3.6 | - |
-| clinician-setup | both-modes | PASSED | `[ 19.940s][otohome-clinician-setup] PASSED` | 19.9 | - |
-| calibration | both-modes | PASSED | `[ 10.775s][otohome-calibration] PASSED` | 10.8 | - |
-| day-1 | both-modes | PASSED | `[  9.318s][otohome-day-1] PASSED` | 9.3 | - |
-| day-2-yes | both-modes | PASSED | `[ 24.354s][otohome-day-2-yes] PASSED` | 24.4 | - |
-| day-2-no | both-modes | PASSED | `[ 28.288s][otohome-day-2-no] PASSED` | 28.3 | - |
-| day-8 | both-modes | PASSED | `[108.894s][otohome-day-8] PASSED` | 108.9 | - |
-| day-2-double-pinch | both-modes | PASSED | `[ 16.957s][otohome-day-2-double-pinch] PASSED` | 17.0 | - |
-| day-3-flat-stop | both-modes | PASSED | `[ 21.116s][otohome-day-3-flat-stop] PASSED` | 21.1 | - |
+| C1 | head-aware | PASSED | `[ 25.713s][otohome-c1-head-aware] PASSED` | 25.7 | 142.4 |
+| C1 | timer-only | PASSED | `[ 23.058s][otohome-c1-timer-only] PASSED` | 23.1 | 127.0 |
+| C1b | head-aware | PASSED | `[ 25.567s][otohome-c1b-head-aware] PASSED` | 25.6 | 141.3 |
+| C1b | timer-only | PASSED | `[ 23.088s][otohome-c1b-timer-only] PASSED` | 23.1 | 127.0 |
+| C2 | head-aware | PASSED | `[ 36.237s][otohome-c2-head-aware] PASSED` | 36.2 | 205.3 |
+| C2 | timer-only | PASSED | `[ 23.119s][otohome-c2-timer-only] PASSED` | 23.1 | 126.9 |
+| C3 | head-aware | PASSED | `[ 32.423s][otohome-c3-head-aware] PASSED` | 32.4 | 182.4 |
+| C3 | timer-only | PASSED | `[ 23.120s][otohome-c3-timer-only] PASSED` | 23.1 | 126.9 |
+| C4 | head-aware | PASSED | `[ 11.335s][otohome-c4-head-aware] PASSED` | 11.3 | 54.3 |
+| C4 | timer-only | PASSED | `[ 11.332s][otohome-c4-timer-only] PASSED` | 11.3 | 54.3 |
+| C5 | head-aware | PASSED | `[ 27.228s][otohome-c5-head-aware] PASSED` | 27.2 | 151.4 |
+| C5 | timer-only | PASSED | `[ 23.147s][otohome-c5-timer-only] PASSED` | 23.1 | 127.0 |
+| C6a | head-aware | PASSED | `[ 20.825s][otohome-c6a-head-aware] PASSED` | 20.8 | 111.6 |
+| C6a | timer-only | PASSED | `[ 20.913s][otohome-c6a-timer-only] PASSED` | 20.9 | 111.6 |
+| C6b | head-aware | PASSED | `[ 20.868s][otohome-c6b-head-aware] PASSED` | 20.9 | 111.5 |
+| C6b | timer-only | PASSED | `[ 20.868s][otohome-c6b-timer-only] PASSED` | 20.9 | 111.5 |
+| C6c | head-aware | PASSED | `[ 20.892s][otohome-c6c-head-aware] PASSED` | 20.9 | 111.7 |
+| C6c | timer-only | PASSED | `[ 20.842s][otohome-c6c-timer-only] PASSED` | 20.8 | 111.7 |
+| C7 | head-aware | PASSED | `[ 25.730s][otohome-c7-head-aware] PASSED` | 25.7 | 142.4 |
+| C7 | timer-only | PASSED | `[ 23.068s][otohome-c7-timer-only] PASSED` | 23.1 | 127.0 |
+| C8 | both-modes | PASSED | `[  3.185s][otohome-c8-ui] PASSED` | 3.2 | - |
+| C9 | head-aware | PASSED | `[ 42.549s][otohome-c9-head-aware] PASSED` | 42.5 | - |
+| C9 | timer-only | PASSED | `[ 40.181s][otohome-c9-timer-only] PASSED` | 40.2 | - |
+| Stop | both-modes | PASSED | `[  9.210s][otohome-stop-control] PASSED` | 9.2 | - |
+| safety-2-yes | both-modes | PASSED | `[  4.365s][otohome-safety-2-yes] PASSED` | 4.4 | - |
+| flat-yes | both-modes | PASSED | `[ 13.951s][otohome-flat-yes] PASSED` | 14.0 | - |
+| double-pinch | both-modes | PASSED | `[  3.522s][otohome-double-pinch] PASSED` | 3.5 | - |
+| clinician-setup | both-modes | PASSED | `[ 19.707s][otohome-clinician-setup] PASSED` | 19.7 | - |
+| calibration | both-modes | PASSED | `[ 10.657s][otohome-calibration] PASSED` | 10.7 | - |
+| day-1 | both-modes | PASSED | `[  9.255s][otohome-day-1] PASSED` | 9.3 | - |
+| day-2-yes | both-modes | PASSED | `[ 24.060s][otohome-day-2-yes] PASSED` | 24.1 | - |
+| day-2-no | both-modes | PASSED | `[ 27.603s][otohome-day-2-no] PASSED` | 27.6 | - |
+| day-8 | both-modes | PASSED | `[106.914s][otohome-day-8] PASSED` | 106.9 | - |
+| day-2-double-pinch | both-modes | PASSED | `[ 16.909s][otohome-day-2-double-pinch] PASSED` | 16.9 | - |
+| day-3-flat-stop | both-modes | PASSED | `[ 20.706s][otohome-day-3-flat-stop] PASSED` | 20.7 | - |
 
 ## Measured against expected
 
@@ -198,8 +198,8 @@ seconds (where the count has begun by then it is not said at all); and nothing e
 
 | Run | What it is | The lines it said, in order |
 |---|---|---|
-| C1, head-aware | a clean right-ear session | `step-1-right hold-still step-2-right ten-seconds step-3-right ten-seconds step-4-right ten-seconds step-5 ten-seconds` |
-| C5, head-aware | a drift in the middle of position 3's hold | `step-1-right step-2-right ten-seconds step-3-right hold-still moved hold-still ten-seconds step-4-right hold-still ten-seconds step-5 ten-seconds` |
+| C1, head-aware | a clean right-ear session | `step-1-right step-2-right ten-seconds step-3-right ten-seconds step-4-right ten-seconds step-5 ten-seconds` |
+| C5, head-aware | a drift in the middle of position 3's hold | `step-1-right hold-still step-2-right ten-seconds step-3-right hold-still moved hold-still ten-seconds step-4-right hold-still ten-seconds step-5 ten-seconds` |
 | C7, head-aware | the left ear | `step-1-left hold-still step-2-left ten-seconds step-3-left ten-seconds step-4-left ten-seconds step-5 ten-seconds` |
 | C1, timer-only | the plain timer, which never asks for stillness | `step-1-right step-2-right ten-seconds step-3-right ten-seconds step-4-right ten-seconds step-5 ten-seconds` |
 
@@ -315,7 +315,7 @@ Expected: design-brief.md, "Hands and input": a large Stop near each ring. The s
 - ok: the one line is cleared = "", expected ""
 - ok: no grain is left in a ring that is gone = "0", expected "0"
 - ok: the Stop control went with the ring: ""
-- ok: the session clock stopped where Stop was pressed = "4.43", expected "4.43"
+- ok: the session clock stopped where Stop was pressed = "4.30", expected "4.30"
 - ok: and no grain was added after it = "0", expected "0"
 - ok: nothing was said after Stop: 0 lines
 - ok: the stage after Stop = "stopped", expected "stopped"
@@ -398,7 +398,7 @@ Expected: clinical-spec.md 2.3: "If yes: stop the Epley program and contact the 
 
 Expected: Both safety screens carry the same two answers in the same two places, so a press made in the first moments of a card is ignored: one pinch, one answer.
 
-- ok: the second pinch landed 0.20 s after safety-2 appeared, inside the 0.4 s it ignores (attempt 1)
+- ok: the second pinch landed 0.17 s after safety-2 appeared, inside the 0.4 s it ignores (attempt 1)
 - ok: the card ignored that press
 - ok: the second screen is still up, unanswered = "safety-2", expected "safety-2"
 - ok: and the flow has not moved past it = "safety-2", expected "safety-2"
@@ -499,7 +499,7 @@ Expected: clinical-spec.md 2.5: the sessions go on until 24 hours pass without p
 
 **day-2-no, both-modes**: On the second day "No, not once" ends the programme until setup is done again
 
-Expected: clinical-spec.md 2.5: "stop sessions after 24 h with no positional vertigo". The end card shows the follow-up date, one month after the first session; every later start shows it again and no ring, and once that date has passed the card says so, with the year. Close closes the card; the second button opens the setup with nothing chosen; the setup done again lifts the end, keeps the record and starts the count of days again.
+Expected: clinical-spec.md 2.5: "stop sessions after 24 h with no positional vertigo". The end card shows the follow-up date, one month after the first session; every later start shows it again and no ring, and once that date has passed the card says so, with the year. Close closes the card; the second button opens the setup with nothing chosen; the setup done again lifts the end, keeps the record and starts the count of days again. The programme scenarios run on a fixed made-up calendar (day 1000 after 1 January 1970, in 1972), so the dates in the checks below read as 1972.
 
 - ok: day 1, session 1: the first safety screen is up = "safety-1", expected "safety-1"
 - ok: day 1, session 1: the second safety screen is up = "safety-2", expected "safety-2"
@@ -704,7 +704,7 @@ Expected: "No, not once" ends the programme on the person's own word, so a press
 - ok: day 1, session 2: the session ran to its record card = "record", expected "record"
 - ok: day 1, session 2: 2 sessions are on record for the day
 - ok: day 1: the last record card of the day offers "Skip ahead to 9:00 a.m. tomorrow"
-- ok: the second pinch landed 0.17 s after spin-question appeared, inside the 0.4 s it ignores (attempt 1)
+- ok: the second pinch landed 0.15 s after spin-question appeared, inside the 0.4 s it ignores (attempt 1)
 - ok: the card ignored that press
 - ok: the question is still up, unanswered = "spin-question", expected "spin-question"
 - ok: and the flow has not moved past it = "spin-question", expected "spin-question"
