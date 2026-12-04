@@ -6,7 +6,7 @@
     - !<own> f5d74682-203a-4970-81ea-9fa7b88c96bb
     - !<own> c2f5fc15-b754-4771-8ff7-ad957572c44b
     - !<own> 901ecaa8-fd5b-4275-98c0-c225b77586e5
-    - !<own> 5cc47695-4b4d-4a50-9bca-26ac9548fef9
+    - !<own> adae360c-7d64-4d14-b8c2-f31072c42b9d
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -947,6 +947,22 @@
     []
   Components:
     - !<own> 5f153ad7-2baa-4fd9-a298-0dcfad86da3b
+- !<ScriptComponent/508dfc30-33e5-4676-a9ba-17cc99d40c7e>
+  PrefabRemaps:
+    []
+  Name: MessagingBridge
+  Enabled: true
+  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/52ecefe4-5642-445a-ad16-52ce818076bc>
   PrefabRemaps:
     []
@@ -1025,21 +1041,6 @@
     - !<own> bf2095b6-c6f8-48c8-b840-e0a6cec0dc99
   Components:
     []
-- !<SceneObject/5cc47695-4b4d-4a50-9bca-26ac9548fef9>
-  PrefabRemaps:
-    []
-  Name: LEAF Plugin Bridge
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> ba845719-74b3-4885-ba0f-e0f82c9190d5
 - !<ScriptComponent/5f153ad7-2baa-4fd9-a298-0dcfad86da3b>
   PrefabRemaps:
     []
@@ -1857,6 +1858,21 @@
     - !<own> f6687ab7-52ac-408d-a892-8a9559125450
   Components:
     []
+- !<SceneObject/adae360c-7d64-4d14-b8c2-f31072c42b9d>
+  PrefabRemaps:
+    []
+  Name: LEAF Plugin Bridge
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 508dfc30-33e5-4676-a9ba-17cc99d40c7e
 - !<SceneObject/b22d97e6-4c06-4135-af29-d26adb2b9d86>
   PrefabRemaps:
     []
@@ -1962,22 +1978,6 @@
     - !<own> 11ac73c9-b802-4eb6-abf5-f73054ca7e20
   Components:
     []
-- !<ScriptComponent/ba845719-74b3-4885-ba0f-e0f82c9190d5>
-  PrefabRemaps:
-    []
-  Name: MessagingBridge
-  Enabled: true
-  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
-  ScriptTypes:
-    "":
-      {}
 - !<SceneObject/bb75b5ea-8baf-4d8d-bcf8-49bd79873881>
   PrefabRemaps:
     []
@@ -2254,7 +2254,6 @@
   Enabled: true
   ScriptAsset: !<reference> 0d26376e-5eae-4b03-b7a1-cc51cf96ccac
   ScriptInputsDefault:
-    voiceClips: true
     autoStart: true
   ScriptTypesDefault:
     {}
@@ -2264,10 +2263,23 @@
       font: !<reference.Font> a06d108b-7f43-49c8-bd54-36042257b87a
       fillMat: !<reference.Material> d8607e5a-9983-4b14-a2c9-6bc350293544
       grainMat: !<reference.Material> cb02f379-f583-47dc-8e05-440a81ef3623
-      tickTrack: !<reference.AudioTrackAsset> 271d8b07-fc01-44f9-8abf-6617b57f60da
+      tickTrack: !<reference.AudioTrackAsset> 05ed1546-800d-4a19-844a-584bde982164
       chimeTrack: !<reference.AudioTrackAsset> 4513954f-89ee-45ac-928c-5cc2c5f54e99
       voiceClips: !<reference.AudioTrackAsset[]>
-        []
+        - !<reference> f19ff2ee-d85a-4a27-84fa-0fb3a503244c
+        - !<reference> b0aa903d-0a2f-4d75-b712-2da87356e4d5
+        - !<reference> 19fcc837-3603-4f52-a98d-aa5f01805c6a
+        - !<reference> df9ef8d7-9418-4c2c-bd6b-16d56b23b185
+        - !<reference> b244c9ea-bfda-4aca-8040-adceb3507eaf
+        - !<reference> 94847d95-d6a9-48df-ae97-b6833f8cb310
+        - !<reference> 3db97d81-3e0d-44b1-9621-fc23cfe0ba90
+        - !<reference> 65d0dda2-87f0-4c05-baa4-a9f47fe67a15
+        - !<reference> ecfa466c-0ed3-49d1-a161-89be50fd27a6
+        - !<reference> 6b393015-21df-45c3-bec3-3b5a2b60e860
+        - !<reference> 3648fa1f-a147-468c-98ec-06aeab6c3bbe
+        - !<reference> c55bafae-e45c-47ca-b8bc-8758e52edf5e
+        - !<reference> 3fcd3c7b-00ad-49df-8559-f00962adf5e4
+        - !<reference> abbe1366-2ed3-4d19-aecf-21be8e57aa6a
       autoStart: true
   ScriptTypes:
     "":

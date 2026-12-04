@@ -1,11 +1,12 @@
-// Checks the lines the Lens says against the spec and against the list a
-// person records them from.
+// Checks the lines the Lens says against the spec and against the list the
+// clips were made from.
 //
 //   node tests/unit/voice.test.mjs
 //
 // Everything shown is also spoken, because the eyes may be shut while the room
 // spins (.design/brand/CHARTER.md law 17; devpost/visual-spec.md 7 and the
-// Spoken column of 8). The lines are recorded by a person. Each has a short
+// Spoken column of 8). The lines are clips made with ElevenLabs text to speech
+// from these words, in Assets/Voice. Each has a short
 // stable id in Assets/Scripts/Logic/Words.ts, and its clip is the audio asset
 // of that name.
 //

@@ -350,9 +350,10 @@ export function secondsLeftLine(secondsLeft: number): string {
 
 // Everything shown is also spoken, because the eyes may be shut while the room
 // spins (.design/brand/CHARTER.md, law 17; visual-spec.md 7 and the Spoken
-// column of 8). The lines are recorded by a person, one clip a line. Each line
-// has a short id that does not change, and its clip is the audio asset of that
-// name. devpost/voice-lines.md is this list for the person recording it, and
+// column of 8). The lines are clips, one a line, made from these words with
+// ElevenLabs text to speech and kept in Assets/Voice. Each line has a short id
+// that does not change, and its clip is the audio asset of that name.
+// devpost/voice-lines.md is this list as it was written out for recording, and
 // tests/unit/voice.test.mjs holds the three together: the spec, this file and
 // that one.
 
