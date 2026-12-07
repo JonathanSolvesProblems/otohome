@@ -1,6 +1,6 @@
 # Otohome
 
-The Epley manoeuvre for positional vertigo, alone in bed: Specs draw a ring where your face must point, and each hold counts only while your face is on it and your head is still. A Lens for Snap Specs.
+Vertigo when you roll over in bed: Specs draw a ring where your face must point at each step of the home Epley, and count each hold only while your face is on it and still. A Lens for Snap Specs.
 
 ![Position 2, lying back: me on my couch, and the ring Otohome draws overhead in the Lens Studio preview, 14 seconds left](devpost/gallery/01-cover.png)
 
@@ -16,14 +16,14 @@ It is a guide for a manoeuvre a clinician has already prescribed. It does not di
 
 ## Proven, and not yet
 
-| Proven in the preview (tests and LEAF) | Unproven until it runs on glasses |
+| Tested in the preview (tests and LEAF) | Still to test on glasses |
 |---|---|
 | The count runs only while the face is within the position's tolerance and the head is still, and waits otherwise: 20 of the 35 LEAF scenarios replay ten head paths in the Lens Studio preview, with the rule and as a plain timer ([results/leaf](results/leaf/README.md)), and a separate reference of the rule agrees frame by frame. | Wearing glasses while lying down. At position 4 the face turns about 45 degrees toward the floor, nearly facedown, with the side of the frame on the pillow. Whether the glasses stay on and keep tracking there is untested. |
-| Every safety "yes" stops the session and stays stopped, each with its own test. | Head tracking in a dim bedroom facing a blank ceiling. Otohome needs only the head's direction, but that is untested. |
+| Every safety "yes" stops the session and stays stopped, each with its own test. | Head tracking in a dim bedroom facing a blank ceiling. Otohome needs only the head's direction, but that is untested, and the Lens does not yet read whether tracking is lost: a pose that froze on the ring would count as held. |
 | A stalled frame is not counted as held time. | Reading a line of text while the room is spinning. Every line of the manoeuvre is also spoken, from where the ring is (the cards before and after it, such as the safety questions and the record, are text only), and the ticks carry the count, so the eyes can stay shut; whether that is enough while the room spins is untested. The voice is 14 clips made with ElevenLabs from the Lens's own words, since Lens Studio's text-to-speech is deprecated (`devpost/voice-lines.md`). |
 | The record, the next session's guide, the programme's end (24 hours without spinning, a week without clearing, the follow-up date) and the memory between sessions (across a restart of the preview). | Memory across days, by the real clock, and the check that tells lying from sitting, which the preview cannot run. |
 
-The timer test: ignoring the head (every rule but the clock switched off), the same Lens is a plain timer, which is what a printed sheet or a timer app is. It called 7 holds done with the face out of position, on 5 of ten head paths written before any Lens code. 3 of the 7 are one path (C3), where the timer moved on before the head had left the position before, and 1 had the face 22 degrees off a 20 degree tolerance, inside the 3 degree margin Otohome itself allows once a hold has begun. With its rule it called none. That is a test of the rule on paths I wrote, not evidence from patients.
+The timer test: ignoring the head (every rule but the clock switched off), the same Lens is a plain timer, which is what a printed sheet or a timer app is. It called 7 holds done with the face out of position, on 5 of ten head paths written before any Lens code. 2 of the 7 were clearly off (C2 and C4, 25 and 35 degrees against a 20 degree tolerance). 3 are one path (C3), where the timer moved on before the head had left the position before. The last 2 (C6b and C6c) had the face 21 and 22 degrees off a 20 degree tolerance, inside the 3 degree margin Otohome itself allows once a hold has begun. With its rule it called none. That is a test of the rule on paths I wrote, not evidence from patients.
 
 The first test on the glasses, in this order: lying at position 4 with the frame on a pillow (does it stay on and keep tracking), tracking in low light facing a plain ceiling, and then the logged head angle at each position with the ring and without it, on me, against the 34 and 8.7 degrees above.
 
@@ -101,7 +101,7 @@ The same commands run in CI on every push (`.github/workflows/checks.yml`). Twel
 | `tools/headpath/` | Turns a phone recording of a head (phyphox) into the head's path, for replay through the Lens |
 | `.design/` | The brand kit, its rules and the frame mock-ups |
 | `tools/gallery/` | Builds the project page's gallery from the results files and the preview captures in `devpost/shots/` |
-| `devpost/BUILD_LOG.md`, `PROMPTS.md`, `REPORTS.md` | Every CLAD session that built the Lens, counted from its transcript, the prompt each was given, and what each reported at its end |
+| `devpost/BUILD_LOG.md`, `PROMPTS.md`, `REPORTS.md` | Every CLAD session that built the Lens, counted from its transcript, the prompt each was given, and what each reported at its end (five were stopped by the usage limit before writing a report) |
 
 ## Gallery
 

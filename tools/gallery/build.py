@@ -105,8 +105,8 @@ def slide_errors():
                 f'<text x="{lx + 38}" y="{ky}" class="lab">alone, after instruction</text>'
                 f'<rect x="{lx + 300}" y="{ky - 18}" width="26" height="22" rx="3" fill="{C["smoke"]}"/>'
                 f'<text x="{lx + 338}" y="{ky}" class="lab">with real-time guidance</text>'
-                f'<line x1="{lx + 600}" x2="{lx + 646}" y1="{ky - 7}" y2="{ky - 7}" stroke="{C["stone"]}" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>'
-                f'<text x="{lx + 660}" y="{ky}" class="lab">allowed error (the target range)</text>')
+                f'<line x1="{lx + 620}" x2="{lx + 664}" y1="{ky - 7}" y2="{ky - 7}" stroke="{C["stone"]}" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>'
+                f'<text x="{lx + 678}" y="{ky}" class="lab">allowed error (the target range)</text>')
     return ("Done alone, the last position of the Epley lands 34 degrees off",
             "Callejas Pastor et al. 2023, Scientific Reports 13:3169",
             svg("".join(body)),
@@ -468,7 +468,8 @@ slide_end = capture(
     "spinning in the last 24 hours? \"No, not once\" ends the home sessions, the rule in Radtke 2004, with the date of "
     "the follow-up visit the guideline asks for within a month. After a week without that, the Lens says to go back to "
     "the clinician.",
-    crop=(0.10, 0.38, 0.90, 0.88))
+    crop=(0.10, 0.40, 0.90, 0.735))     # above the buttons: this capture predates "Set up again with my clinician"
+                                        # beside Close (cold read, 7 December); the card's words are unchanged
 
 
 # ---------------------------------------------------------------- slide: the bed, the head and the five rings
