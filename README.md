@@ -1,10 +1,10 @@
 # Otohome
 
-Vertigo exercises, alone in bed: a ring overhead shows where your face must point, and each hold counts only while you are on it. A Lens for Snap Spectacles.
+The Epley manoeuvre for positional vertigo, alone in bed: a ring overhead shows where your face must point, and each hold counts only while you are on it. A Lens for Snap Spectacles.
 
 ![Position 2 in the Lens Studio preview: the ring overhead, 18 grains held, 12 seconds left](devpost/gallery/01-cover.png)
 
-Positional vertigo (BPPV) is treated with the Epley manoeuvre: four head positions (a short turn of the head while sitting, then three lying down, each held about 30 seconds), then sitting up. A clinician does it once and sends the person home to repeat it three times a day from a printed sheet. Done alone, the last position lands 34 degrees off on average, against under 9 with spoken real-time guidance from a head-worn sensor ([Callejas Pastor et al. 2023](devpost/sources.md)). Otohome draws a ring in the direction the face has to point at each position, and counts the hold only while the face is on the ring and the head is still. Look away and the count waits.
+Positional vertigo (BPPV) is treated with the Epley manoeuvre: four head positions (a short turn of the head while sitting, then three lying down, each held about 30 seconds), then sitting up. A clinician does it once and sends the person home to repeat it three times a day from a printed sheet. Done alone, the last position lands 34 degrees off on average, about 25 degrees short of the turn, against under 9 with spoken real-time guidance from a head-worn sensor ([Callejas Pastor et al. 2023](devpost/sources.md)). A voice can only describe the target; Otohome draws a ring in the direction the face has to point at each position, and counts the hold only while the face is on the ring and the head is still. Look away and the count waits.
 
 It is a guide for a manoeuvre a clinician has already prescribed. It does not diagnose BPPV and it never says whether the crystals moved. There is no clinician sign-in: the setup card, and "Set up again with my clinician" after a stop, can be pressed by the person alone, so a stop that sends them back to the clinician rests on their own word.
 
@@ -16,14 +16,14 @@ It is a guide for a manoeuvre a clinician has already prescribed. It does not di
 
 ## Proven, and not yet
 
-| Logic proven (tests and the preview) | Feel unproven (only the glasses can say) |
+| Proven in the preview (tests and LEAF) | Unproven until it runs on glasses |
 |---|---|
-| The count runs only while the face is within the position's tolerance and the head is still, and waits otherwise: 35 LEAF scenarios in the Lens Studio preview ([results/leaf](results/leaf/README.md)), and a separate reference of the rule that agrees frame by frame. | Wearing glasses while lying down. At position 4 the face points down into the bed and the frame rests on the pillow. |
+| The count runs only while the face is within the position's tolerance and the head is still, and waits otherwise: 20 of the 35 LEAF scenarios replay ten head paths in the Lens Studio preview, with the rule and as a plain timer ([results/leaf](results/leaf/README.md)), and a separate reference of the rule agrees frame by frame. | Wearing glasses while lying down. At position 4 the face points down into the bed and the frame rests on the pillow. |
 | Every safety "yes" stops the session and stays stopped, each with its own test. | Head tracking in a dim bedroom facing a blank ceiling. Otohome needs only the head's direction, but that is untested. |
 | A stalled frame is not counted as held time. | Reading a line of text while the room is spinning. Every line of the manoeuvre is also spoken, from where the ring is (the cards before and after it, such as the safety questions and the record, are text only), and the ticks carry the count, so the eyes can stay shut; whether that is enough while the room spins is untested. The voice is 14 clips made with ElevenLabs from the Lens's own words, since Lens Studio's text-to-speech is deprecated (`devpost/voice-lines.md`). |
 | The record, the next session's guide, the programme's end (24 hours without spinning, a week without clearing, the follow-up date) and the memory between sessions (across a restart of the preview). | Memory across days, by the real clock, and the check that tells lying from sitting, which the preview cannot run. |
 
-The timer test: run as a plain timer, which is what a printed sheet or a timer app is, the same Lens called 7 holds done with the face out of position, on 5 of ten head paths written before any Lens code. 3 of the 7 are one path (C3), where the timer moved on while the head was still in the position before, and 1 had the face 22 degrees off a 20 degree tolerance, inside the 3 degree margin Otohome itself allows once a hold has begun. With its rule it called none. That is a test of the rule on paths I wrote, not evidence from patients.
+The timer test: ignoring the head (every rule but the clock switched off), the same Lens is a plain timer, which is what a printed sheet or a timer app is. It called 7 holds done with the face out of position, on 5 of ten head paths written before any Lens code. 3 of the 7 are one path (C3), where the timer moved on while the head was still in the position before, and 1 had the face 22 degrees off a 20 degree tolerance, inside the 3 degree margin Otohome itself allows once a hold has begun. With its rule it called none. That is a test of the rule on paths I wrote, not evidence from patients.
 
 The first test on the glasses, in this order: lying at position 4 with the frame on a pillow (does it stay on and keep tracking), tracking in low light facing a plain ceiling, and then the logged head angle at each position with the ring and without it, on me, against the 34 and 8.7 degrees above.
 
@@ -117,8 +117,8 @@ Ten images for the project page, in [`devpost/gallery/`](devpost/gallery/), buil
 | 5. Position 4, the roll toward the floor: the step people miss most when alone. | 6. The safety questions before every session: a yes stops it for the day. |
 | ![The record after a session with one drift](devpost/gallery/06-record.png) | ![The next session begins with a trail toward position 4](devpost/gallery/07-next-session.png) |
 | 7. The record: one quarter ring per position, the drift at position 4 in red. | 8. The next session guides the position that drifted. |
-| ![You can stop the sessions](devpost/gallery/08-the-end.png) | ![The timer test: 7 of 44 holds called done out of position, against 0 of 42](devpost/gallery/09-timer-test.png) |
-| 9. After a day without spinning, the sessions end, with the follow-up date. | 10. The same Lens as a plain timer called 7 of 44 holds done out of position, on 5 of 10 scripted head paths; with its rule, 0 of 42. |
+| ![You can stop the sessions](devpost/gallery/08-the-end.png) | ![The timer test: ignoring the head, 7 of 44 holds called done out of position, against 0 of 42](devpost/gallery/09-timer-test.png) |
+| 9. After a day without spinning, the sessions end, with the follow-up date. | 10. Ignoring the head, the same Lens called 7 of 44 holds done out of position, on 5 of 10 scripted head paths; following it, 0 of 42. |
 
 ## Sources
 
@@ -128,7 +128,7 @@ Each claim in the demo video, with its source. The full entries, with the wordin
 - The Epley's four head positions, then sitting up, three times a day at home: Gan et al., Front Med 2021. https://pmc.ncbi.nlm.nih.gov/articles/PMC8116577/
 - Shown the manoeuvre once by the doctor, then three times a day at home: Radtke et al., Neurology 2004, as described in the American Academy of Neurology's press release. https://www.aan.com/pressroom/home/pressrelease/217
 - Alone, people get it wrong: in self-treated Epley, "a significantly large error and between-trial variation occurred in step 4", measured with a head-worn sensor on 25 people: Kwon et al., J Vestib Res 2021 (abstract). https://pubmed.ncbi.nlm.nih.gov/33646186/
-- Older adults following instructions were 34 degrees off at the last position (33.98), and under 9 with live guidance (8.67), where the guidance was spoken cues from a head-worn sensor: Callejas Pastor et al., Scientific Reports 2023. https://pmc.ncbi.nlm.nih.gov/articles/PMC9950366/
+- Older adults following instructions were 34 degrees off at the last position (33.98), on average about 25 degrees short of the turn (signed error -24.80), and under 9 with live guidance (8.67), where the guidance was spoken cues from a head-worn sensor: Callejas Pastor et al., Scientific Reports 2023. https://pmc.ncbi.nlm.nih.gov/articles/PMC9950366/
 - An Epley app with a countdown: Vertigo BPPV Vestibular Coach, App Store. https://apps.apple.com/app/id6764793454
 - An Epley app tracking a phone held against the cheek: Epley Coach, Devpost. https://devpost.com/software/epley-coach
 - An Epley app following the head through earbuds, by voice: HeadPause, App Store. https://apps.apple.com/us/app/headpause/id6763393387

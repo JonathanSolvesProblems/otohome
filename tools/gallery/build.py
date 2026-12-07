@@ -363,9 +363,10 @@ def slide_timer():
                     f'<text x="{x + 28}" y="{y}" class="lab">{esc(c["scenario"])} · position {c["step"]} · '
                     f'{c["error_deg"]:.0f}° off <tspan class="dim">(limit {c["tolerance_deg"]:.0f}°)</tspan></text>')
     ran_on =sum(1 for c in wrong if c["scenario"] == "C3")
-    return (f"Tested as a plain timer, it passed {to['holds_outside_tolerance']} holds out of position. "
-            f"As Otohome, {'none' if ha['holds_outside_tolerance'] == 0 else ha['holds_outside_tolerance']}",
-            f"A test of the rule · results/leaf · {r['passed']} of {r['scenarios']} LEAF tests passing in the preview",
+    # the headline is what ignoring the head costs; Otohome's own count stays in the body ("Otohome: 0 of 42"),
+    # since a rule that never counts an off-target hold scoring 0 is the design, not the finding
+    return (f"Ignoring the head, the same Lens passed {to['holds_outside_tolerance']} holds out of position",
+            f"A test of the rule · results/leaf · {2 * n_paths} LEAF replays of {n_paths} head paths",
             svg("".join(body)),
             f"A test of the hold rule, not evidence from patients. The {n_paths} head paths of the control set were written "
             "and committed before any Lens code. Each is replayed through the Lens twice in the Lens Studio preview with "
