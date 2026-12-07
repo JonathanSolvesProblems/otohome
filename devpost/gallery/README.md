@@ -4,7 +4,7 @@ Upload in this order. Each caption goes in the project page's caption field unde
 
 ## 01-cover.png
 
-Otohome in the Lens Studio preview, looking up at the ceiling corner of its Evening Room, the nearest it has to a bedroom at dawn: position 2 of the Epley for the right ear, lying back. The ring is overhead, where the face must point, its gap toward the ear being treated; 18 grains have settled, one for each second the face was on the ring and the head was still, and 12 seconds are left.
+Position 2 of the Epley, lying back. On the left, me acting it out on my couch with a sensor phone strapped to my forehead (its screen blurred) and no Lens; on the right, the ring Otohome draws overhead in the Lens Studio preview, where the face must point, its gap toward the ear being treated, with 14 seconds of the hold left.
 
 ## 02-overview.png
 
@@ -16,7 +16,7 @@ Position 2, part-way through its hold, with the face turned off the ring: the ri
 
 ## 04-position-4.png
 
-Position 4 of the Epley, the roll onto the side with the nose turned down, which healthy adults doing it alone missed by 34 degrees on average (Callejas Pastor et al. 2023). The ring is placed 1.5 m along the guideline direction from wherever the head is, so it stays on target after the person lies down.
+Position 4 of the Epley, the roll onto the side with the nose turned down, which healthy adults doing it alone missed by 34 degrees on average (Callejas Pastor et al. 2023). On the left, my own try without the Lens, the steps read out from my PC and nothing telling me where my head was; on the right, the same step in Otohome, the ring placed 1.5 m along the guideline direction from wherever the head is, so it stays on target after the person lies down.
 
 ## 05-safety.png
 
@@ -24,7 +24,7 @@ Before every session Otohome asks the questions the guideline and the clinical s
 
 ## 06-record.png
 
-The record after a session with one drift: one quarter of the ring per position, placed where that position's ring was in the room, with position 4 broken and in red where the head drifted about 30 degrees mid-hold before holding again; four of four positions held, and when the next session is due. The record is kept between sessions. Its "Skip ahead" button exists only in the Lens Studio preview, where it stands in for the clock.
+The record after a session with one drift: one quarter of the ring per position, placed where that position's ring was in the room, with position 4 broken and in red where the head drifted about 30 degrees mid-hold before holding again; four of four positions held, and when the next session is due. The record is kept between sessions.
 
 ## 07-next-session.png
 

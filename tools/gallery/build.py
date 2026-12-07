@@ -100,12 +100,13 @@ def slide_errors():
         body.append(f'<text x="{gx + 76}" y="{base + 46}" text-anchor="middle" class="lab">Position {s["step"]}</text>')
     body.append(f'<line x1="{x0 - 30}" x2="{x0 + 4 * group - 60}" y1="{base}" y2="{base}" stroke="{C["stone_dim"]}" stroke-width="2"/>')
     ky = base + 94
-    body.append(f'<rect x="{x0}" y="{ky - 18}" width="26" height="22" rx="3" fill="{C["stone"]}"/>'
-                f'<text x="{x0 + 38}" y="{ky}" class="lab">alone, after instruction</text>'
-                f'<rect x="{x0 + 330}" y="{ky - 18}" width="26" height="22" rx="3" fill="{C["smoke"]}"/>'
-                f'<text x="{x0 + 368}" y="{ky}" class="lab">with real-time guidance</text>'
-                f'<line x1="{x0 + 690}" x2="{x0 + 736}" y1="{ky - 7}" y2="{ky - 7}" stroke="{C["stone"]}" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>'
-                f'<text x="{x0 + 750}" y="{ky}" class="lab">the target range</text>')
+    lx = x0 - 40                     # the legend, named so the dashed line reads: a cold read could not tell what it was
+    body.append(f'<rect x="{lx}" y="{ky - 18}" width="26" height="22" rx="3" fill="{C["stone"]}"/>'
+                f'<text x="{lx + 38}" y="{ky}" class="lab">alone, after instruction</text>'
+                f'<rect x="{lx + 300}" y="{ky - 18}" width="26" height="22" rx="3" fill="{C["smoke"]}"/>'
+                f'<text x="{lx + 338}" y="{ky}" class="lab">with real-time guidance</text>'
+                f'<line x1="{lx + 600}" x2="{lx + 646}" y1="{ky - 7}" y2="{ky - 7}" stroke="{C["stone"]}" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>'
+                f'<text x="{lx + 660}" y="{ky}" class="lab">allowed error (the target range)</text>')
     return ("Done alone, the last position of the Epley lands 34 degrees off",
             "Callejas Pastor et al. 2023, Scientific Reports 13:3169",
             svg("".join(body)),
@@ -383,13 +384,14 @@ PREVIEW = "Lens Studio preview · SPECS 27"
 CROPS = Path(tempfile.mkdtemp(prefix="otohome-crops-"))
 
 
-def capture(file, headline, badge, caption, focus="50% 50%", crop=None, room="Sunlit Room"):
+def capture(file, headline, badge, caption, focus="50% 50%", crop=None, room="Sunlit Room", badge_full=None):
     """A slide around one preview capture from devpost/shots/, or None until the capture exists.
 
     focus: fill the frame and keep this point of the capture in view (rings, which sit mid-frame).
     crop: (left, top, right, bottom) as fractions of the capture; the box is shown whole, centred
     (cards, which are taller than the frame).
     room: the preview's built-in room the capture was taken in, named on the slide.
+    badge_full: the whole badge, for a frame that is not only a preview capture (the demo video's split frames).
     """
     def build():
         shot = SHOTS / file
@@ -407,28 +409,33 @@ def capture(file, headline, badge, caption, focus="50% 50%", crop=None, room="Su
         else:
             hero = (f'<img src="{shot.as_uri()}" alt="" style="width:100%;height:100%;object-fit:cover;'
                     f'object-position:{focus};border-radius:18px;display:block">')
-        return headline, f"{PREVIEW} · {room} · {badge}", hero, caption
+        return headline, badge_full or f"{PREVIEW} · {room} · {badge}", hero, caption
     return build
 
 
-# The cover shows the room's ceiling corner and rail: a cold read (6 December) found the near-black version read as
-# an icon, not as a ring in a room
+# The cover is a frame of the demo video: me lying back on my couch beside the ring the Lens draws. Two cold reads
+# (6 December) found a ring alone read as an icon, not as a person in a room; the person is what the winners' covers show.
+# The frame's felt background is the brand's, so it sits in the slide's own frame. Position 4 below is the same.
+VIDEO_FRAME = (0.0, 0.037, 1.0, 0.88)          # the 1920x1080 frame without its empty bands above and below the panels
 slide_cover = capture(
-    "cover-ceiling.png", "The seconds count only while your face is on the ring", "position 2",
-    "Otohome in the Lens Studio preview, looking up at the ceiling corner of its Evening Room, the nearest it has to a "
-    "bedroom at dawn: position 2 of the Epley for the right ear, lying back. The ring is overhead, where the face must "
-    "point, its gap toward the ear being treated; 18 grains have settled, one for each second the face was on the ring "
-    "and the head was still, and 12 seconds are left.", "50% 56%", room="Evening Room")
+    "video-position-2.png", "A ring overhead shows where your face must point", "position 2",
+    "Position 2 of the Epley, lying back. On the left, me acting it out on my couch with a sensor phone strapped to my "
+    "forehead (its screen blurred) and no Lens; on the right, the ring Otohome draws overhead in the Lens Studio preview, "
+    "where the face must point, its gap toward the ear being treated, with 14 seconds of the hold left.",
+    crop=VIDEO_FRAME, badge_full="Me on my couch · the Lens in the Lens Studio preview · position 2")
 slide_waits = capture(
     "count-waits.png", "Look away and the count waits, it never starts over", "position 2, the face turned off",
     "Position 2, part-way through its hold, with the face turned off the ring: the ring and its grains dim, the ticking "
     "stops, three grains point back, and the line says \"You moved. The count has waited.\" Turning back carries on from "
     "the same grain.", crop=(0.12, 0.0, 0.899, 0.80))
 slide_floor = capture(
-    "floor-step-4.png", "Position 4, the turn people miss alone, toward the floor", "position 4",
+    "video-position-4.png", "Position 4, the roll toward the floor, the step people miss alone", "position 4",
     "Position 4 of the Epley, the roll onto the side with the nose turned down, which healthy adults doing it alone "
-    "missed by 34 degrees on average (Callejas Pastor et al. 2023). The ring is placed 1.5 m along the guideline "
-    "direction from wherever the head is, so it stays on target after the person lies down.", "50% 56%")
+    "missed by 34 degrees on average (Callejas Pastor et al. 2023). On the left, my own try without the Lens, the steps "
+    "read out from my PC and nothing telling me where my head was; on the right, the same step in Otohome, the ring "
+    "placed 1.5 m along the guideline direction from wherever the head is, so it stays on target after the person "
+    "lies down.", crop=VIDEO_FRAME,
+    badge_full="My try without the Lens · the same step in the Lens Studio preview · position 4")
 slide_replay = capture(
     "replay-step-4.png", "Twenty-five degrees short: nothing counts, the grains point the way",
     "planted path C2, replayed",
@@ -448,8 +455,8 @@ slide_record = capture(
     "The record after a session with one drift: one quarter of the ring per position, placed where that position's "
     "ring was in the room, with position 4 broken and in red where the head drifted about 30 degrees mid-hold before "
     "holding again; four of four positions held, and when the next session is due. The record is kept between "
-    "sessions. Its \"Skip ahead\" button exists only in the Lens Studio preview, where it stands in for the clock.",
-    crop=(0.08, 0.27, 0.89, 1.0))
+    "sessions.",
+    crop=(0.08, 0.27, 0.89, 0.905))      # above the two buttons, which the Lens's own view clips at the bottom
 slide_next = capture(
     "next-session-guide.png", "Next time, a guide where you drifted last time", "session 2, position 4",
     "The session after the one in the record: position 4, where the head drifted, begins with a trail of grains toward "
