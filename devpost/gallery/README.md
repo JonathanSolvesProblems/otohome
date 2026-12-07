@@ -1,14 +1,14 @@
 # Gallery
 
-The captures and charts the README and the method notes use, with what each shows. The project page's gallery is the eight images in [`preview/`](../../preview/), with the captions in the README's Preview table.
+Upload in this order. Each caption goes in the project page's caption field under its image.
 
 ## 01-cover.png
 
-Otohome in the Lens Studio preview, in its dim evening room, the nearest it has to a bedroom at dawn: position 2 of the Epley for the right ear, lying back. The ring is overhead, where the face must point, its gap toward the ear being treated; 18 grains have settled, one for each second the face was on the ring and the head was still, and 12 seconds are left.
+Otohome in the Lens Studio preview, looking up at the ceiling corner of its Evening Room, the nearest it has to a bedroom at dawn: position 2 of the Epley for the right ear, lying back. The ring is overhead, where the face must point, its gap toward the ear being treated; 18 grains have settled, one for each second the face was on the ring and the head was still, and 12 seconds are left.
 
 ## 02-overview.png
 
-The Epley manoeuvre for the right ear, seen from behind the head of the bed. Each ring is drawn 1.5 m along the direction the guideline gives for the face at that position (devpost/epley-targets.json), from where the head is then: sitting for positions 1 and 5, lying back for 2 and 3, on the left side for 4. The ring for position 4 is drawn where its line meets the floor.
+The Epley manoeuvre for the right ear, seen from behind the head of the bed. Each ring is drawn 1.5 m along the direction the guideline gives for the face at that position (devpost/epley-targets.json), from where the head is then: sitting for positions 1 and 5, lying back for 2 and 3, on the left side for 4. The ring for position 4 is drawn where its line meets the floor. The 30 second holds follow Gan et al. 2021; the 5 second turn at position 1 and the 30 seconds sitting up are Otohome's own choices, not the guideline's.
 
 ## 03-count-waits.png
 
@@ -24,7 +24,7 @@ Before every session Otohome asks the questions the guideline and the clinical s
 
 ## 06-record.png
 
-The record after a session with one drift: one quarter of the ring per position, placed where that position's ring was in the room, with position 4 broken and in red where the head drifted 30 degrees mid-hold before holding again; four of four positions held, and when the next session is due. The record is kept between sessions.
+The record after a session with one drift: one quarter of the ring per position, placed where that position's ring was in the room, with position 4 broken and in red where the head drifted about 30 degrees mid-hold before holding again; four of four positions held, and when the next session is due. The record is kept between sessions. Its "Skip ahead" button exists only in the Lens Studio preview, where it stands in for the clock.
 
 ## 07-next-session.png
 
@@ -40,4 +40,4 @@ A test of the hold rule, not evidence from patients. The 10 head paths of the co
 
 ## 10-the-miss.png
 
-Head-rotation error at each Epley position, degrees, mean of healthy adults aged 60 or over. Alone: after instruction, no feedback. Guided: real-time spoken guidance from a head-worn sensor. Dashed: the range drawn from specialists' own errors. Source: Callejas Pastor et al., Sci Rep 2023.
+Head-rotation error at each Epley position, degrees, mean of healthy adults aged 60 or over. Alone: after instruction, no feedback. Guided: real-time spoken guidance from a head-worn sensor. Dashed: the study's target range, the specialists' mean error plus half its SD (from Kwon et al. 2021). Source: Callejas Pastor et al., Sci Rep 2023.

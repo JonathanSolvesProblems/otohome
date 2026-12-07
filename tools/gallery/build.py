@@ -105,13 +105,14 @@ def slide_errors():
                 f'<rect x="{x0 + 330}" y="{ky - 18}" width="26" height="22" rx="3" fill="{C["smoke"]}"/>'
                 f'<text x="{x0 + 368}" y="{ky}" class="lab">with real-time guidance</text>'
                 f'<line x1="{x0 + 690}" x2="{x0 + 736}" y1="{ky - 7}" y2="{ky - 7}" stroke="{C["stone"]}" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>'
-                f'<text x="{x0 + 750}" y="{ky}" class="lab">the specialists\' range</text>')
+                f'<text x="{x0 + 750}" y="{ky}" class="lab">the target range</text>')
     return ("Done alone, the last position of the Epley lands 34 degrees off",
             "Callejas Pastor et al. 2023, Scientific Reports 13:3169",
             svg("".join(body)),
             "Head-rotation error at each Epley position, degrees, mean of healthy adults aged 60 or over. "
             "Alone: after instruction, no feedback. Guided: real-time spoken guidance from a head-worn sensor. "
-            "Dashed: the range drawn from specialists' own errors. Source: Callejas Pastor et al., Sci Rep 2023.")
+            "Dashed: the study's target range, the specialists' mean error plus half its SD (from Kwon et al. 2021). "
+            "Source: Callejas Pastor et al., Sci Rep 2023.")
 
 
 # ---------------------------------------------------------------- slide: where the face must point
@@ -409,12 +410,14 @@ def capture(file, headline, badge, caption, focus="50% 50%", crop=None, room="Su
     return build
 
 
+# The cover shows the room's ceiling corner and rail: a cold read (6 December) found the near-black version read as
+# an icon, not as a ring in a room
 slide_cover = capture(
-    "cover-evening.png", "The seconds count only while your face is on the ring", "position 2",
-    "Otohome in the Lens Studio preview, in its dim evening room, the nearest it has to a bedroom at dawn: position 2 of "
-    "the Epley for the right ear, lying back. The ring is overhead, where the face must point, its gap toward the ear "
-    "being treated; 18 grains have settled, one for each second the face was on the ring and the head was still, and 12 "
-    "seconds are left.", "50% 56%", room="Evening Room")
+    "cover-ceiling.png", "The seconds count only while your face is on the ring", "position 2",
+    "Otohome in the Lens Studio preview, looking up at the ceiling corner of its Evening Room, the nearest it has to a "
+    "bedroom at dawn: position 2 of the Epley for the right ear, lying back. The ring is overhead, where the face must "
+    "point, its gap toward the ear being treated; 18 grains have settled, one for each second the face was on the ring "
+    "and the head was still, and 12 seconds are left.", "50% 56%", room="Evening Room")
 slide_waits = capture(
     "count-waits.png", "Look away and the count waits, it never starts over", "position 2, the face turned off",
     "Position 2, part-way through its hold, with the face turned off the ring: the ring and its grains dim, the ticking "
@@ -442,8 +445,9 @@ slide_safety = capture(
 slide_record = capture(
     "record-card.png", "After the session, a record for the follow-up visit", "the record card",
     "The record after a session with one drift: one quarter of the ring per position, placed where that position's "
-    "ring was in the room, with position 4 broken and in red where the head drifted 30 degrees mid-hold before holding "
-    "again; four of four positions held, and when the next session is due. The record is kept between sessions.",
+    "ring was in the room, with position 4 broken and in red where the head drifted about 30 degrees mid-hold before "
+    "holding again; four of four positions held, and when the next session is due. The record is kept between "
+    "sessions. Its \"Skip ahead\" button exists only in the Lens Studio preview, where it stands in for the clock.",
     crop=(0.08, 0.27, 0.89, 1.0))
 slide_next = capture(
     "next-session-guide.png", "Next time, a guide where you drifted last time", "session 2, position 4",
@@ -609,12 +613,13 @@ def slide_overview():
                     f'<text x="{lx + 44}" y="{y - 4}" class="lab" font-weight="600">{esc(SHOWN[s["step"]])}</text>'
                     f'<text x="{lx + 44}" y="{y + 26}" class="lab dim">ring {where} · {hold}</text>')
     return ("Four positions, then sit up. A ring marks where your face points in each",
-            "AAO-HNS guideline 2017 · right ear · devpost/epley-targets.json",
+            "Angles: AAO-HNS 2017 · right ear · holds: devpost/epley-targets.json",
             svg("".join(body)),
             "The Epley manoeuvre for the right ear, seen from behind the head of the bed. Each ring is drawn 1.5 m along the "
             "direction the guideline gives for the face at that position (devpost/epley-targets.json), from where the head is "
             "then: sitting for positions 1 and 5, lying back for 2 and 3, on the left side for 4. The ring for position 4 is "
-            "drawn where its line meets the floor.")
+            "drawn where its line meets the floor. The 30 second holds follow Gan et al. 2021; the 5 second turn at "
+            "position 1 and the 30 seconds sitting up are Otohome's own choices, not the guideline's.")
 
 
 def find_session():
