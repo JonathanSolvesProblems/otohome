@@ -2,9 +2,13 @@
 
 Vertigo when you roll over in bed: Specs draw a ring where your face must point at each step of the home Epley, and count each hold only while your face is on it and still. A Lens for Snap Specs.
 
-![Position 2, lying back: me on my couch, and the ring Otohome draws overhead in the Lens Studio preview, 14 seconds left](devpost/gallery/01-cover.png)
+**[Demo video (2:37)](https://www.youtube.com/watch?v=TvWOAbuEKqM)** · [One-minute Short](https://www.youtube.com/shorts/JQC1cYeVkmM) · [Write-up on my blog](https://jonathansolvesproblems.com/blog/otohome-epley-vertigo-ring-specs-lens/)
 
-Positional vertigo (BPPV) is treated with the Epley manoeuvre: four head positions (a short turn of the head while sitting, then three lying down, each held about 30 seconds), then sitting up. A clinician does it once and sends the person home to repeat it three times a day from a printed sheet. Done alone, the last position lands 34 degrees off on average, about 25 degrees short of the turn, against under 9 with spoken real-time guidance from a head-worn sensor ([Callejas Pastor et al. 2023](devpost/sources.md)). A voice corrects after the head has moved; Otohome draws a ring in the direction the face has to point at each position, so the target is there before the turn, and counts the hold only while the face is on the ring and the head is still. Look away and the count waits.
+[![Watch the demo on YouTube: Vertigo fix, follow the ring](https://i.ytimg.com/vi/TvWOAbuEKqM/maxresdefault.jpg)](https://www.youtube.com/watch?v=TvWOAbuEKqM)
+
+Positional vertigo (BPPV) is treated with the Epley manoeuvre: four head positions (a short turn of the head while sitting, then three lying down, each held about 30 seconds), then sitting up. A clinician does it once and sends the person home to repeat it three times a day from a printed sheet. Done alone, the last position lands 34 degrees off on average, about 25 degrees short of the turn, against under 9 with spoken real-time guidance from a head-worn sensor ([Callejas Pastor et al. 2023](devpost/sources.md)). A voice corrects after the head has moved. Otohome draws a ring in the direction the face has to point at each position, so the target is there before the turn, and counts the hold only while the face is on the ring and the head is still. Look away and the count waits.
+
+![Position 2, lying back: me on my couch, and the ring Otohome draws overhead in the Lens Studio preview, 14 seconds left](devpost/gallery/01-cover.png)
 
 It is a guide for a manoeuvre a clinician has already prescribed. It does not diagnose BPPV and it never says whether the crystals moved. There is no clinician sign-in: the setup card, and "Set up again with my clinician" after a stop, can be pressed by the person alone, so a stop that sends them back to the clinician rests on their own word.
 
@@ -110,15 +114,15 @@ Ten images for the project page, in [`devpost/gallery/`](devpost/gallery/), buil
 | | |
 |---|---|
 | ![Position 2, lying back: me on my couch, and the ring Otohome draws overhead in the Lens Studio preview](devpost/gallery/01-cover.png) | ![Head-rotation error at each Epley position, alone against guided (Callejas Pastor et al. 2023)](devpost/gallery/10-the-miss.png) |
-| 1. Position 2, lying back: me on my couch, and the ring Otohome draws overhead in the Lens Studio preview, 14 seconds left. | 2. Done alone, the last position lands 34 degrees off; with real-time spoken guidance from a head sensor, under 9 (Callejas Pastor 2023). |
+| 1. Position 2, lying back: me on my couch, and the ring Otohome draws overhead in the Lens Studio preview, 14 seconds left. | 2. Done alone, the last position lands 34 degrees off. With real-time spoken guidance from a head sensor, under 9 (Callejas Pastor 2023). |
 | ![The bed, the head and the five rings](devpost/gallery/02-overview.png) | ![The face turned off the ring: the count waits](devpost/gallery/03-count-waits.png) |
-| 3. The four positions and the sit-up, each ring where the face must point. | 4. Look away and the count waits. |
+| 3. The four positions and the sit-up, each ring where the face must point. | 4. Look away and the count waits. It never starts over. |
 | ![Position 4, the roll toward the floor: my try without the Lens, and the same step in Otohome](devpost/gallery/04-position-4.png) | ![The safety questions before every session](devpost/gallery/05-safety.png) |
 | 5. Position 4, the roll toward the floor, the step people miss most alone: my try without the Lens, and the same step in Otohome. | 6. The safety questions before every session: a yes stops it for the day. |
 | ![The record after a session with one drift](devpost/gallery/06-record.png) | ![The next session begins with a trail toward position 4](devpost/gallery/07-next-session.png) |
 | 7. The record for the follow-up visit: one quarter ring per position, the drift at position 4 in red. | 8. The next session guides the position that drifted. |
 | ![You can stop the sessions](devpost/gallery/08-the-end.png) | ![The timer test: ignoring the head, 7 of 44 holds called done out of position, against 0 of 42](devpost/gallery/09-timer-test.png) |
-| 9. After a day without spinning, the sessions end, with the follow-up date. | 10. Ignoring the head, the same Lens called 7 of 44 holds done out of position, on 5 of 10 scripted head paths; following it, 0 of 42. |
+| 9. After a day without spinning, the sessions end, with the follow-up date. | 10. Ignoring the head, the same Lens called 7 of 44 holds done out of position, on 5 of 10 scripted head paths. Following it, 0 of 42. |
 
 ## Sources
 
